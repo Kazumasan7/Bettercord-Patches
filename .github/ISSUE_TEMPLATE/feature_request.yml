@@ -1,43 +1,16 @@
 name: Feature request
-description: Create a detailed request for a new feature.
-title: "feat: "
+description: Suggest a new Discord Android patch or QoL improvement for Bettercord.
+title: "[Feature]: "
 labels: ["enhancement"]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        # Bettercord feature request
-
-        Before creating a new feature request, please keep the following in mind:
-
-        - **Do not submit a duplicate feature request**: Search for existing feature requests [here](https://github.com/Kevz-ozz/Bettercord-Patches/issues?q=label%3A%22Feature+request%22).
   - type: textarea
+    id: idea
     attributes:
-      label: Feature description
-      description: |
-        - Describe your feature in detail
-        - Add images, videos, links, examples, references, etc. if possible
-  - type: textarea
-    attributes:
-      label: Motivation
-      description: |
-        A strong motivation is necessary for a feature request to be considered.
-
-        - Why should this feature be implemented? 
-        - What is the explicit use case?
-        - What are the benefits?
-        - What makes this feature important?
+      label: What would you like Bettercord to do?
+      description: Keep in mind patches can only change the Android client — server-enforced features (like server-side Nitro limits or upload caps) cannot be bypassed.
     validations:
       required: true
-  - type: checkboxes
-    id: acknowledgements
+  - type: textarea
+    id: context
     attributes:
-      label: Acknowledgements
-      description: Your feature request will be closed if you don't follow the checklist below.
-      options:
-        - label: I have checked all open and closed feature requests and this is not a duplicate
-          required: true
-        - label: I have chosen an appropriate title.
-          required: true
-        - label: All requested information has been provided properly.
-          required: true
+      label: Extra context or screenshots (optional)

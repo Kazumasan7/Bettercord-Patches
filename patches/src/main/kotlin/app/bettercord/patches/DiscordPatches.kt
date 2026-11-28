@@ -60,7 +60,9 @@ private val knownRuntimeFeatures = linkedSetOf(
     "customRPC", "textMacros", "autoVoiceMute", "voiceLogger", "forceKrisp",
     "inAppBranding", "statusPresets", "keepScreenAwake", "autoMuteNewGuilds", "translateOutgoing",
     "saveExpressions", "spotifyShare", "expandBios", "autoSpoilerUploads", "noteIndicators",
-    "recentChannels", "callVibration"
+    "recentChannels", "callVibration",
+    "charCounter", "persistentDrafts", "privacyQuickPanel", "amoledPreset", "quietHours",
+    "shareAsQuote", "voiceVolumeBoost"
 )
 /** Turns on a runtime feature from a patch kept in another file. */
 internal fun selectRuntimeFeature(key: String) { knownRuntimeFeatures += key; additionalSelections += key }
@@ -422,11 +424,11 @@ val silentLeave = bundledPlugin("silentLeave", "Leave group DMs silently",
 
 @Suppress("unused")
 val silentEdit = bundledPlugin("silentEdit", "Edit without \"(edited)\"",
-    "Edit a message without the \"(edited)\" tag. Only works while your message is the latest one in the chat: Bettercord sends the new text as a new message and deletes the old one. Older messages are edited the normal way.")
+    "Account risk: Edit a message without the \"(edited)\" tag by re-sending and deleting the old one (extra API calls; latest message only).")
 
 @Suppress("unused")
 val silentDelete = bundledPlugin("silentDelete", "Delete without a trace",
-    "Blanks your message before deleting it, so message loggers on other clients keep nothing.")
+    "Account risk: Blanks your message before deleting it, creating extra rapid API calls per delete.")
 
 @Suppress("unused")
 val localEdit = bundledPlugin("localEdit", "Edit messages on this phone",
@@ -446,7 +448,7 @@ val mutualGroupDMs = bundledPlugin("mutualGroupDMs", "Mutual group DMs",
 
 @Suppress("unused")
 val fastDeleteChannels = bundledPlugin("fastDeleteChannels", "Fast delete channels",
-    "Delete a channel without the confirmation, or hold it and tap Delete channel in its menu. Needs Manage Channels. There is no undo.")
+    "Account risk: Delete a channel without confirmation or from its hold menu. Needs Manage Channels. Permanent, no undo.")
 
 @Suppress("unused")
 val pauseInvites = bundledPlugin("pauseInvites", "Pause invites",
@@ -454,7 +456,7 @@ val pauseInvites = bundledPlugin("pauseInvites", "Pause invites",
 
 @Suppress("unused")
 val platformSpoof = bundledPlugin("platformSpoof", "Platform spoof",
-    "Show as desktop, web or console instead of mobile. Discord doesn't allow this and it could put your account at risk. Use at your own risk.")
+    "Account risk: Spoofs Gateway identify payload as desktop, web or console instead of mobile. Violates Discord ToS; use at your own risk.")
 
 @Suppress("unused")
 val guildLurk = bundledPlugin("guildLurk", "Preview servers without joining",
@@ -546,11 +548,11 @@ val externalBrowser = bundledPlugin("externalBrowser", "Always open links extern
 
 @Suppress("unused")
 val unlockStreamQuality = bundledPlugin("unlockStreamQuality", "Unlock 1080p/60fps streaming",
-    "Unlocks client stream quality controls (up to 1080p/60fps) and applies the Android 14-17 screenshare ForegroundService fix. Server-side Nitro caps may still apply on non-Nitro accounts.")
+    "Client-only: Unlocks client stream quality controls (up to 1080p/60fps) and applies the Android 14-17 screenshare ForegroundService fix. Server-side Nitro caps may still apply.")
 
 @Suppress("unused")
 val unlockSpotifyFree = bundledPlugin("unlockSpotifyFree", "Unlock Spotify free features",
-    "Bypasses Spotify Premium checks inside Discord and falls back to launching tracks directly in your Spotify app.")
+    "Client-only: Bypasses Spotify Premium checks inside Discord and falls back to launching tracks directly in your Spotify app.")
 
 @Suppress("unused")
 val noVoiceCancel = bundledPlugin("noVoiceCancel", "Prevent voice note cancel",
@@ -558,7 +560,7 @@ val noVoiceCancel = bundledPlugin("noVoiceCancel", "Prevent voice note cancel",
 
 @Suppress("unused")
 val unlockSoundboard = bundledPlugin("unlockSoundboard", "Unlock soundboard sounds",
-    "Unlocks cross-server soundboard buttons & previews with audio download/send fallback when Nitro is required.")
+    "Client-only: Unlocks cross-server soundboard buttons & previews with local audio download/send fallback when Nitro is required.")
 
 @Suppress("unused")
 val whoReacted = bundledPlugin("whoReacted", "Detailed message reactors",
@@ -701,7 +703,7 @@ val favouriteAnything = rawResourcePatch(
 @Suppress("unused")
 val freeNitro = rawResourcePatch(
     name = "Send Nitro stickers and emojis as links",
-    description = "Sends Nitro emojis and stickers as links that show as the image."
+    description = "Client-only: Sends Nitro emojis and stickers as image links instead of real server-entitled Nitro reactions."
 ) {
     compatibleWith(discord)
     section(PLUGINS)
@@ -1186,11 +1188,11 @@ val accountSwitcher = bundledPlugin("accountSwitcher", "Account switcher",
 
 @Suppress("unused")
 val unlockAppIcons = bundledPlugin("appIcons", "Unlock app icons",
-    "Use any Discord app icon in Settings without Nitro.")
+    "Client-only: Use any Discord app icon in Settings on this device without Nitro.")
 
 @Suppress("unused")
 val unlockNitroThemes = bundledPlugin("nitroThemes", "Unlock Nitro themes",
-    "Use Discord's gradient themes in Settings > Appearance without Nitro. Only this phone sees them.")
+    "Client-only: Use Discord's gradient themes in Settings > Appearance without Nitro. Only this phone sees them.")
 
 /**
  * The native color swap both Material You colors and Custom themes use: Discord's Android views (the chat list, embeds,
@@ -1382,7 +1384,7 @@ internal fun keepDesktopQuestAgent(method: app.morphe.patcher.util.proxy.mutable
 @Suppress("unused")
 val questCompleter = bytecodePatch(
     name = "Complete Quests automatically",
-    description = "Finishes video, Play and Activity Quests in the background. Discord may pause Quests on accounts that do this."
+    description = "Account risk: Finishes video, Play and Activity Quests in the background using desktop heartbeats. Discord may pause Quests or restrict accounts."
 ) {
     compatibleWith(discord)
     section(PLUGINS)
@@ -1406,7 +1408,7 @@ val questCompleter = bytecodePatch(
 @Suppress("unused")
 val badgeCompleter = bytecodePatch(
     name = "Complete badges automatically",
-    description = "Plays real PC games in the background, up to 3 at once, toward your Hours Played and Unique Games Played badges."
+    description = "Account risk: Sends simulated desktop PC game heartbeats toward Hours Played and Unique Games badges. Violates Discord ToS."
 ) {
     compatibleWith(discord)
     section(PLUGINS)
@@ -1645,7 +1647,7 @@ val voiceChannelLogger = bundledPlugin("voiceLogger", "Voice channel join & leav
 
 @Suppress("unused")
 val forceKrispFullband = bundledPlugin("forceKrisp", "Force Krisp fullband noise cancellation",
-    "Unlocks Discord's highest-quality Krisp fullband voice noise cancellation on all Android phones.")
+    "Client-only: Unlocks Discord's Krisp fullband voice noise cancellation option locally on Android devices.")
 
 @Suppress("unused")
 val inAppBranding = bundledPlugin("inAppBranding", "Custom in-app branding",
@@ -1694,6 +1696,41 @@ val recentChannels = bundledPlugin("recentChannels", "Recent channels & DMs swit
 @Suppress("unused")
 val callVibration = bundledPlugin("callVibration", "Call connect & join vibration",
     "Crisp haptic pulse when a voice call connects, disconnects, or when someone joins your empty voice channel.")
+
+@Suppress("unused")
+val charCounter = bundledPlugin("charCounter", "Live character counter",
+    "Shows a live character count and limit badge (2000/4000) in the chat composer while typing.")
+
+@Suppress("unused")
+val persistentDrafts = bundledPlugin("persistentDrafts", "Persistent message drafts",
+    "Saves unsent message drafts locally on your phone so they survive Discord restarts and restores them automatically.")
+
+@Suppress("unused")
+val privacyQuickPanel = bundledPlugin("privacyQuickPanel", "Quick privacy toggles",
+    "One-tap controls in Bettercord Hub & settings for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode.")
+
+@Suppress("unused")
+val amoledPreset = bytecodePatch(
+    name = "Pitch-black AMOLED theme",
+    description = "Built-in pure #000000 OLED dark theme across React Native and native chat surfaces without needing an external theme URL."
+) {
+    compatibleWith(discord)
+    section(PLUGINS)
+    dependsOn(bettercordSettings, nativeThemeColors)
+    execute { additionalSelections += "amoledPreset" }
+}
+
+@Suppress("unused")
+val quietHours = bundledPlugin("quietHours", "Scheduled quiet hours",
+    "Automatically silences in-app message banners and sounds during a daily schedule without changing your online status.")
+
+@Suppress("unused")
+val shareAsQuote = bundledPlugin("shareAsQuote", "Share message as quote",
+    "Adds a Share as quote action to message hold menus to send a formatted quote to any Android app via the system share sheet.")
+
+@Suppress("unused")
+val voiceVolumeBoost = bundledPlugin("voiceVolumeBoost", "Voice volume boost (up to 400%)",
+    "Raises per-user and stream voice volume sliders above Discord's 200% cap up to 300%, 400%, or 500%.")
 
 @Suppress("unused")
 val keepBluetoothAudioClear = bytecodePatch(

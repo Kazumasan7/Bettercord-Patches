@@ -136,3 +136,6 @@ local.properties
 __pycache__/
 *.pyc
 /work-build.log
+
+# Morphe Ed25519 signing private key (NEVER commit)
+morphe-signing.key

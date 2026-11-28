@@ -819,12 +819,63 @@ def build():
     check_mpp_dex_linkage(bundle)
     run("java", "-Xmx256m", "-cp", cp(patch_list_gen, bundle, TOOLS / 'morphe.jar', TOOLS / 'gson.jar'),
         "util.PatchListGeneratorKt", bundle, cwd=ROOT / "patches")
+    generate_patches_markdown()
     run("node", ROOT / "tests/badge_engine.cjs", cwd=ROOT)
+    sign_bundle_artifact(bundle)
     release_metadata()
     check_branding()
     checksum = libs / "SHA256SUMS"
     checksum.write_text(f"{digest(bundle)}  {bundle.name}\n", encoding="utf-8")
     print(f"Bundle: {bundle.relative_to(ROOT)}", flush=True)
+
+
+def sign_bundle_artifact(bundle: Path):
+    """Sign the built .mpp with MorpheSig1 when a signing key is available (required for release tags)."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import sign_bundle
+
+    pub_file = ROOT / "morphe-signing.pub"
+    expected_pub = pub_file.read_text(encoding="utf-8").strip() if pub_file.is_file() else None
+    priv_key = sign_bundle.resolve_private_key()
+    require_sig = os.environ.get("BETTERCORD_REQUIRE_SIGNATURE") == "1"
+    if priv_key:
+        _, fp = sign_bundle.sign_mpp(bundle, priv_key, expected_pub_b64=expected_pub)
+        print(f"Signature: MorpheSig1 verified (fingerprint: {fp})", flush=True)
+    elif require_sig:
+        raise SystemExit("BETTERCORD_REQUIRE_SIGNATURE=1 but no MORPHE_SIGNING_KEY is available")
+    else:
+        print("Signature: unsigned (no MORPHE_SIGNING_KEY found)", flush=True)
+
+
+def generate_patches_markdown():
+    """Generate PATCHES.md from patches-list.json for GitHub browsing and community directory review."""
+    plist = json.loads((ROOT / "patches-list.json").read_text(encoding="utf-8"))
+    patches = plist.get("patches", [])
+    version = plist.get("version", VERSION)
+    lines = [
+        f"# Bettercord Patches (`v{version}`)",
+        "",
+        f"Total patches: **{len(patches)}** — target app: `com.discord` (Discord Android `352.17`).",
+        "",
+        "> Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; off by default with in-app confirmation).",
+        "",
+        "| Patch | Risk | Default | Description |",
+        "| --- | --- | --- | --- |",
+    ]
+    for p in patches:
+        name = str(p.get("name", "")).replace("|", "\\|")
+        desc = str(p.get("description", "") or "").replace("|", "\\|").replace("\n", " ")
+        default = "On" if p.get("use", True) else "Off"
+        if desc.startswith("Account risk:"):
+            risk = "Account Risk"
+        elif desc.startswith("Client-only:"):
+            risk = "Client-Only"
+        else:
+            risk = "Safe"
+        lines.append(f"| `{name}` | {risk} | {default} | {desc} |")
+    lines.append("")
+    (ROOT / "PATCHES.md").write_text("\n".join(lines), encoding="utf-8")
+    print(f"Generated PATCHES.md ({len(patches)} patches)", flush=True)
 
 
 def check_mpp_dex_linkage(bundle: Path):
@@ -966,6 +1017,11 @@ def check_metadata(metadata):
     # The fallback release notes must split into Morphe's sections, like CHANGELOG.md does.
     if not re.search(r"^### \S", metadata["description"], re.M) or not re.search(r"^\* \*\*Discord", metadata["description"], re.M):
         raise SystemExit("patches-bundle.json: description must be the release's CHANGELOG.md sections (see AGENTS.md)")
+    pub_file = ROOT / "morphe-signing.pub"
+    if pub_file.is_file():
+        expected_pub = pub_file.read_text(encoding="utf-8").strip()
+        if metadata.get("public_key") != expected_pub:
+            raise SystemExit("patches-bundle.json: public_key does not match morphe-signing.pub")
 
 
 def release_metadata():
@@ -977,11 +1033,14 @@ def release_metadata():
         previous = json.loads(existing.read_text(encoding="utf-8"))
         if previous.get("version") == VERSION and previous.get("created_at"):
             created_at = previous["created_at"]
+    pub_file = ROOT / "morphe-signing.pub"
+    pub_key = pub_file.read_text(encoding="utf-8").strip() if pub_file.is_file() else ""
     metadata = {
         "created_at": created_at,
         "description": release_summary(),
         "download_url": f"https://github.com/Kevz-ozz/Bettercord-Patches/releases/download/{RELEASE_TAG}/{ASSET_NAME}",
         "page_url": f"https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/{RELEASE_TAG}",
+        "public_key": pub_key,
         "signature_download_url": "",
         "version": VERSION,
     }

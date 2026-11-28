@@ -45,9 +45,16 @@ jobs:
           work/tools/hermesc --version
 
       - name: Build and test .mpp bundle
+        env:
+          MORPHE_SIGNING_KEY: ${{ secrets.MORPHE_SIGNING_KEY }}
+          BETTERCORD_REQUIRE_SIGNATURE: ${{ startsWith(github.ref, 'refs/tags/v') && '1' || '0' }}
         run: |
+          python3 scripts/sign_bundle.py --self-test
           python3 scripts/build.py
           python3 scripts/build.py --check-metadata
+          if [ -n "$MORPHE_SIGNING_KEY" ]; then
+            python3 scripts/sign_bundle.py --verify patches/build/libs/patches-*.mpp
+          fi
           node scripts/hbc/runtime_audit.cjs --built
 
       - name: Precompile Bettercord runtime to HBC98 (bootstrap.hbc)

@@ -128,7 +128,7 @@
     if (features.voiceLogger) selectModules([584, 1392, 4855, 4906, 5662]);
     if (features.forceKrisp) selectModules([15401]);
     if (features.inAppBranding) selectModules([11240, 12565]);
-    if (features.statusPresets) selectModules([4831, 11098]);
+    if (features.statusPresets) selectModules([4831, 11095, 11098]);
     if (features.keepScreenAwake) selectModules([584, 2001, 4906, 11536]);
     if (features.autoMuteNewGuilds) selectModules([584, 4877, 7247]);
     if (features.translateOutgoing) selectModules([7598]);
@@ -138,8 +138,15 @@
     if (features.autoSpoilerUploads) selectModules([4855, 4906, 8178, 8207]);
     if (features.noteIndicators) selectModules([8165, 10107, 13081, 14371]);
     if (features.recentChannels) selectModules([584, 1114, 4855, 4877, 4906, 10724]);
-    if (features.callVibration) selectModules([584, 1392, 4906, 5662]);
-    const revision = "0.0.2";
+    if (features.callVibration) selectModules([584, 1087, 1392, 4906, 5662]);
+    if (features.charCounter) selectModules([584, 1392, 4906, 7663, 12565, 13090]);
+    if (features.persistentDrafts) selectModules([584, 4906, 7663, 8336]);
+    if (features.privacyQuickPanel) selectModules([4831, 13121]);
+    if (features.amoledPreset) selectModules([589, 590, 591, 1207, 5020, 5021, 11762]);
+    if (features.quietHours) selectModules([13782, 13794]);
+    if (features.shareAsQuote) selectModules([10107]);
+    if (features.voiceVolumeBoost) selectModules([11654]);
+    const revision = "0.0.3";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "352.17";
     // Module 120 owns setUpDefaltReactNativeEnvironment in this exact asset.
@@ -201,7 +208,14 @@
         autoSpoilerUploads:false, autoSpoilerUploadsScope:"all", autoSpoilerUploadsMediaOnly:true,
         noteIndicators:false, noteIndicatorsPreview:true,
         recentChannels:false,
-        callVibration:false, callVibrationConnect:true, callVibrationDisconnect:true, callVibrationJoinEmpty:true };
+        callVibration:false, callVibrationConnect:true, callVibrationDisconnect:true, callVibrationJoinEmpty:true,
+        charCounter:false, charCounterThreshold:0,
+        persistentDrafts:false,
+        privacyQuickPanel:false,
+        amoledPreset:false, amoledPresetAccent:"blurple",
+        quietHours:false, quietHoursStart:23, quietHoursEnd:7, quietHoursMode:"both",
+        shareAsQuote:false, shareAsQuoteMeta:true,
+        voiceVolumeBoost:false, voiceVolumeBoostMax:400 };
     // The settings every feature starts from, for Reset to defaults on the Backup page.
     let DEFAULT_SETTINGS = null;
     function defaultSettings() {
@@ -259,7 +273,14 @@
             autoSpoilerUploads: false, autoSpoilerUploadsScope: "all", autoSpoilerUploadsMediaOnly: true,
             noteIndicators: false, noteIndicatorsPreview: true,
             recentChannels: false,
-            callVibration: false, callVibrationConnect: true, callVibrationDisconnect: true, callVibrationJoinEmpty: true
+            callVibration: false, callVibrationConnect: true, callVibrationDisconnect: true, callVibrationJoinEmpty: true,
+            charCounter: false, charCounterThreshold: 0,
+            persistentDrafts: false,
+            privacyQuickPanel: false,
+            amoledPreset: false, amoledPresetAccent: "blurple",
+            quietHours: false, quietHoursStart: 23, quietHoursEnd: 7, quietHoursMode: "both",
+            shareAsQuote: false, shareAsQuoteMeta: true,
+            voiceVolumeBoost: false, voiceVolumeBoostMax: 400
         }));
     }
     // Backup and restore (#68): when you last saved a backup, and whether a restore is being applied right now.
@@ -640,6 +661,11 @@
         if (key === "translateOutgoingMode") return value === "prefix" || value === "auto" ? value : undefined;
         if (key === "autoSpoilerUploadsScope") return ["all", "servers", "nsfw"].includes(value) ? value : undefined;
         if (key === "textMacrosCustom") return typeof value === "string" ? value.slice(0, 4000) : undefined;
+        if (key === "charCounterThreshold") return [0, 100, 500, 1500].includes(Number(value)) ? Number(value) : undefined;
+        if (key === "amoledPresetAccent") return ["blurple", "emerald", "crimson", "mono"].includes(value) ? value : undefined;
+        if (key === "quietHoursStart" || key === "quietHoursEnd") { const h = Math.floor(Number(value)); return Number.isFinite(h) && h >= 0 && h <= 23 ? h : undefined; }
+        if (key === "quietHoursMode") return value === "both" || value === "sound" ? value : undefined;
+        if (key === "voiceVolumeBoostMax") return [300, 400, 500].includes(Number(value)) ? Number(value) : undefined;
         return typeof value === "number" && !Number.isFinite(value) ? undefined : value;
     }
     function setSetting(key, value) {
@@ -831,13 +857,17 @@
             key === "customRPCStreamUrl" || key === "customRPCAppId" || key === "customRPCProfiles" ||
             key === "inAppBrandingName" || key === "inAppBrandingSub" || key === "inAppBrandingComposer" ||
             key === "statusPresetsList" || key === "translateOutgoingLang" || key === "translateOutgoingMode" ||
-            key === "autoSpoilerUploadsScope" || key === "textMacrosCustom") {
+            key === "autoSpoilerUploadsScope" || key === "textMacrosCustom" ||
+            key === "charCounterThreshold" || key === "amoledPresetAccent" ||
+            key === "quietHoursStart" || key === "quietHoursEnd" || key === "quietHoursMode" ||
+            key === "voiceVolumeBoostMax") {
             const clean = acceptedSetting(key, value);
             if (clean === undefined) return false;
             if (settings[key] === clean && status.storage !== "loading" && status.storage !== "waiting") return true;
             settings[key] = clean; dirty.add(key); save(); notify(key);
             if (key === "pinDMsList") pinDMsChanged();
             if (key === "keywordAlertsWords") refreshOpenChats();
+            if (key === "amoledPresetAccent" && features.amoledPreset) customThemesApply();
             if (features.customRPC && featureFor(key) === "customRPC") customRPCQueue(key === "customRPCLargeImg" || key === "customRPCSmallImg" ? 300 : 0);
             return true;
         }
@@ -892,6 +922,8 @@
         }
         if (features.customThemes && key === "customThemes") { if (value) customThemesRestore(); customThemesApply(); if (features.iconPacks) iconPacksApply(); }
         if (features.customThemes && key === "customThemesBackground") customThemesApply();
+        if (features.amoledPreset && key === "amoledPreset") { customThemesApply(); if (features.iconPacks) iconPacksApply(); }
+        if (features.persistentDrafts && key === "persistentDrafts" && value) persistentDraftsLoad();
         if (features.nitroThemes && key === "nitroThemes") { if (!value) nitroThemeTurnedOff(); nitroThemeRecheck(); }
         if (features.accountSwitcher && key === "accountSwitcherShare") nitroThemeShareChanged(value);
         if (features.accountSwitcher && (key === "accountSwitcherNotify" || key === "accountSwitcher")) later(accountSwitcherPushResync, 0);
@@ -1405,7 +1437,7 @@
     const featureFor = key => {
         const cached = featureTable[key];
         if (cached !== undefined) return cached;
-        return featureTable[key] = key === "reviewWarning" ? "reviewDB" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translateOutgoing(?:[A-Z]|$)/.test(key) ? "translateOutgoing" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^silentDelete[A-Z]/.test(key) ? "silentDelete" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^localBookmarks[A-Z]/.test(key) ? "localBookmarks" : /^cleanLinks[A-Z]/.test(key) ? "cleanLinks" : /^callConfirm[A-Z]/.test(key) ? "callConfirm" : /^messageTimestamps[A-Z0-9]/.test(key) ? "messageTimestamps" : /^bypassGates[A-Z]/.test(key) ? "bypassGates" : /^textTransforms[A-Z]/.test(key) ? "textTransforms" : /^hideCosmetics[A-Z]/.test(key) ? "hideCosmetics" : /^reduceAnimations[A-Z]/.test(key) ? "reduceAnimations" : /^hideSystemMessages[A-Z]/.test(key) ? "hideSystemMessages" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : /^unlockStreamQuality[A-Z]/.test(key) ? "unlockStreamQuality" : /^bypassSlowmode[A-Z]/.test(key) ? "bypassSlowmode" : /^perf[A-Z]/.test(key) ? "performanceBoost" : /^pinDMs[A-Z]/.test(key) ? "pinDMs" : /^confirmReactions[A-Z]/.test(key) ? "confirmReactions" : /^keywordAlerts[A-Z]/.test(key) ? "keywordAlerts" : /^cleanComposer[A-Z]/.test(key) ? "cleanComposer" : /^friendConfirm[A-Z]/.test(key) ? "friendConfirm" : /^showMeYourName[A-Z]/.test(key) ? "showMeYourName" : /^reverseImage[A-Z]/.test(key) ? "reverseImageSearch" : /^customRPC[A-Z]/.test(key) ? "customRPC" : /^textMacros[A-Z]/.test(key) ? "textMacros" : /^autoVoiceMute[A-Z]/.test(key) ? "autoVoiceMute" : /^voiceLogger[A-Z]/.test(key) ? "voiceLogger" : /^inAppBranding[A-Z]/.test(key) ? "inAppBranding" : /^statusPresets[A-Z]/.test(key) ? "statusPresets" : /^keepScreenAwake[A-Z]/.test(key) ? "keepScreenAwake" : /^autoMuteNewGuilds[A-Z]/.test(key) ? "autoMuteNewGuilds" : /^autoSpoilerUploads[A-Z]/.test(key) ? "autoSpoilerUploads" : /^noteIndicators[A-Z]/.test(key) ? "noteIndicators" : /^recentChannels[A-Z]/.test(key) ? "recentChannels" : /^callVibration[A-Z]/.test(key) ? "callVibration" : key;
+        return featureTable[key] = key === "reviewWarning" ? "reviewDB" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translateOutgoing(?:[A-Z]|$)/.test(key) ? "translateOutgoing" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^silentDelete[A-Z]/.test(key) ? "silentDelete" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^localBookmarks[A-Z]/.test(key) ? "localBookmarks" : /^cleanLinks[A-Z]/.test(key) ? "cleanLinks" : /^callConfirm[A-Z]/.test(key) ? "callConfirm" : /^messageTimestamps[A-Z0-9]/.test(key) ? "messageTimestamps" : /^bypassGates[A-Z]/.test(key) ? "bypassGates" : /^textTransforms[A-Z]/.test(key) ? "textTransforms" : /^hideCosmetics[A-Z]/.test(key) ? "hideCosmetics" : /^reduceAnimations[A-Z]/.test(key) ? "reduceAnimations" : /^hideSystemMessages[A-Z]/.test(key) ? "hideSystemMessages" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : /^unlockStreamQuality[A-Z]/.test(key) ? "unlockStreamQuality" : /^bypassSlowmode[A-Z]/.test(key) ? "bypassSlowmode" : /^perf[A-Z]/.test(key) ? "performanceBoost" : /^pinDMs[A-Z]/.test(key) ? "pinDMs" : /^confirmReactions[A-Z]/.test(key) ? "confirmReactions" : /^keywordAlerts[A-Z]/.test(key) ? "keywordAlerts" : /^cleanComposer[A-Z]/.test(key) ? "cleanComposer" : /^friendConfirm[A-Z]/.test(key) ? "friendConfirm" : /^showMeYourName[A-Z]/.test(key) ? "showMeYourName" : /^reverseImage[A-Z]/.test(key) ? "reverseImageSearch" : /^customRPC[A-Z]/.test(key) ? "customRPC" : /^textMacros[A-Z]/.test(key) ? "textMacros" : /^autoVoiceMute[A-Z]/.test(key) ? "autoVoiceMute" : /^voiceLogger[A-Z]/.test(key) ? "voiceLogger" : /^inAppBranding[A-Z]/.test(key) ? "inAppBranding" : /^statusPresets[A-Z]/.test(key) ? "statusPresets" : /^keepScreenAwake[A-Z]/.test(key) ? "keepScreenAwake" : /^autoMuteNewGuilds[A-Z]/.test(key) ? "autoMuteNewGuilds" : /^autoSpoilerUploads[A-Z]/.test(key) ? "autoSpoilerUploads" : /^noteIndicators[A-Z]/.test(key) ? "noteIndicators" : /^recentChannels[A-Z]/.test(key) ? "recentChannels" : /^callVibration[A-Z]/.test(key) ? "callVibration" : /^charCounter[A-Z]/.test(key) ? "charCounter" : /^persistentDrafts[A-Z]/.test(key) ? "persistentDrafts" : /^privacyQuickPanel[A-Z]/.test(key) ? "privacyQuickPanel" : /^amoledPreset[A-Z]/.test(key) ? "amoledPreset" : /^quietHours[A-Z]/.test(key) ? "quietHours" : /^shareAsQuote[A-Z]/.test(key) ? "shareAsQuote" : /^voiceVolumeBoost[A-Z]/.test(key) ? "voiceVolumeBoost" : key;
     };
     // Section titles are read whenever Discord draws the list, so they follow the language too. "Bettercord" is a name.
     function section(label, keys) {
@@ -1460,7 +1492,10 @@
         inAppBranding:[16653, "PaintPaletteIcon"], statusPresets:[14089, "ChatSmileIcon"], keepScreenAwake:[9515, "ScreenIcon"],
         autoMuteNewGuilds:[10906, "BellSlashIcon"], translateOutgoing:[9546, "LanguageIcon"], saveExpressions:[5716, "DownloadIcon"],
         spotifyShare:[17544, "SpotifyNeutralIcon"], expandBios:[16369, "FullscreenEnterIcon"], autoSpoilerUploads:[7093, "EyeSlashIcon"],
-        noteIndicators:[11863, "FileIcon"], recentChannels:[5723, "ClockIcon"], callVibration:[9172, "BellIcon"]};
+        noteIndicators:[11863, "FileIcon"], recentChannels:[5723, "ClockIcon"], callVibration:[9172, "BellIcon"],
+        charCounter:[17060, "LettersIcon"], persistentDrafts:[10152, "PencilIcon"], privacyQuickPanel:[10985, "ShieldIcon"],
+        amoledPreset:[16743, "EyeDropperIcon"], quietHours:[13855, "BellZIcon"], shareAsQuote:[14418, "QuoteIcon"],
+        voiceVolumeBoost:[8604, "VoiceNormalIcon"]};
     const bcIcons = new Map();
     function bcIcon(id, name, fallback) {
         const slot = id + ":" + name;
@@ -1589,7 +1624,14 @@
         autoSpoilerUploads:["Spoiler", "Auto spoiler", "NSFW upload", "Blur attachments", "Media uploads"],
         noteIndicators:["Notes", "User note", "Note badge", "Personal note", "Profile note"],
         recentChannels:["Recent chats", "Recent channels", "Quick switcher", "Previous chat", "History"],
-        callVibration:["Vibrate", "Haptics", "Call connect", "Voice vibration", "Join alert"]};
+        callVibration:["Vibrate", "Haptics", "Call connect", "Voice vibration", "Join alert"],
+        charCounter:["Character counter", "Length", "2000", "4000", "Limit", "Word count", "Composer"],
+        persistentDrafts:["Drafts", "Unsent", "Save draft", "Restore draft", "Restart", "Persistent"],
+        privacyQuickPanel:["Privacy", "Stealth", "Invisible", "Activity status", "Hide typing", "Quick toggles"],
+        amoledPreset:["AMOLED", "OLED", "Pitch black", "Pure black", "Dark theme", "#000000"],
+        quietHours:["Quiet hours", "Schedule", "Night mode", "Silence", "Mute notifications", "Do not disturb"],
+        shareAsQuote:["Share quote", "Share message", "Android share", "Quote", "Export message"],
+        voiceVolumeBoost:["Volume boost", "400%", "500%", "Loud", "Gain", "Voice slider", "User volume"]};
     function searchFold(text) {
         let out = String(text || "").toLowerCase();
         // Hermes has normalize only with Intl; without it, accents simply have to match.
@@ -2102,27 +2144,31 @@
     // A main-list row with its own switch and a small arrow to its page. Tapping anywhere else on the row opens the page too,
     // so the arrow only has to say "there's more": no divider and no filled circle, which used to take a third of the row
     // and squeeze the title and description into a narrow column.
-    // Features that can get an account in trouble (#81): their Features row says so with red Risky and Experimental chips
-    // under the title, and switching one on asks first in Discord's own dialog. Switching off, restoring a backup and
-    // Reset never ask. The switch is controlled, so it stays off until you confirm.
-    const RISKY_FEATURES = {badges:() => tr("This is experimental. It tells Discord you're playing games you aren't, which breaks Discord's Terms of Service and could get your account suspended or banned.")};
-    // Honest capability labels: distinguish 100% local client behavior from features where Discord's server enforces rules.
-    const SERVER_CHECKED_FEATURES = {unlockStreamQuality:1, unlockSoundboard:1, unlockSpotifyFree:1, bypassSlowmode:1, voiceChannelStatus:1, pauseInvites:1, hypeSquad:1, friendInvites:1, freeNitro:1, silentLeave:1, skipOnboarding:1, listenAlong:1};
-    const CAUTION_FEATURES = {quests:1, bulkDelete:1, platformSpoof:1, silentDelete:1};
+    // Three-tier risk classification:
+    // 1. Account Risk (RISKY_FEATURES): red warning chip, warning card on page, and confirmation dialog before turning ON.
+    // 2. Client-Only (CLIENT_ONLY_FEATURES): blue info chip clarifying local/client-side scope vs server checks.
+    // 3. Safe (everything else): local UI, QoL, or privacy enhancements.
+    const RISKY_FEATURES = {
+        badges:() => tr("Plays simulated desktop PC game heartbeats toward Discord badges. This violates Discord's Terms of Service and could get your account flagged or suspended."),
+        quests:() => tr("Auto-completes Quests in the background using desktop heartbeats. Discord may pause Quests or restrict accounts that automate them."),
+        platformSpoof:() => tr("Spoofs your Gateway identify payload (desktop, web, or console) from Android. Discord does not allow this and it could put your account at risk."),
+        silentDelete:() => tr("Edits your message to blank before deleting it, creating extra rapid API calls for every delete."),
+        silentEdit:() => tr("Re-sends your edited text as a brand-new message and deletes the original, changing the message ID and making extra API calls."),
+        fastDeleteChannels:() => tr("Deletes channels immediately with no confirmation prompt. Channel deletion is permanent and cannot be undone.")
+    };
+    const CLIENT_ONLY_FEATURES = {unlockStreamQuality:1, unlockSoundboard:1, unlockSpotifyFree:1, nitroThemes:1, appIcons:1, freeNitro:1, forceKrisp:1};
     function featureCapabilityTag(key) {
         if (RISKY_FEATURES[key]) return "risky";
-        if (CAUTION_FEATURES[key]) return "caution";
-        if (SERVER_CHECKED_FEATURES[key]) return "server";
-        return "client";
+        if (CLIENT_ONLY_FEATURES[key]) return "client_only";
+        return "safe";
     }
     function CapabilityDescription(props) {
         useLanguage();
-        const tag = props.tag;
         const Text = inspectedExport(5266, "Text");
-        const badgeBg = tag === "caution" ? "#f0b23224" : "#5865f224";
-        const badgeFg = tag === "caution" ? "#f0b232" : "#8ea1ff";
-        const label = tag === "caution" ? tr("Caution") : tr("Client + Server");
-        const Icon = tag === "caution" ? bcIcon(7989, "WarningIcon") : bcIcon(5718, "CircleInformationIcon");
+        const badgeBg = "#5865f224";
+        const badgeFg = "#8ea1ff";
+        const label = tr("Client-Only");
+        const Icon = bcIcon(5718, "CircleInformationIcon");
         return el(RN.View, {accessible:true, accessibilityLabel:label + ". " + tr(props.hint)},
             el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6, marginTop:4, marginBottom:4}},
                 el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:4, height:20, paddingLeft:6, paddingRight:8, borderRadius:10, backgroundColor:badgeBg}},
@@ -2133,8 +2179,7 @@
     function descriptionHookFor(key, hint) {
         if (!hint) return undefined;
         if (RISKY_FEATURES[key]) return () => el(RiskyDescription, {hint});
-        const tag = featureCapabilityTag(key);
-        if (tag === "server" || tag === "caution") return () => el(CapabilityDescription, {tag, hint});
+        if (CLIENT_ONLY_FEATURES[key]) return () => el(CapabilityDescription, {hint});
         return () => tr(hint);
     }
     // Cancelling remounts the switch (riskCancels is in its key), so a native switch that already slid on slides back.
@@ -2142,7 +2187,7 @@
     function turnOnAsking(key, value) {
         if (!value || !RISKY_FEATURES[key] || settings[key]) { setSetting(key, value); return; }
         const cancel = () => { riskCancels++; notify(key); };
-        const title = tr("Are you sure?"), body = RISKY_FEATURES[key](), yes = tr("Turn on"), ui = reviewUI();
+        const title = tr("Account Risk — Enable anyway?"), body = RISKY_FEATURES[key](), yes = tr("Turn on"), ui = reviewUI();
         const confirm = () => { animateLayout(); setSetting(key, true); };
         if (ui.alerts && typeof ui.alerts.show === "function") try {
             ui.alerts.show({title, body, confirmText:yes, cancelText:tr("Cancel"), confirmColor:(inspectedExport(1205, "ButtonColors") || {}).RED, onConfirm:confirm, onCancel:cancel}); return;
@@ -2155,40 +2200,41 @@
     const RISK_CHIP_DARK = {row:{flexDirection:"row", flexWrap:"wrap", gap:6, marginTop:4, marginBottom:4},
         chip:{flexDirection:"row", alignItems:"center", gap:4, height:20, paddingLeft:6, paddingRight:8, borderRadius:10,
             backgroundColor:"#f23f431f"}, text:{color:"#f57376", fontSize:12, fontWeight:"600"}};
-    // The row's description with the chips above it: [⚠ Risky] [⚗ Experimental], tinted in Discord's danger red.
+    // The row's description with the Account Risk chip above it, tinted in Discord's danger red.
     function RiskyDescription(props) {
         useLanguage();
         const s = useRiskChips();
         const Text = inspectedExport(5266, "Text");
-        return el(RN.View, {accessible:true, accessibilityLabel:tr("Risky") + ", " + tr("Experimental") + ". " + tr(props.hint)},
+        return el(RN.View, {accessible:true, accessibilityLabel:tr("Account Risk") + ". " + tr(props.hint)},
             riskChips(s),
-            // The same size and color as every other row's description, so this row doesn't look out of place.
             Text ? el(Text, {variant:"text-sm/medium", color:"text-muted"}, tr(props.hint)) : el(RN.Text, {style:{color:"#949ba4", fontSize:14}}, tr(props.hint)));
     }
     function riskChips(s, flush) {
         const chip = (key, Icon, label) => el(RN.View, {key, style:s.chip},
             el(Icon, {size:"xxs", color:s.text.color}),
             el(RN.Text, {numberOfLines:1, style:s.text}, tr(label)));
-        return el(RN.View, {style:flush ? [s.row, {marginTop:0, marginBottom:0}] : s.row}, chip("risky", bcIcon(7989, "WarningIcon"), "Risky"), chip("experimental", bcIcon(16980, "BeakerIcon"), "Experimental"));
+        return el(RN.View, {style:flush ? [s.row, {marginTop:0, marginBottom:0}] : s.row}, chip("risky", bcIcon(7989, "WarningIcon"), "Account Risk"));
     }
     function useRiskChips() {
         return useThemed("riskChips", c => ({row:RISK_CHIP_DARK.row,
             chip:Object.assign({}, RISK_CHIP_DARK.chip, {backgroundColor:c.BACKGROUND_FEEDBACK_CRITICAL}),
             text:Object.assign({}, RISK_CHIP_DARK.text, {color:c.TEXT_FEEDBACK_CRITICAL})}), RISK_CHIP_DARK);
     }
-    // The top of a risky feature's page: a red-tinted card that names the risk in one short line, then says what it is.
-    // The card is the warning, so it doesn't repeat the list's chips inside it.
+    // The top of an Account Risk feature's page: a red-tinted card that names the risk clearly.
     const RISK_CARD_DARK = {card:{borderRadius:16, borderWidth:1, borderColor:"#f23f4366", backgroundColor:"#f23f4314", paddingHorizontal:16, paddingVertical:14, gap:8,
         flexDirection:"row", alignItems:"flex-start"}, badge:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center", backgroundColor:"#f23f4329"}};
     function riskCard(key, body) {
         const s = useRiskChips(), c = useThemed("riskCard", t => ({card:Object.assign({}, RISK_CARD_DARK.card, {borderColor:t.BORDER_FEEDBACK_CRITICAL || t.TEXT_FEEDBACK_CRITICAL,
             backgroundColor:t.BACKGROUND_FEEDBACK_CRITICAL}), badge:RISK_CARD_DARK.badge}), RISK_CARD_DARK);
         const Warn = bcIcon(7989, "WarningIcon");
-        return el(RN.View, {key, style:[c.card, {gap:12}], accessible:true, accessibilityLabel:tr("Risky") + ", " + tr("Experimental") + ". " + tr(body)},
+        return el(RN.View, {key, style:[c.card, {gap:12}], accessible:true, accessibilityLabel:tr("Account Risk") + ". " + tr(body)},
             el(RN.View, {style:c.badge}, el(Warn, {size:"sm", color:s.text.color})),
             el(RN.View, {style:{flex:1, gap:4}},
-                el(RN.Text, {style:[s.text, {fontSize:14, fontWeight:"700"}]}, tr("Risky") + " \u00b7 " + tr("Experimental")),
+                el(RN.Text, {style:[s.text, {fontSize:14, fontWeight:"700"}]}, tr("Account Risk")),
                 badgeText(tr(body), "text-sm/medium", "text-default", {color:"#dbdee1", fontSize:14})));
+    }
+    function clientOnlyCard(key, body) {
+        return statusCard(key, tr(body), {title:tr("Client-Only"), IconComponent:bcIcon(5718, "CircleInformationIcon"), accent:true});
     }
     let stackNavigation, trailingSwitch, trailingChevron;
     function SubpageTrailing(props) {
@@ -2405,6 +2451,13 @@
         toggle("people", "spotifyShare", "Copy Spotify track & cover art", "Copy song/artist, track URL, or download 640px album cover art from any profile listening to Spotify.");
         toggle("people", "expandBios", "Always expand profile bios", "Shows full user profile bios immediately without tapping View Full Bio.");
         withOptions("messages", "noteIndicators", "BETTERCORD_NOTEINDICATORS", "Personal note badges", "Shows a badge on messages from people you've saved a personal Discord note on.", "Note badges", NoteIndicatorsSettings);
+        withOptions("sending", "charCounter", "BETTERCORD_CHARCOUNTER", "Live character counter", "Shows a live character count and limit badge (2000/4000) in the chat composer.", "Character counter", CharCounterSettings);
+        withOptions("sending", "persistentDrafts", "BETTERCORD_PERSISTENTDRAFTS", "Persistent message drafts", "Saves unsent drafts locally so they survive Discord restarts and restores them automatically.", "Persistent drafts", PersistentDraftsSettings);
+        withOptions("people", "privacyQuickPanel", "BETTERCORD_PRIVACYPANEL", "Quick privacy toggles", "One-tap controls for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode.", "Privacy controls", PrivacyQuickPanelSettings);
+        withOptions("appearance", "amoledPreset", "BETTERCORD_AMOLEDPRESET", "Pitch-black AMOLED theme", "Built-in pure #000000 OLED dark theme across React Native and native chat surfaces.", "AMOLED theme", AmoledPresetSettings);
+        withOptions("messages", "quietHours", "BETTERCORD_QUIETHOURS", "Scheduled quiet hours", "Automatically silences in-app message banners and sounds during a daily schedule.", "Quiet hours", QuietHoursSettings);
+        withOptions("messages", "shareAsQuote", "BETTERCORD_SHAREASQUOTE", "Share message as quote", "Adds a Share as quote action to message hold menus using Android's system share sheet.", "Share as quote", ShareAsQuoteSettings);
+        withOptions("servers", "voiceVolumeBoost", "BETTERCORD_VOICEVOLUMEBOOST", "Voice volume boost (up to 400%)", "Raises per-user and stream voice volume sliders above Discord's 200% cap.", "Volume boost", VoiceVolumeBoostSettings);
         withOptions("appearance", "inAppBranding", "BETTERCORD_INAPPBRANDING", "Custom in-app branding", "Customize Bettercord's Settings title, Hub wordmark, and optional chat input placeholder.", "In-app branding", InAppBrandingSettings);
         withOptions("people", "reviewDB", "BETTERCORD_REVIEWDB", "User and server reviews", "Read and write ReviewDB reviews on profiles and servers.", "Reviews", ReviewSettings);
         withOptions("people", "userNotif", "BETTERCORD_USERNOTIF", "User activity notifications", "Get notified when chosen people change status, type or message.", "Activity notifications", UserNotifSettings);
@@ -3175,7 +3228,8 @@
         const choices = [["auto", tr("Same as Discord"), tr("Follows Discord's Language setting.")]].concat(UI_LANGUAGES.map(([code, name, english]) => [code, name, english === name ? null : english]));
         const groups = [
             radioGroup(ui, "language", "Show Bettercord settings in", "language", true, choices, true),
-            footnote("note", i18n.loading.has(uiLanguage()) ? "Loading the language…" : "Only Bettercord's own settings and messages change. Discord's language is set in Discord's Language settings.")];
+            footnote("note", i18n.loading.has(uiLanguage()) ? "Loading the language…" : "Only Bettercord's own settings and messages change. Discord's language is set in Discord's Language settings."),
+            footnote("mt", "Translations other than English are machine-translated; corrections are welcome on GitHub.")];
         return settingsBody(ui, groups);
     }
     // Backup and restore (#68): every Bettercord setting in one small JSON file, so patching again or a new phone doesn't
@@ -3446,7 +3500,7 @@
         return settingsBody(ui, groups);
     }
     function hasExtensionsFeatures() {
-        return !!(features.customThemes || features.materialYou || features.nitroThemes || features.iconPacks ||
+        return !!(features.customThemes || features.amoledPreset || features.materialYou || features.nitroThemes || features.iconPacks ||
             features.appIcons || features.inAppBranding || features.systemFont || features.systemEmoji || features.hideUpsells ||
             features.hideCosmetics || features.cleanComposer || features.hideAnything);
     }
@@ -6562,6 +6616,7 @@
         const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, on = enabled("quests");
         const toggle = (key, label, subLabel, icon) => switchRow(Switch, key, label, subLabel, icon);
         const groups = [
+            riskCard("risk", "Auto-completes Quests in the background using desktop heartbeats. Discord may pause Quests or restrict accounts that automate them."),
             on ? statusCard("status", questStatusText(), {title:questStatusTitle(), IconComponent:bcIcon(quest.error ? 13393 : quest.running ? 11338 : 14189,
                 quest.error ? "ChatWarningIcon" : quest.running ? "TimerIcon" : "QuestsIcon"),
                 footer:questShare() != null ? el(BettercordProgress, {key:"progress:" + quest.running.id, value:questShare()}) : null}) : offCard("status", bcIcon(14189, "QuestsIcon"), "quests"),
@@ -7901,8 +7956,8 @@
     // Greyed out while the main switch is off, like the options on the Settings list.
     function switchRow(Switch,key,label,subLabel,icon) {
         const owner=featureFor(key);
-        const row=Switch ? el(Switch,{key,label:tr(label),subLabel:subLabel && tr(subLabel),icon,value:settings[key],disabled:owner!==key && !settings[owner],
-            onValueChange:value => { animateLayout(); setSetting(key,value); }}) : null;
+        const row=Switch ? el(Switch,{key:owner === key && RISKY_FEATURES[key] ? key + ":" + riskCancels : key,label:tr(label),subLabel:subLabel && tr(subLabel),icon,value:settings[key],disabled:owner!==key && !settings[owner],
+            onValueChange:value => { if (owner === key && RISKY_FEATURES[key]) { turnOnAsking(key, value); return; } animateLayout(); setSetting(key,value); }}) : null;
         if (!row || !features.hideAnything) return row;
         // Remove anything can take this switch off its page too.
         rowLabels.set(key,label);
@@ -8563,6 +8618,7 @@
         if (!React || !RN) return null;
         const on=enabled("freeNitro"), Group=ui.TableRowGroup || RN.View, Switch=ui.TableSwitchRow, hasAny=!!(settings.emojis || settings.stickers);
         const groups=[
+            clientOnlyCard("client-only", "Sends custom emojis and stickers as image links rather than real server-entitled Nitro reactions."),
             !on ? offCard("status",bcIcon(9457,"NitroWheelIcon"), "freeNitro") : !hasAny ? statusCard("status","Turn on emojis or stickers below.",
                 {title:tr("Sending as links"),IconComponent:bcIcon(9457,"NitroWheelIcon")}) : null,
             el(NitroPreview,{key:"preview",on}),
@@ -17590,9 +17646,9 @@
             }
         });
     }
-    // The theme the color tables follow: an installed custom theme wins (you picked it on purpose), then Material You.
+    // The theme the color tables follow: an installed custom theme wins (you picked it on purpose), then built-in AMOLED, then Material You.
     function colorThemeEntry() {
-        return customThemesActiveEntry() || (features.materialYou ? myThemeSpec() : null);
+        return customThemesActiveEntry() || (features.amoledPreset && enabled("amoledPreset") ? amoledThemeSpec() : null) || (features.materialYou ? myThemeSpec() : null);
     }
     function customThemesActiveEntry() {
         if (!features.customThemes || !enabled("customThemes") || !customThemes.active) return null;
@@ -20754,6 +20810,10 @@
         try { return !!store && typeof store.getStatus === "function" && store.getStatus() === "dnd"; } catch (_) { return false; }
     }
     function dndShouldNotify(orig, self, args) {
+        if (features.quietHours && enabled("quietHours") && quietHoursActive() && settings.quietHoursMode === "both") {
+            patchHit("quietHours");
+            return false;
+        }
         if (!enabled("dndBanners") || !dndIsOn()) return orig.apply(self, args);
         const store = dndBanners.presence, own = Object.prototype.hasOwnProperty.call(store, "getStatus") ? store.getStatus : undefined;
         let swapped = false;
@@ -20763,8 +20823,14 @@
     }
     // playInAppMessageSound(message) takes one argument (Discord 352.17) and runs for every in-app message sound: the
     // one-argument call skips the arguments object and apply (Hermes HBC98: 44.9 -> 24.4 us per 100 calls, 1.84x).
-    function dndBannerSound(orig, self, args) { return enabled("dndBanners") && dndIsOn() ? undefined : orig.apply(self, args); }
-    dndBannerSound.call1 = (orig, self, message) => enabled("dndBanners") && dndIsOn() ? undefined : orig.call(self, message);
+    function dndBannerSound(orig, self, args) {
+        if (features.quietHours && enabled("quietHours") && quietHoursActive()) { patchHit("quietHours"); return undefined; }
+        return enabled("dndBanners") && dndIsOn() ? undefined : orig.apply(self, args);
+    }
+    dndBannerSound.call1 = (orig, self, message) => {
+        if (features.quietHours && enabled("quietHours") && quietHoursActive()) { patchHit("quietHours"); return undefined; }
+        return enabled("dndBanners") && dndIsOn() ? undefined : orig.call(self, message);
+    };
     // Full-screen chat in landscape (#125): Discord puts chat beside the server and channel lists whenever the window is
     // 600dp wide or more (useChatLayout 5075, from useWindowSizeClassifier), so turning a phone sideways squeezes the chat
     // into what's left. On a phone held sideways (its shorter side under 600dp) Bettercord reports the phone layout instead:
@@ -21346,6 +21412,7 @@
         if (!React || !RN) return null;
         const on = enabled("silentDelete"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         return settingsBody(ui, [
+            riskCard("risk", "Edits your message to blank before deleting it, creating extra rapid API calls for every delete."),
             on ? null : offCard("status", bcIcon(5721, "TrashIcon"), "silentDelete"),
             el(Group, {key:"opts", title:tr("Where")},
                 switchRow(Switch, "silentDeleteDms", "Also in DMs", "Blank your own message in DMs and group DMs before deleting it.", rowIcon(8574, "ChatIcon"))),
@@ -21524,6 +21591,7 @@
         if (!React || !RN) return null;
         const on = enabled("silentEdit"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         const groups = [
+            riskCard("risk", "Re-sends your edited text as a brand-new message and deletes the original, changing the message ID and making extra API calls."),
             on ? null : offCard("status", bcIcon(10152, "PencilIcon"), "silentEdit"),
             statusCard("limit", "Only works when your message is the latest in the chat. Edit an older message and it's edited the normal way, with (edited).",
                 {title:tr("Latest message only"), IconComponent:bcIcon(7989, "WarningIcon")}),
@@ -22572,6 +22640,7 @@
         if (!React || !RN) return null;
         const on = enabled("unlockStreamQuality");
         return settingsBody(ui, [
+            clientOnlyCard("client-only", "Unlocks client-side resolution and 60 FPS controls locally. Discord's servers may still cap stream quality on non-Nitro accounts."),
             on ? null : offCard("status", bcIcon(9515, "ScreenIcon"), "unlockStreamQuality"),
             radioGroup(ui, "preset", "High Quality screenshare target", "unlockStreamQualityPreset", on, [
                 ["1080p60", "1080p · 60 FPS (Recommended)", "Crisp Full HD at 60 FPS on Android WebRTC hardware encoder.", rowIcon(9515, "ScreenIcon")],
@@ -24064,11 +24133,13 @@
             customRPCState.inflight.add(key);
             try {
                 const assetUtil = inspectedExport(8652);
-                const fetcher = assetUtil && typeof assetUtil.fetchAssetIds === "function" ? assetUtil.fetchAssetIds : null;
+                const fetcher = assetUtil && typeof assetUtil.getAssetIds === "function" ? assetUtil.getAssetIds :
+                    assetUtil && typeof assetUtil.fetchAssetIds === "function" ? assetUtil.fetchAssetIds : null;
                 if (fetcher) {
                     Promise.resolve().then(() => fetcher(appId, [val])).then(res => {
                         customRPCState.inflight.delete(key);
-                        const resolved = Array.isArray(res) && typeof res[0] === "string" ? res[0] : "";
+                        const resolved = Array.isArray(res) && typeof res[0] === "string" ? res[0] :
+                            res && typeof res === "object" && typeof res[val] === "string" ? res[val] : "";
                         if (resolved) {
                             customRPCState.assets.set(key, resolved);
                             if (enabled("customRPC")) customRPCQueue(50);
@@ -24740,12 +24811,16 @@
         const ui = reviewUI();
         try {
             const setCS = inspectedExport(11098, "default");
+            const cav = inspectedExport(11095, "ClearAfterValues");
             const us = inspectedExport(4831);
             if (typeof setCS === "function") {
+                const clearKey = preset && preset.clearAfter ? String(preset.clearAfter) : "DONT_CLEAR";
+                const resolvedClear = cav && owns(cav, clearKey) ? cav[clearKey] :
+                    cav && owns(cav, "DONT_CLEAR") ? cav.DONT_CLEAR : clearKey;
                 const payload = {
                     text:preset ? String(preset.text || "") : "",
                     emojiInfo:preset && preset.emoji ? {name:String(preset.emoji), id:null} : null,
-                    clearAfter:preset && preset.clearAfter ? preset.clearAfter : "DONT_CLEAR"
+                    clearAfter:resolvedClear
                 };
                 setCS(payload);
             }
@@ -25260,8 +25335,11 @@
             const prev = callVibState.lastRtc;
             callVibState.lastRtc = st;
             if (!enabled("callVibration")) return;
-            if (st === "RTC_CONNECTED" && settings.callVibrationConnect) callVibrationPulse("connect");
-            else if (st === "DISCONNECTED" && prev === "RTC_CONNECTED" && settings.callVibrationDisconnect) callVibrationPulse("disconnect");
+            const rtcStates = inspectedExport(1087, "RTCConnectionStates") || {};
+            const connected = String(rtcStates.RTC_CONNECTED || "RTC_CONNECTED");
+            const disconnected = String(rtcStates.DISCONNECTED || "DISCONNECTED");
+            if (st === connected && settings.callVibrationConnect) callVibrationPulse("connect");
+            else if (st === disconnected && prev === connected && settings.callVibrationDisconnect) callVibrationPulse("disconnect");
         };
         const onSelect = ev => seedPeers(ev && ev.channelId ? ev.channelId : null);
         const onUpdates = ev => {
@@ -25306,6 +25384,449 @@
                 switchRow(Switch, "callVibrationJoinEmpty", "First person joins empty VC", "Pulses when someone joins a voice channel you were waiting in alone.", rowIcon(8604, "VoiceNormalIcon")),
                 actionRow(ui, "test-vib", "Test vibration pattern", "Plays the call-connected vibration pulse right now.", () => callVibrationPulse("connect"), false)),
             footnote("note", "Uses Android's native Vibration API with haptic fallback.")
+        ].filter(Boolean));
+    }
+
+    // 60. Live Character Counter (charCounter): #7663 DraftStore + #12565 composer + #13090 pill + #584 events.
+    const charCounterState = {subscribed:false, len:0, channelId:null};
+    function charCounterLimit() {
+        try {
+            const me = userStore && typeof userStore.getCurrentUser === "function" ? userStore.getCurrentUser() : null;
+            return me && Number(me.premiumType) >= 2 ? 4000 : 2000;
+        } catch (_) { return 2000; }
+    }
+    function charCounterRefresh(textOverride) {
+        try {
+            let len = 0;
+            if (typeof textOverride === "string") {
+                len = textOverride.length;
+            } else {
+                const sel = inspectedExport(4906, "default");
+                const cid = (sel && typeof sel.getChannelId === "function" && sel.getChannelId()) || charCounterState.channelId;
+                charCounterState.channelId = cid || null;
+                const ds = cleanLinksState.draftStore || inspectedExport(7663, "default");
+                const draft = cid && ds && typeof ds.getDraft === "function" ? ds.getDraft(cid, 0) : "";
+                len = typeof draft === "string" ? draft.length : 0;
+            }
+            if (len !== charCounterState.len) {
+                charCounterState.len = len;
+                notify("charCounter");
+            }
+        } catch (_) { void _; }
+    }
+    function charCounterInit(d) {
+        if (charCounterState.subscribed || !d || typeof d.subscribe !== "function") return;
+        charCounterState.subscribed = true;
+        const onDraft = ev => {
+            if (ev && typeof ev.draft === "string") charCounterRefresh(ev.draft);
+            else charCounterRefresh();
+        };
+        try {
+            d.subscribe("DRAFT_CHANGE", onDraft);
+            d.subscribe("DRAFT_CLEAR", () => charCounterRefresh(""));
+            d.subscribe("CHANNEL_SELECT", ev => { charCounterState.channelId = ev && ev.channelId ? String(ev.channelId) : null; charCounterRefresh(); });
+            d.subscribe("MESSAGE_CREATE", ev => { if (ev && ev.optimistic === true) charCounterRefresh(""); });
+            charCounterRefresh();
+        } catch (e) { dlog("W", "charCounter", e); }
+    }
+    function charCounterComposerProps(props) {
+        if (!enabled("charCounter") || !props) return props;
+        const orig = props.onChangeText;
+        if (typeof orig !== "function") return props;
+        return Object.assign({}, props, {
+            onChangeText:text => {
+                if (typeof text === "string") charCounterRefresh(text);
+                return orig(text);
+            }
+        });
+    }
+    function CharCounterBadge() {
+        useSettings("charCounter");
+        if (!enabled("charCounter") || !React || !RN) return null;
+        const len = charCounterState.len;
+        const minShow = Number(settings.charCounterThreshold) || 0;
+        if (len <= 0 || len < minShow) return null;
+        const limit = charCounterLimit();
+        const over = len > limit, warn = !over && len >= Math.floor(limit * 0.85);
+        const bg = over ? "#f23f4338" : warn ? "#f0b2322e" : "#1e1f22cc";
+        const fg = over ? "#ff7376" : warn ? "#f0b232" : "#b5bac1";
+        patchHit("charCounter");
+        return el(RN.View, {pointerEvents:"none", style:{position:"absolute", right:enabled("expandBar") ? 38 : 10, bottom:4, paddingHorizontal:6, paddingVertical:1, borderRadius:8, backgroundColor:bg}},
+            el(RN.Text, {numberOfLines:1, style:{color:fg, fontSize:10, fontWeight:"700"}}, len + " / " + limit));
+    }
+    function charCounterPill(orig, self, args) {
+        const tree = orig.apply(self, args);
+        if (!enabled("charCounter") || !React || !tree) return tree;
+        let added = false;
+        return cloneTree(tree, (node, props) => {
+            if (added || !("onStartShouldSetResponder" in props) || !("onResponderRelease" in props) || !("accessibilityElementsHidden" in props) || props.collapsable !== false) return props;
+            added = true;
+            const kids = Array.isArray(props.children) ? props.children : props.children == null ? [] : [props.children];
+            return Object.assign({}, props, {children:kids.concat([el(CharCounterBadge, {key:"bettercord-char-counter"})])});
+        }, 0, () => added);
+    }
+    function CharCounterSettings() {
+        useSettings("charCounter");
+        useLanguage();
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("charCounter");
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(17060, "LettersIcon"), "charCounter"),
+            radioGroup(ui, "thresh", "Show counter when typing", "charCounterThreshold", on, [
+                [0, "Always (as soon as you type)", "Shows count / limit whenever the message bar is not empty."],
+                [100, "At 100+ characters", "Keeps short replies uncluttered; appears for longer drafts."],
+                [500, "At 500+ characters", "Appears only on multi-paragraph messages."],
+                [1500, "Near the limit (1500+)", "Only warns when getting close to Discord's character limit."]
+            ]),
+            footnote("note", "Automatically uses 4000 for Nitro accounts and 2000 for standard accounts.")
+        ].filter(Boolean));
+    }
+
+    // 61. Persistent Message Drafts (persistentDrafts): #584 + #7663 DraftStore + #8336 DraftActionCreators + local file.
+    const DRAFTS_FILE = "bettercord-drafts.json";
+    const persistDraftState = {subscribed:false, loaded:false, map:Object.create(null), timer:null, restored:new Set()};
+    function persistentDraftsPath() {
+        try {
+            const c = files && typeof files.getConstants === "function" ? files.getConstants() : null;
+            return c && c.DocumentsDirPath ? c.DocumentsDirPath + "/" + DRAFTS_FILE : null;
+        } catch (_) { return null; }
+    }
+    function persistentDraftsScheduleSave() {
+        if (!files || typeof files.writeFile !== "function") return;
+        if (persistDraftState.timer && typeof global.clearTimeout === "function") global.clearTimeout(persistDraftState.timer);
+        persistDraftState.timer = later(() => {
+            persistDraftState.timer = null;
+            try {
+                const keys = Object.keys(persistDraftState.map);
+                const out = {};
+                keys.slice(-40).forEach(k => { if (persistDraftState.map[k]) out[k] = String(persistDraftState.map[k]).slice(0, 4000); });
+                Promise.resolve().then(() => files.writeFile("documents", DRAFTS_FILE, JSON.stringify(out), "utf8")).catch(() => {});
+            } catch (_) { void _; }
+        }, 600);
+    }
+    function persistentDraftsLoad() {
+        if (persistDraftState.loaded || !files || typeof files.readFile !== "function") return;
+        const p = persistentDraftsPath();
+        if (!p) return;
+        persistDraftState.loaded = true;
+        Promise.resolve().then(() => files.readFile(p, "utf8")).then(raw => {
+            if (!raw || typeof raw !== "string") return;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
+            Object.keys(parsed).forEach(cid => {
+                if (/^\d{15,21}$/.test(cid) && typeof parsed[cid] === "string" && parsed[cid].trim()) {
+                    if (!persistDraftState.map[cid]) persistDraftState.map[cid] = parsed[cid].slice(0, 4000);
+                }
+            });
+            notify("persistentDrafts");
+            const sel = inspectedExport(4906, "default");
+            const cur = sel && typeof sel.getChannelId === "function" ? sel.getChannelId() : null;
+            if (cur) persistentDraftsRestoreChannel(cur);
+        }).catch(() => {});
+    }
+    function persistentDraftsRestoreChannel(channelId) {
+        if (!enabled("persistentDrafts") || !channelId) return;
+        const cid = String(channelId);
+        const saved = persistDraftState.map[cid];
+        if (!saved || persistDraftState.restored.has(cid)) return;
+        try {
+            const ds = cleanLinksState.draftStore || inspectedExport(7663, "default");
+            const da = cleanLinksState.draftActions || inspectedExport(8336, "default");
+            const current = ds && typeof ds.getDraft === "function" ? ds.getDraft(cid, 0) : "";
+            if (typeof current === "string" && current.trim().length > 0) { persistDraftState.restored.add(cid); return; }
+            if (da && typeof da.changeDraft === "function") {
+                persistDraftState.restored.add(cid);
+                da.changeDraft(cid, saved, 0);
+                if (typeof da.saveDraft === "function") da.saveDraft(cid, saved, 0);
+                patchHit("persistentDrafts");
+            }
+        } catch (e) { dlog("W", "persistentDrafts", e); }
+    }
+    function persistentDraftsInit(d) {
+        if (persistDraftState.subscribed || !d || typeof d.subscribe !== "function") return;
+        persistDraftState.subscribed = true;
+        persistentDraftsLoad();
+        const onChange = ev => {
+            if (!enabled("persistentDrafts") || !ev || !ev.channelId) return;
+            if (ev.draftType != null && ev.draftType !== 0) return;
+            const cid = String(ev.channelId);
+            const text = typeof ev.draft === "string" ? ev.draft : "";
+            if (text.trim()) { persistDraftState.map[cid] = text.slice(0, 4000); persistDraftState.restored.add(cid); }
+            else delete persistDraftState.map[cid];
+            patchHit("persistentDrafts");
+            persistentDraftsScheduleSave();
+            notify("persistentDrafts");
+        };
+        const onClear = ev => {
+            if (!ev || !ev.channelId) return;
+            const cid = String(ev.channelId);
+            if (persistDraftState.map[cid]) {
+                delete persistDraftState.map[cid];
+                persistentDraftsScheduleSave();
+                notify("persistentDrafts");
+            }
+        };
+        try {
+            d.subscribe("DRAFT_CHANGE", onChange);
+            d.subscribe("DRAFT_SAVE", onChange);
+            d.subscribe("DRAFT_CLEAR", onClear);
+            d.subscribe("MESSAGE_CREATE", ev => { if (ev && ev.optimistic === true && ev.channelId) onClear(ev); });
+            d.subscribe("CHANNEL_SELECT", ev => { if (ev && ev.channelId) later(() => persistentDraftsRestoreChannel(ev.channelId), 80); });
+            d.subscribe("CONNECTION_OPEN", () => { persistentDraftsLoad(); });
+        } catch (e) { dlog("W", "persistentDrafts", e); }
+    }
+    function PersistentDraftsSettings() {
+        useSettings("persistentDrafts");
+        useLanguage();
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("persistentDrafts"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const entries = Object.keys(persistDraftState.map).map(cid => ({cid, text:persistDraftState.map[cid]}));
+        const clearAll = () => {
+            Object.keys(persistDraftState.map).forEach(k => delete persistDraftState.map[k]);
+            persistDraftState.restored.clear();
+            persistentDraftsScheduleSave();
+            notify("persistentDrafts");
+            haptic("IMPACT_LIGHT");
+            reviewToast(ui, "Saved drafts cleared", bcIcon(7299, "CircleCheckIcon"));
+        };
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(10152, "PencilIcon"), "persistentDrafts"),
+            statusCard("pd-st", pl(entries.length, "{n} unsent draft backed up locally", "{n} unsent drafts backed up locally"),
+                {title:tr("Draft Backup"), IconComponent:bcIcon(10152, "PencilIcon"), accent:entries.length > 0}),
+            entries.length ? el(Group, {key:"list", title:tr("Saved drafts (tap to copy)")},
+                Row ? entries.slice(0, 15).map(e => el(Row, {key:"d:" + e.cid, label:"#" + e.cid.slice(-6), subLabel:e.text.slice(0, 90),
+                    onPress:() => saveMediaCopyUrl("Draft copied", e.text)})) : null,
+                actionRow(ui, "clear-pd", "Clear all saved drafts", "Removes all backed-up unsent drafts from local storage.", clearAll, false, true)) : null,
+            footnote("note", "Stored locally in bettercord-drafts.json and restored automatically when reopening a channel after a restart.")
+        ].filter(Boolean));
+    }
+
+    // 62. Quick Privacy Toggles (privacyQuickPanel): #4831 ShowCurrentGame & StatusSetting + #13121 typing guard.
+    const privacyPanelState = {localHideTyping:false};
+    function privacyPanelRead() {
+        try {
+            const us = inspectedExport(4831);
+            const showGame = us && us.ShowCurrentGame && typeof us.ShowCurrentGame.getSetting === "function" ? !!us.ShowCurrentGame.getSetting() : true;
+            const statusVal = us && us.StatusSetting && typeof us.StatusSetting.getSetting === "function" ? String(us.StatusSetting.getSetting() || "online") : "online";
+            return {us, showGame, statusVal};
+        } catch (_) { return {us:null, showGame:true, statusVal:"online"}; }
+    }
+    function PrivacyQuickPanelSettings() {
+        useSettings("privacyQuickPanel");
+        useSettings("noTyping");
+        useLanguage();
+        const [, bump] = React.useState(0);
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("privacyQuickPanel"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow;
+        const info = privacyPanelRead();
+        const setPresence = st => () => {
+            if (!on) return;
+            try {
+                if (info.us && info.us.StatusSetting && typeof info.us.StatusSetting.updateSetting === "function") {
+                    info.us.StatusSetting.updateSetting(st);
+                    patchHit("privacyQuickPanel");
+                    haptic("SELECTION");
+                    bump(n => n + 1);
+                    reviewToast(ui, tr("Presence set to {status}", {status:st}), bcIcon(7299, "CircleCheckIcon"));
+                }
+            } catch (e) { dlog("W", "privacyQuickPanel", e); }
+        };
+        const setActivityShare = val => {
+            if (!on) return;
+            try {
+                if (info.us && info.us.ShowCurrentGame && typeof info.us.ShowCurrentGame.updateSetting === "function") {
+                    info.us.ShowCurrentGame.updateSetting(!!val);
+                    patchHit("privacyQuickPanel");
+                    haptic("SELECTION");
+                    bump(n => n + 1);
+                }
+            } catch (e) { dlog("W", "privacyQuickPanel", e); }
+        };
+        const enableStealth = () => {
+            if (!on) return;
+            setPresence("invisible")();
+            setActivityShare(false);
+            if (features.noTyping) setSetting("noTyping", true);
+            else privacyPanelState.localHideTyping = true;
+            bump(n => n + 1);
+            reviewToast(ui, "Stealth mode enabled", bcIcon(10985, "ShieldIcon"));
+        };
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(10985, "ShieldIcon"), "privacyQuickPanel"),
+            el(Group, {key:"stealth", title:tr("One-tap Stealth")},
+                actionRow(ui, "go-stealth", "Enable Stealth Mode", "Sets Invisible, turns Activity Sharing off, and hides your typing indicator.", enableStealth, !on)),
+            el(Group, {key:"pres", title:tr("Presence status ({cur})", {cur:info.statusVal})},
+                Row ? [["online", "Online"], ["idle", "Idle"], ["dnd", "Do Not Disturb"], ["invisible", "Invisible"]].map(([code, lbl]) =>
+                    el(Row, {key:"p:" + code, label:tr(lbl), disabled:!on,
+                        trailing:info.statusVal === code ? el(bcIcon(7299, "CircleCheckIcon"), {size:"sm", color:"#5865f2"}) : null,
+                        onPress:setPresence(code)})) : null),
+            el(Group, {key:"togs", title:tr("Live privacy controls")},
+                Switch ? el(Switch, {key:"act-share", label:tr("Share current activity"), subLabel:tr("Controls Discord's Display current activity as a status message setting."),
+                    icon:rowIcon(9648, "GameControllerIcon"), value:info.showGame, disabled:!on, onValueChange:setActivityShare}) : null,
+                features.noTyping ? switchRow(Switch, "noTyping", "Hide typing indicator", "Others won't see when you are typing.", rowIcon(14008, "KeyboardIcon")) :
+                    (Switch ? el(Switch, {key:"loc-typ", label:tr("Hide typing indicator (session)"), subLabel:tr("Blocks outgoing typing indicators until Discord restarts."),
+                        icon:rowIcon(14008, "KeyboardIcon"), value:privacyPanelState.localHideTyping, disabled:!on,
+                        onValueChange:v => { privacyPanelState.localHideTyping = !!v; patchHit("privacyQuickPanel"); bump(n => n + 1); }}) : null)),
+            footnote("note", "Updates Discord's real UserSettingsProto (#4831) directly without restarting.")
+        ].filter(Boolean));
+    }
+
+    // 63. Pitch-Black AMOLED Theme Preset (amoledPreset): pure #000000 OLED theme through Custom Themes + native SystemColors.
+    const AMOLED_ACCENTS = {
+        blurple:["#5865f2", "#4752c4", "#7983f5"],
+        emerald:["#23a55a", "#1a7f45", "#43c478"],
+        crimson:["#da373c", "#a1282c", "#f26b6f"],
+        mono:["#e3e5e8", "#b5bac1", "#ffffff"]
+    };
+    function amoledThemeSpec() {
+        const acc = AMOLED_ACCENTS[settings.amoledPresetAccent] || AMOLED_ACCENTS.blurple;
+        patchHit("amoledPreset");
+        return {
+            id:"bettercord-builtin-amoled",
+            name:"Pitch-Black AMOLED",
+            authors:"Bettercord",
+            rawColors:{
+                PRIMARY_600:"#000000", PRIMARY_630:"#000000", PRIMARY_660:"#000000", PRIMARY_700:"#000000",
+                PRIMARY_800:"#000000", PRIMARY_560:"#0a0a0d", PRIMARY_530:"#101014", PRIMARY_500:"#18181f",
+                BRAND_500:acc[0], BRAND_560:acc[1], BRAND_400:acc[2]
+            },
+            semanticColors:{
+                BACKGROUND_PRIMARY:["#000000"], BACKGROUND_SECONDARY:["#000000"], BACKGROUND_SECONDARY_ALT:["#08080a"],
+                BACKGROUND_TERTIARY:["#000000"], BACKGROUND_FLOATING:["#0a0a0d"], BACKGROUND_MOBILE_PRIMARY:["#000000"],
+                BACKGROUND_MOBILE_SECONDARY:["#08080a"], BACKGROUND_BASE_LOW:["#000000"], BACKGROUND_BASE_LOWER:["#000000"],
+                BACKGROUND_BASE_LOWEST:["#000000"], BG_BASE_PRIMARY:["#000000"], BG_BASE_SECONDARY:["#000000"],
+                BG_BASE_TERTIARY:["#000000"], BG_SURFACE_OVERLAY:["#0a0a0d"], BG_SURFACE_RAISED:["#0d0d11"],
+                CHAT_BACKGROUND:["#000000"], CHANNEL_BACKGROUND_DEFAULT:["#000000"], CARD_BACKGROUND_DEFAULT:["#0a0a0d"],
+                CARD_PRIMARY_BG:["#0a0a0d"], CARD_SECONDARY_BG:["#0d0d11"], CHANNELTEXTAREA_BACKGROUND:["#121217"],
+                TEXT_NORMAL:["#f2f3f5"], TEXT_MUTED:["#8e929c"], HEADER_PRIMARY:["#ffffff"], HEADER_SECONDARY:["#b5bac1"]
+            }
+        };
+    }
+    function AmoledPresetSettings() {
+        useSettings("amoledPreset");
+        useLanguage();
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("amoledPreset");
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(16743, "EyeDropperIcon"), "amoledPreset"),
+            radioGroup(ui, "accent", "Accent highlight color", "amoledPresetAccent", on, [
+                ["blurple", "Discord Blurple", "Classic #5865F2 highlights on pure #000000 black."],
+                ["emerald", "OLED Emerald", "Crisp #23A55A green accent on pure black."],
+                ["crimson", "OLED Crimson", "High-contrast #DA373C red accent on pure black."],
+                ["mono", "Pure Monochrome", "Minimalist white and silver accents on pure black."]
+            ]),
+            footnote("note", "Zero external URL needed. Applies across React Native UI and native Android chat surfaces; any active installed Custom Theme takes priority.")
+        ].filter(Boolean));
+    }
+
+    // 64. Scheduled Quiet Hours (quietHours): composes with #13782 shouldNotify & #13794 playInAppMessageSound.
+    function quietHoursActive() {
+        const start = Number(settings.quietHoursStart);
+        const end = Number(settings.quietHoursEnd);
+        if (!Number.isFinite(start) || !Number.isFinite(end) || start === end) return false;
+        const hr = new Date().getHours();
+        return start < end ? (hr >= start && hr < end) : (hr >= start || hr < end);
+    }
+    function quietHoursFormat(h) {
+        const n = Math.max(0, Math.min(23, Math.floor(Number(h) || 0)));
+        return (n < 10 ? "0" : "") + n + ":00";
+    }
+    function QuietHoursSettings() {
+        useSettings("quietHours");
+        useLanguage();
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("quietHours"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const active = on && quietHoursActive();
+        const stepHour = (key, delta) => () => {
+            if (!on) return;
+            const cur = Number(settings[key]) || 0;
+            setSetting(key, (cur + delta + 24) % 24);
+            haptic("SELECTION");
+        };
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(13855, "BellZIcon"), "quietHours"),
+            statusCard("qh-st", active ? tr("Quiet hours are active right now ({start} - {end}).", {start:quietHoursFormat(settings.quietHoursStart), end:quietHoursFormat(settings.quietHoursEnd)}) :
+                tr("Scheduled daily from {start} to {end}.", {start:quietHoursFormat(settings.quietHoursStart), end:quietHoursFormat(settings.quietHoursEnd)}),
+                {title:active ? tr("Quiet Hours Active") : tr("Quiet Hours Scheduled"), IconComponent:bcIcon(13855, "BellZIcon"), accent:active}),
+            el(Group, {key:"sched", title:tr("Daily window (24-hour clock)")},
+                Row ? el(Row, {key:"start", label:tr("Start time: {time}", {time:quietHoursFormat(settings.quietHoursStart)}), subLabel:tr("Tap to advance by 1 hour"),
+                    icon:rowIcon(5723, "ClockIcon"), onPress:stepHour("quietHoursStart", 1)}) : null,
+                Row ? el(Row, {key:"end", label:tr("End time: {time}", {time:quietHoursFormat(settings.quietHoursEnd)}), subLabel:tr("Tap to advance by 1 hour"),
+                    icon:rowIcon(5723, "ClockIcon"), onPress:stepHour("quietHoursEnd", 1)}) : null),
+            radioGroup(ui, "mode", "During quiet hours", "quietHoursMode", on, [
+                ["both", "Mute in-app banners and sounds", "Blocks both top pop-up banners and message chimes while Discord is open."],
+                ["sound", "Mute sounds only (keep banners)", "Silences in-app message sounds while still showing silent banners."]
+            ]),
+            footnote("note", "Does not change your Discord online status. Android background push notifications follow your OS Do Not Disturb settings.")
+        ].filter(Boolean));
+    }
+
+    // 65. Share Message as Quote (shareAsQuote): #10107 message hold menu + Android native RN.Share sheet.
+    function shareAsQuoteSheet(orig, self, args) {
+        const tree = orig.apply(self, args), props = args[0], message = props && props.message;
+        if (!enabled("shareAsQuote") || !React || !tree || !message) return tree;
+        const content = typeof message.content === "string" ? message.content.trim() : "";
+        if (!content) return tree;
+        return sheetAddRow(tree, props, "bettercord-share-quote", tr("Share as quote"), bcIcon(14418, "QuoteIcon"), () => {
+            patchHit("shareAsQuote");
+            const author = (message.author && (message.author.globalName || message.author.username)) || tr("Unknown");
+            let dateStr = "";
+            try {
+                const ts = message.timestamp ? new Date(message.timestamp) : null;
+                if (ts && !isNaN(ts.getTime())) dateStr = ts.toLocaleDateString();
+            } catch (_) { void _; }
+            const quoted = content.split("\n").map(line => "> " + line).join("\n");
+            const meta = settings.shareAsQuoteMeta ? ("\n\u2014 " + author + (dateStr ? " (" + dateStr + ")" : "")) : "";
+            const full = quoted + meta;
+            if (RN && RN.Share && typeof RN.Share.share === "function") {
+                Promise.resolve().then(() => RN.Share.share({message:full})).catch(() => saveMediaCopyUrl("Quote copied", full));
+            } else {
+                saveMediaCopyUrl("Quote copied", full);
+            }
+        });
+    }
+    function ShareAsQuoteSettings() {
+        useSettings("shareAsQuote");
+        useLanguage();
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("shareAsQuote"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(14418, "QuoteIcon"), "shareAsQuote"),
+            el(Group, {key:"opts", title:tr("Quote format")},
+                switchRow(Switch, "shareAsQuoteMeta", "Include author name and date", "Appends \"— Author (date)\" under the quoted message text.", rowIcon(14418, "QuoteIcon"))),
+            footnote("note", "Hold any text message and tap Share as quote to send it to any app via Android's share sheet.")
+        ].filter(Boolean));
+    }
+
+    // 66. Voice Volume Boost (voiceVolumeBoost): raises #11654 VolumeSlider maxVolume cap above 200% (verified no clamp in #5783/#2014).
+    function voiceVolumeBoostProps(props) {
+        if (!enabled("voiceVolumeBoost") || !props || typeof props !== "object") return props;
+        const cap = Number(settings.voiceVolumeBoostMax) || 400;
+        const curMax = typeof props.maxVolume === "number" ? props.maxVolume : 200;
+        if (curMax >= cap) return props;
+        patchHit("voiceVolumeBoost");
+        return Object.assign({}, props, {maxVolume:cap});
+    }
+    function VoiceVolumeBoostSettings() {
+        useSettings("voiceVolumeBoost");
+        useLanguage();
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("voiceVolumeBoost");
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(8604, "VoiceNormalIcon"), "voiceVolumeBoost"),
+            radioGroup(ui, "cap", "Maximum voice slider volume", "voiceVolumeBoostMax", on, [
+                [300, "300% (1.5x stock max)", "Moderate boost for quiet microphones."],
+                [400, "400% (Recommended)", "Double Discord's normal 200% per-user cap."],
+                [500, "500% (Extreme boost)", "Maximum gain; may clip on loud microphones."]
+            ]),
+            footnote("note", "Raises maxVolume on Discord's VolumeSlider (#11654) for users and streams. Audio gain is applied locally by WebRTC.")
         ].filter(Boolean));
     }
 
@@ -25385,6 +25906,7 @@
                 Row ? el(Row, {key:"health", label:tr("Patch Health & Self-Test"), subLabel:patchHealthSummary(), icon:rowIcon(7299, "CircleCheckIcon"), arrow:true, onPress:go("BETTERCORD_HEALTH")}) : null),
             el(Group, {key:"data", title:tr("Logs & Saved Data")},
                 features.customRPC && Row ? el(Row, {key:"rpc", label:tr("Rich Presence Studio"), subLabel:enabled("customRPC") ? customRPCTypeTitle(Number(settings.customRPCType)) + " " + ((settings.customRPCName || "").trim() || "Bettercord") : tr("Configure images, buttons, timers & saved profiles"), icon:rowIcon(9648, "GameControllerIcon"), arrow:true, onPress:go("BETTERCORD_CUSTOMRPC")}) : null,
+                features.privacyQuickPanel && Row ? el(Row, {key:"priv", label:tr("Quick Privacy Controls"), subLabel:tr("Online/Invisible, Activity Sharing, Hide Typing & Stealth"), icon:rowIcon(10985, "ShieldIcon"), arrow:true, onPress:go("BETTERCORD_PRIVACYPANEL")}) : null,
                 features.recentChannels && Row ? el(Row, {key:"rec", label:tr("Recent Channels & DMs"), subLabel:pl(recentChannelsState.list.length, "{n} recent chat", "{n} recent chats"), icon:rowIcon(5723, "ClockIcon"), arrow:true, onPress:go("BETTERCORD_RECENTCHANNELS")}) : null,
                 features.noDelete && Row ? el(Row, {key:"msglog", label:tr("Deleted & Edited Message Log"), subLabel:pl(delCount, "{n} message kept", "{n} messages kept"), icon:rowIcon(5721, "TrashIcon"), arrow:true, onPress:go("BETTERCORD_NODELETE_LOG")}) : null,
                 features.localBookmarks && Row ? el(Row, {key:"bms", label:tr("Saved Bookmarks"), subLabel:pl(bmCount, "{n} bookmark saved", "{n} bookmarks saved"), icon:rowIcon(13846, "BookmarkIcon"), arrow:true, onPress:go("BETTERCORD_BOOKMARKS_LIST")}) : null,
@@ -25398,6 +25920,7 @@
     function extensionsSummary() {
         const parts = [];
         if (settings.customThemes) parts.push(tr("Custom themes"));
+        if (settings.amoledPreset) parts.push(tr("AMOLED black"));
         if (settings.materialYou) parts.push(tr("Material You"));
         if (settings.nitroThemes) parts.push(tr("Nitro themes"));
         if (settings.iconPacks) parts.push(tr("Icon packs"));
@@ -25425,6 +25948,7 @@
             statusCard("hero", extensionsSummary(), {title:tr("Extensions & Styling Studio"), IconComponent:bcIcon(16653, "PaintPaletteIcon"), accent:!!(settings.customThemes || settings.materialYou || settings.iconPacks)}),
             el(Group, {key:"themes", title:tr("Themes & Colors")},
                 extRow("customThemes", "BETTERCORD_CUSTOMTHEMES", "Custom Themes", "Install Revenge, Vendetta, and Bunny JSON color themes from links.", 16743, "EyeDropperIcon"),
+                extRow("amoledPreset", "BETTERCORD_AMOLEDPRESET", "Pitch-Black AMOLED Theme", "Built-in pure #000000 OLED theme with selectable accent color.", 16743, "EyeDropperIcon"),
                 extRow("materialYou", "BETTERCORD_MATERIALYOU", "Material You Colors", "Dynamic wallpaper palette across light and dark modes.", 16653, "PaintPaletteIcon"),
                 features.nitroThemes && Switch ? switchRow(Switch, "nitroThemes", "Unlock Nitro Gradient Themes", "Use Discord's built-in gradient themes locally without Nitro.", rowIcon(11937, "SparklesIcon")) : null),
             el(Group, {key:"icons", title:tr("Icons & App Branding")},
@@ -25495,7 +26019,7 @@
         pastelize:[[8165, "default"], [4915, "default"], [1266, "default"]],
         platformIndicators:[[5744, "default"], [5748, "default"], [11110, "DisplayName"], [14049, "default"]],
         staffTag:[[8165, "default"], [4877, "default"], [4935, "default"]],
-        removedAlerts:[[584, "default"], [7446, "removeFriend"], [9037, "leaveGuild"]],
+        removedAlerts:[[584, "default"], [7446, "default"], [9037, "default"]],
         validUser:[[584, "default"], [1392, "default"]],
         copyBios:[[11192, "default"]],
         silentLeave:[[7443, "default"]],
@@ -25520,7 +26044,7 @@
         reverseImageSearch:[[10107, "default"], [1417, "default"], [14283, "default"], [17772, "default"]],
         // Servers & Channels
         readAll:[[17778, "default"]],
-        hiddenChannels:[[4935, "default"], [4933, "default"], [17696, "ChannelInfo"], [1114, "transitionTo"]],
+        hiddenChannels:[[4935, "default"], [4933, "default"], [17696, "default"], [1114, "transitionTo"]],
         serverInfo:[[17772, "default"], [4877, "default"]],
         serverEdit:[[17772, "default"], [4877, "default"], [1417, "default"]],
         cloneExpressions:[[9969, "default"], [10207, "default"]],
@@ -25559,7 +26083,7 @@
         callTimer:[[14665, "default"], [5746, "default"], [584, "default"]],
         openSpotifyInApp:[[8892, "handleClick"], [5725, "browserManagerOpenUrl"], [11373, "openUrl"]],
         startupTimings:[[10, "default"]],
-        customRPC:[[584, "default"], [4831, "ShowCurrentGame"], [8652, "fetchAssetIds"]],
+        customRPC:[[584, "default"], [4831, "ShowCurrentGame"], [8652, "getAssetIds"]],
         textMacros:[[7598, "default"]],
         autoVoiceMute:[[584, "default"], [5883, "default"], [2014, "default"], [4855, "default"], [4906, "default"]],
         voiceLogger:[[584, "default"], [5662, "default"], [4906, "default"], [1392, "default"]],
@@ -25577,7 +26101,7 @@
         voice:[[1297, "HTTP"], [8178, "getAttachmentPayload"]],
         // Phase 10 QoL & Branding Suite
         inAppBranding:[[11240, "createList"], [12565, "default"]],
-        statusPresets:[[11098, "default"], [4831, "StatusSetting"]],
+        statusPresets:[[11095, "ClearAfterValues"], [11098, "default"], [4831, "StatusSetting"]],
         keepScreenAwake:[[11536, "default"], [4906, "default"], [584, "default"]],
         autoMuteNewGuilds:[[584, "default"], [4877, "default"], [7247, "default"]],
         translateOutgoing:[[7598, "default"]],
@@ -25587,7 +26111,15 @@
         autoSpoilerUploads:[[8178, "getAttachmentPayload"], [8207, "getUploadPayload"]],
         noteIndicators:[[14371, "default"], [8165, "default"], [10107, "default"]],
         recentChannels:[[584, "default"], [4906, "default"], [1114, "transitionTo"], [10724, "default"]],
-        callVibration:[[584, "default"], [5662, "default"], [5244, "triggerHapticFeedback"]]
+        callVibration:[[584, "default"], [1087, "RTCConnectionStates"], [5662, "default"], [5244, "triggerHapticFeedback"]],
+        // Phase 11 Verified QoL Suite
+        charCounter:[[584, "default"], [7663, "default"], [12565, "default"], [13090, "default"]],
+        persistentDrafts:[[584, "default"], [7663, "default"], [8336, "default"]],
+        privacyQuickPanel:[[4831, "ShowCurrentGame"], [4831, "StatusSetting"], [13121, "default"]],
+        amoledPreset:[[589, "default"], [591, "default"], [1207, "default"]],
+        quietHours:[[13782, "shouldNotify"], [13794, "playInAppMessageSound"]],
+        shareAsQuote:[[10107, "default"]],
+        voiceVolumeBoost:[[11654, "default"]]
     };
     const healthProbe = {ran:false, results:[]};
     function featureDisplayName(key) {
@@ -25647,7 +26179,8 @@
         const runtimeEntries = Array.from(debugLog.runtimeErrors.entries());
         const trippedCount = runtimeEntries.filter(([, e]) => e && e.tripped).length;
         const failCount = results.filter(r => r.failed.length > 0).length + debugLog.hookFailed.size + trippedCount;
-        const verifiedCount = results.filter(r => r.failed.length === 0 && r.ok > 0).length;
+        const loadedCount = results.filter(r => r.failed.length === 0 && r.ok > 0).length;
+        const firedCount = results.filter(r => r.hits > 0).length;
         const ssSummary = ssDiag ? tr("SDK {sdk} \u00b7 FGS: {fgs} ({type}) \u00b7 Mic: {mic} \u00b7 MediaProj: {mp} \u00b7 Notif: {notif}", {
             sdk:ssDiag.sdkInt || "?", fgs:ssDiag.fgsRunning ? "Running" : "Idle", type:ssDiag.fgsType || "none",
             mic:ssDiag.recordAudio ? "Granted" : "Denied", mp:ssDiag.fgsMediaProjection ? "Granted" : "Missing",
@@ -25657,7 +26190,7 @@
             el(SafeModeBanner, {key:"safemode"}),
             el(ReloadBanner, {key:"reload"}),
             statusCard("summary", patchHealthSummary(), {
-                title:failCount > 0 ? tr("{n} issue(s) found", {n:failCount}) : tr("{n} patches verified live", {n:verifiedCount}),
+                title:failCount > 0 ? tr("{n} issue(s) found", {n:failCount}) : tr("{loaded} contracts loaded \u00b7 {fired} hooks fired", {loaded:loadedCount, fired:firedCount}),
                 IconComponent:bcIcon(failCount > 0 ? 7989 : 7299, failCount > 0 ? "WarningIcon" : "CircleCheckIcon"),
                 accent:failCount === 0
             }),
@@ -25687,12 +26220,12 @@
             el(Group, {key:"list", title:tr("Contract & Trigger Telemetry ({n})", {n:results.length})},
                 Row ? results.map(r => {
                     const cap = featureCapabilityTag(r.key);
-                    const capLabel = cap === "server" ? "Client+Server" : cap === "caution" ? "Caution" : cap === "risky" ? "Risky" : "Client";
+                    const capLabel = cap === "risky" ? "Account Risk" : cap === "client_only" ? "Client-Only" : "Safe";
                     const state = r.failed.length ? tr("FAIL: {err}", {err:r.failed.join(", ")}) :
-                        r.ok > 0 ? tr("{cap} \u00b7 Verified ({ok}/{total}) \u00b7 {hits} triggers", {cap:capLabel, ok:r.ok, total:r.total, hits:r.hits}) :
-                        tr("{cap} \u00b7 Standby (screen not opened) \u00b7 {hits} triggers", {cap:capLabel, hits:r.hits});
+                        r.ok > 0 ? tr("{cap} \u00b7 Contracts {ok}/{total} \u00b7 {hits} fired", {cap:capLabel, ok:r.ok, total:r.total, hits:r.hits}) :
+                        tr("{cap} \u00b7 Standby (module not loaded yet) \u00b7 {hits} fired", {cap:capLabel, hits:r.hits});
                     return el(Row, {key:r.key, label:featureDisplayName(r.key) + (r.on ? " \u00b7 ON" : " \u00b7 OFF"), subLabel:state,
-                        icon:rowIcon(r.failed.length ? 7050 : r.ok > 0 ? 7299 : 5718, r.failed.length ? "CircleXIcon" : r.ok > 0 ? "CircleCheckIcon" : "CircleInformationIcon")});
+                        icon:rowIcon(r.failed.length ? 7050 : r.hits > 0 ? 7299 : 5718, r.failed.length ? "CircleXIcon" : r.hits > 0 ? "CircleCheckIcon" : "CircleInformationIcon")});
                 }) : null),
             footnote("note", "All statuses and trigger counts are measured directly from live Metro module hooks with zero hardcoded badges.")
         ].filter(Boolean));
@@ -25849,8 +26382,8 @@
         if (!React || !RN) return null;
         const on = enabled("fastDeleteChannels"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         const groups = [
+            riskCard("risk", "Deletes channels immediately with no confirmation prompt. Channel deletion is permanent and cannot be undone."),
             on ? null : offCard("status", bcIcon(19020, "ChannelListIcon"), "fastDeleteChannels"),
-            statusCard("warn", "A deleted channel can't be brought back.", {title:tr("No undo"), IconComponent:bcIcon(7989, "WarningIcon")}),
             el(Group, {key:"opts", title:tr("Delete faster")},
                 switchRow(Switch, "fastDeleteChannelsConfirm", "Skip the confirmation", "Channel settings deletes right away, without asking first.", rowIcon(7050, "CircleXIcon")),
                 switchRow(Switch, "fastDeleteChannelsMenu", "Delete from the channel menu", "Hold a channel to delete it from its menu. Needs Manage Channels.", rowIcon(5721, "TrashIcon"))),
@@ -26400,8 +26933,8 @@
         if (!React || !RN) return null;
         const on = enabled("platformSpoof");
         const groups = [
+            riskCard("risk", "Spoofs your Gateway identify payload (desktop, web, or console) from Android. Discord does not allow this and it could put your account at risk."),
             on ? null : offCard("status", bcIcon(5706, "UserPlatformIcon"), "platformSpoof"),
-            statusCard("risk", "Discord doesn't allow this. It could put your account at risk.", {title:tr("Use at your own risk"), IconComponent:bcIcon(7989, "WarningIcon")}),
             radioGroup(ui, "device", "Show me as", "platformSpoofDevice", on, [
                 ["desktop", "Desktop", "A computer", rowIcon(9515, "ScreenIcon")],
                 ["web", "Web", "A web browser", rowIcon(9524, "GlobeEarthIcon")],
@@ -27815,13 +28348,13 @@
                 return exports;
             }
             case 16659: return features.nitroThemes ? hookComponent(exports, nitroThemePicker) : exports;
-            case 589: return features.customThemes || features.materialYou ? hookSemanticColorsModule(exports) : exports;
-            case 591: return features.customThemes || features.materialYou ? hookRawColorsModule(exports) : exports;
-            case 590: return features.customThemes || features.materialYou ? hookExperimentColorsModule(exports) : exports;
-            case 11762: return (features.customThemes || features.materialYou || features.iconPacks) ? hookComponent(exports, rootThemeContextProvider, "RootThemeContextProvider") : exports;
-            case 1207: if ((features.customThemes || features.materialYou || features.iconPacks) && exports && exports.default) customThemes.themeStore = exports.default; return exports;
-            case 5020: return (features.customThemes || features.materialYou || features.iconPacks) ? hookCreateThemedContext(exports) : exports;
-            case 5021: return (features.customThemes || features.materialYou || features.iconPacks) ? hookComponent(exports, nestedThemeContextProvider, "ThemeContextProvider") : exports;
+            case 589: return features.customThemes || features.amoledPreset || features.materialYou ? hookSemanticColorsModule(exports) : exports;
+            case 591: return features.customThemes || features.amoledPreset || features.materialYou ? hookRawColorsModule(exports) : exports;
+            case 590: return features.customThemes || features.amoledPreset || features.materialYou ? hookExperimentColorsModule(exports) : exports;
+            case 11762: return (features.customThemes || features.amoledPreset || features.materialYou || features.iconPacks) ? hookComponent(exports, rootThemeContextProvider, "RootThemeContextProvider") : exports;
+            case 1207: if ((features.customThemes || features.amoledPreset || features.materialYou || features.iconPacks) && exports && exports.default) customThemes.themeStore = exports.default; return exports;
+            case 5020: return (features.customThemes || features.amoledPreset || features.materialYou || features.iconPacks) ? hookCreateThemedContext(exports) : exports;
+            case 5021: return (features.customThemes || features.amoledPreset || features.materialYou || features.iconPacks) ? hookComponent(exports, nestedThemeContextProvider, "ThemeContextProvider") : exports;
             case 10944:
                 // ChatViewWrapper {channelId, stickyHeader, children}: the theme background behind chat, and the translate bar (#82)
                 // in the sticky header slot above the messages, where Discord shows its own New messages bar.
@@ -27859,8 +28392,8 @@
             case 6530: if (features.dndBanners && exports && exports.default) dndBanners.presence = exports.default; return features.badges ? hookSelfPresenceStore(exports) : exports;
             case 9969: return (features.cloneExpressions || features.saveExpressions) ? hookComponent(exports, cloneEmojiSheet) : exports;
             case 10207: return (features.cloneExpressions || features.saveExpressions) ? hookComponent(exports, cloneStickerSheet) : exports;
-            case 13782: return features.dndBanners ? hookExport(exports, "shouldNotify", dndShouldNotify) : exports;
-            case 13794: return features.dndBanners ? hookExport(exports, "playInAppMessageSound", dndBannerSound) : exports;
+            case 13782: return (features.dndBanners || features.quietHours) ? hookExport(exports, "shouldNotify", dndShouldNotify) : exports;
+            case 13794: return (features.dndBanners || features.quietHours) ? hookExport(exports, "playInAppMessageSound", dndBannerSound) : exports;
             case 5185: return features.landscapeFull ? hookExport(hookExport(exports, "default", landscapeChatLayoutHook), "getChatLayout", landscapeChatLayout) : exports;
             case 8713: if (features.badges && exports && exports.default) badgesAttachStore(exports.default); return exports;
             case 10107:
@@ -27876,6 +28409,7 @@
                 if (features.reverseImageSearch) exports = hookComponent(exports, reverseImageMessageSheet);
                 if (features.alwaysDeveloperMode) exports = hookComponent(exports, devModeMessageSheet);
                 if (features.noteIndicators) exports = hookComponent(exports, noteIndicatorsSheet);
+                if (features.shareAsQuote) exports = hookComponent(exports, shareAsQuoteSheet);
                 if (features.viewRaw) exports = hookComponent(exports, viewRawMessageSheet);
                 return features.bulkDelete ? hookComponent(exports, bulkDeleteSheet) : exports;
             case 9694: return features.splitMessages ? maxLengthModule(exports) : exports;
@@ -28129,8 +28663,8 @@
                 exports = hookExport(exports, "confirmRemoveFriend", friendConfirmHook);
                 exports = hookExport(exports, "confirmRemoveGameFriend", friendConfirmHook);
                 return hookExport(exports, "confirmCancelFriendRequest", friendConfirmHook);
-            case 7663: if (features.partialCopy && exports && exports.default) cleanLinksState.draftStore = exports.default; return exports;
-            case 8336: if (features.partialCopy && exports && exports.default) cleanLinksState.draftActions = exports.default; return exports;
+            case 7663: if ((features.partialCopy || features.charCounter || features.persistentDrafts) && exports && exports.default) cleanLinksState.draftStore = exports.default; return exports;
+            case 8336: if ((features.partialCopy || features.persistentDrafts) && exports && exports.default) cleanLinksState.draftActions = exports.default; return exports;
             case 7339: return features.hideUpsells ? hookExport(exports, "useShouldShowInlineGuildCapUpsell", hideUpsellsFalseHook) : exports;
             case 9711: return features.hideUpsells ? hookExport(exports, "default", hideUpsellsFalseHook) : exports;
             case 9712: return features.hideUpsells ? hookExport(exports, "default", hideUpsellsNoop) : exports;
@@ -28189,7 +28723,7 @@
                 if (features.mutualGroupDMs) exports = hookComponent(exports, mutualGroupsRow);
                 return features.creationDate ? hookComponent(exports, creationDateProfileRow) : exports;
             case 4855: channelStore = exports.default; return exports;
-            case 13121: return features.noTyping ? replaceValue(exports, "default", hookExport(hookExport(exports.default, "startTyping", typing), "stopTyping", typing)) : exports;
+            case 13121: return (features.noTyping || features.privacyQuickPanel) ? replaceValue(exports, "default", hookExport(hookExport(exports.default, "startTyping", (orig, self, args) => privacyPanelState.localHideTyping ? undefined : typing(orig, self, args)), "stopTyping", (orig, self, args) => privacyPanelState.localHideTyping ? undefined : typing(orig, self, args))) : exports;
             case 10724:
                 if (features.fastDeleteChannels) exports = hookComponent(exports, fastDeleteSheet);
                 if (features.pinDMs) exports = hookComponent(exports, pinDMsChannelSheet);
@@ -28243,12 +28777,16 @@
             case 7443: return features.silentLeave && exports && exports.default ? replaceValue(exports, "default", hookExport(exports.default, "closePrivateChannel", silentLeaveClose)) : exports;
             case 12565: {
                 if (features.inAppBranding && exports && exports.default) exports = replaceValue(exports, "default", propsComponent(exports.default, inAppBrandingComposerProps));
+                if (features.charCounter && exports && exports.default) exports = replaceValue(exports, "default", propsComponent(exports.default, charCounterComposerProps));
                 if (features.clickableMentions && exports && exports.default) exports = replaceValue(exports, "default", propsComponent(exports.default, clickableMentionsProps));
                 return features.expandBar && exports && typeof exports.default === "function" ? replaceValue(exports, "default", expandBarWrap(exports.default)) : exports;
             }
             case 12566: return features.expandBar ? expandBarHeights(exports) : exports;
             case 13159: return features.expandBar ? hookExport(exports, "default", expandBarHeightHook) : exports;
-            case 13090: return features.expandBar ? hookComponent(exports, expandBarPill) : exports;
+            case 13090:
+                if (features.expandBar) exports = hookComponent(exports, expandBarPill);
+                if (features.charCounter) exports = hookComponent(exports, charCounterPill);
+                return exports;
             case 7446: return features.removedAlerts ? hookRemovedMine(exports, ["removeFriend", "removeRelationship"]) : exports;
             case 6862: return features.removedAlerts ? hookRemovedMine(exports, ["deleteGuild"]) : exports;
             case 9037: return features.removedAlerts ? hookRemovedMine(exports, ["leaveGuild", "deleteGuild"]) : exports;
@@ -28274,6 +28812,8 @@
                 if (features.autoMuteNewGuilds && exports && exports.default) autoMuteNewGuildsInit(exports.default);
                 if (features.recentChannels && exports && exports.default) recentChannelsInit(exports.default);
                 if (features.callVibration && exports && exports.default) callVibrationInit(exports.default);
+                if (features.charCounter && exports && exports.default) charCounterInit(exports.default);
+                if (features.persistentDrafts && exports && exports.default) persistentDraftsInit(exports.default);
                 if ((features.messageHighlight || features.bulkDelete || features.localEdit) && exports && exports.default && !dispatcher)
                     dispatcher = exports.default.dispatch.bind(exports.default);
                 if ((features.noDelete || features.reviewDB || features.hiddenChannels) && id === 584) {
@@ -28438,6 +28978,8 @@
                 return exports;
             case 15401:
                 return features.forceKrisp ? hookExport(exports, "default", forceKrispHook) : exports;
+            case 11654:
+                return features.voiceVolumeBoost && exports && exports.default ? replaceValue(exports, "default", propsComponent(exports.default, voiceVolumeBoostProps)) : exports;
             default:
                 return exports;
         }

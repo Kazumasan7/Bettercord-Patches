@@ -1,3 +1,25 @@
+## [0.0.3](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.2...v0.0.3) (2026-11-28)
+
+### ✨ New Features
+
+* **Discord - Official Morphe Signing (`MorpheSig1`):** Releases are now Ed25519-signed in the `.mpp` ZIP comment with the public key published in `morphe-signing.pub` and `patches-bundle.json`, plus a custom `patches-bundle.png` source icon and auto-generated `PATCHES.md`
+* **Discord - Three-tier Risk Warnings:** Added clear Safe / Client-Only / Account Risk labels in Morphe patch descriptions, in-app warning cards, and a confirmation dialog before enabling any Account Risk patch (`badges`, `quests`, `platformSpoof`, `silentDelete`, `silentEdit`, `fastDeleteChannels`); all features still start off by default
+* **Discord - Live character counter:** Shows a live `count / limit` badge (`2000` or `4000` for Nitro) in the chat composer with configurable show thresholds
+* **Discord - Persistent message drafts:** Saves unsent channel drafts locally in `bettercord-drafts.json` and restores them automatically after restarting Discord
+* **Discord - Quick privacy toggles:** One-tap controls in Bettercord Hub & settings for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and a one-tap Stealth preset
+* **Discord - Pitch-black AMOLED theme:** Built-in pure `#000000` OLED dark theme across React Native and native Android chat surfaces with selectable accent colors and zero external theme URL needed
+* **Discord - Scheduled quiet hours:** Silences in-app message banners and/or chimes during a configurable daily 24-hour window without changing your online status
+* **Discord - Share message as quote:** Adds a Share as quote action to message hold menus that opens Android's native share sheet with formatted quote text and attribution
+* **Discord - Voice volume boost (up to 400%):** Raises per-user and stream voice volume sliders above Discord's 200% cap up to 300%, 400%, or 500%
+
+### 🐛 Bug Fixes
+
+* **Discord - Rich Presence Studio:** Fixed external image URL resolution by calling `ApplicationAssetUtils.getAssetIds` (`#8652`) instead of `fetchAssetIds`, which returned a map rather than an array
+* **Discord - Custom status presets:** Fixed `clearAfter` expiry values by resolving Discord's `ClearAfterValues` enum (`#11095`) instead of passing raw strings
+* **Discord - Call connect & join vibration:** Fixed connection state matching by resolving `RTCConnectionStates` from Discord constants (`#1087`) instead of relying solely on hardcoded strings
+* **Discord - Patch Health & Self-Test:** Fixed 3 contract checks (`removedAlerts` `#7446`/`#9037` and `hiddenChannels` `#17696`) that checked nested methods instead of `default`, and split telemetry into Contracts Loaded vs Hooks Fired plus Risk Tier
+* **Discord - Language settings:** Fixed missing translation-source disclosure by adding a note that non-English packs are machine-translated
+
 ## [0.0.2](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.1...v0.0.2) (2026-11-28)
 
 ### ✨ New Features
