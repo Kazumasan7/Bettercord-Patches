@@ -1,24 +1,42 @@
+## [0.0.2](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.1...v0.0.2) (2026-11-28)
+
+### ✨ New Features
+
+* **Discord - Rich Presence Studio:** Upgraded Custom Rich Presence with external large/small image URLs (via Discord's external-assets proxy), up to 2 clickable profile buttons, party size counters, countdown timers, custom Twitch/YouTube stream URLs, custom Application IDs, saved profiles, and a live check if Discord's Activity Sharing is turned off
+* **Discord - Custom branding:** Expanded the APK icon palette to 16 presets (including true `#000000` AMOLED Black and Bettercord Indigo), added a full-bleed vs centered safe-zone icon fit toggle, and added a custom Android push notification accent color option
+* **Discord - Custom in-app branding:** Added live customization for Bettercord's Settings title, Hub wordmark, and optional chat input placeholder without needing to re-patch
+* **Discord - Custom status presets:** Added one-tap saved custom statuses with emoji, text, and Online/Idle/DND/Invisible presence switching
+* **Discord - Keep screen awake in calls:** Holds Android's native wake lock during active voice/video calls and streams and releases it as soon as you leave or background the app
+* **Discord - Auto-mute new servers:** Automatically mutes and suppresses `@everyone`/`@here`/role pings and mobile push on newly joined servers without touching existing ones
+* **Discord - Translate outgoing messages:** Translates messages before sending with `/tr <lang>` (or auto-translate mode) while keeping mentions, custom emojis, URLs, and code blocks intact
+* **Discord - Save emojis & stickers:** Added gallery download and full-resolution CDN link copy buttons directly to custom emoji and sticker detail sheets
+* **Discord - Copy Spotify track & cover art:** Added a profile menu option to copy the song/artist, open or copy the track link, or save the 640px album cover
+* **Discord - Always expand profile bios:** Removes line clamping on user profile bios so full About Me text shows right away
+* **Discord - Auto-spoiler media uploads:** Automatically marks outgoing photos, videos, or all attachments as spoilers across all chats, servers, or NSFW channels
+* **Discord - Personal note badges:** Shows an inline badge/snippet on messages from people you've saved a Discord note on, plus a quick view row in the message menu
+* **Discord - Recent channels & DMs switcher:** Keeps a searchable list of your last 20 visited chats with a quick Jump to previous chat option in channel menus
+* **Discord - Call connect & join vibration:** Vibrates briefly when voice connects, disconnects, or someone joins your empty voice channel
+
+### 🐛 Bug Fixes
+
+* **Discord - Save avatars and server icons:** Fixed gallery downloads silently falling back to copying the URL by routing through Discord's permission-aware `MediaSourceUtil.downloadMediaAsset` first
+* **Discord - Quick text macros:** Fixed macros and `/ts` timestamps expanding inside fenced code blocks, inline code spans, and URLs
+* **Discord - Patch Health & Self-Test:** Fixed 10 existing runtime features missing from `PATCH_CONTRACTS` so self-test now covers 100% of bundled features
+* **Discord - GitHub Releases CI:** Fixed re-tagged releases staying stuck in Draft by passing `--draft=false --latest` on `gh release edit`
+
 ## 0.0.1 (2026-11-28)
 
 ### 🚀 Updated App Support
 
-* **Discord:** Initial public release of Bettercord `0.0.1` for **Discord `352.17 - Stable`** (`352017`) with 130 Morphe patches, 10 native Android DEX extensions, 29 localized language packs, and full Morphe Manager compatibility
+* **Discord:** Initial release for Discord `352.17 - Stable` (`352017`) with 130 Morphe patches, 10 native Android DEX extensions, and 29 language packs
 
 ### ✨ New Features
 
-* **Discord:** Bettercord Hub, Extensions & Styling Studio, and live Patch Health & Self-Test dashboard (90+ verified module contracts + Runtime Hook Guard telemetry) inside Discord Settings
-* **Discord:** Unbrickable Crash-Loop Safe Mode (auto-pauses feature hooks after 2 startup crashes within 20s while keeping Bettercord settings & recovery controls open) and per-hook fault isolation with 5-error circuit breakers
-* **Discord:** Mobile Screenshare Android 14–17 ForegroundService fix (proactive `SCREEN_SHARE` boot with 35s consent-dialog ceiling and live `STREAM_CREATE` cleanup) and `Unlock 1080p/60fps streaming` controls
-* **Discord:** `Performance & Speed Booster`: stops scroll-time telemetry, impression trackers, and nag surveys, pauses idle GIFs/emojis/stickers, and trims memory & image caches
-* **Discord:** Chat & Message suite: `Keep deleted messages`, `Bulk delete messages`, `Hide blocked or ignored messages`, `Hide system messages`, `Message highlights`, `Translate messages`, `Double-tap to reply`, `Show me your name`, `Exact message timestamps` (with 24h toggle), `Reveal masked links`, `Local keyword highlights`, `Local message bookmarks`, `Selective copy and quote`, `Copy bot & webhook embeds`, `Quote & forward anywhere`, `Detailed message reactors`, `Confirm before reacting`, `Load full-quality images`, `Download voice messages`, `Keep media playing`, `Banners in Do Not Disturb`, `Always trust links and files`, `Jump to first message`, `Favourite any image or video`, `Bypass NSFW and spoiler gates`, `View raw data`
-* **Discord:** Sending & Composer suite: `Quick text macros & timestamps` (`/shrug`, `/tableflip`, `/lenny`, dynamic `/ts` Discord timestamps, custom macros), `Send Nitro stickers and emojis as links`, `Bring back Tenor GIFs`, `Fix link previews`, `Send audio as voice messages`, `Send long messages`, `Clean tracking links`, `Send silent messages`, `Quick text transforms`, `Bypass client slowmode lock`, `Prevent voice note cancel`, `Clean chat input buttons`, `Hide typing indicator`, `Show file sizes when attaching`, `Anonymous file names`, `Tap mentions to open profiles`, `Expand the message bar`, `Compress big files`, `Reply without pinging`, `Edit without "(edited)"`, `Delete without a trace`, `Edit messages on this phone`
-* **Discord:** People & Profiles suite: `Custom Rich Presence` (Playing/Streaming/Listening/Watching/Competing with timer and presets), `Pastel name colors`, `Show device indicators`, `Show owner and mod tags`, `Alert when you're removed`, `Fix unknown mentions`, `Copy profile bios`, `Copy profile info & connections`, `Account & server creation dates`, `Role info and member viewer`, `Save avatars and server icons`, `Direct friend invite links`, `Unfriend & request guard`, `Confirm before calling`, `Skip block/ignore confirmation`, `Full typing usernames`, `Leave group DMs silently`, `Show timeout duration`, `User and server reviews` (ReviewDB), `User activity notifications`, `Account switcher`, `Listen along`, `Unlock Spotify free features`, `Open Spotify links in app`, `HypeSquad house`, `Custom idle time`, `Mutual group DMs`, `Platform spoof`
-* **Discord:** Servers & Voice suite: `Auto-mute / deafen on voice join`, `Voice channel join & leave alerts` (with in-app activity log), `Force Krisp fullband noise cancellation`, `Read all button`, `Show hidden channels`, `Server info`, `Edit servers locally`, `Server member & online count`, `Permissions viewer`, `Voice channel status editor`, `Live voice call timer`, `Unlock soundboard sounds`, `Voice channel options`, `Keep Bluetooth audio clear in calls` (including Android 14–17 LE Audio), `Fake deafen`, `Pin DMs to top`, `Clone emojis and stickers`, `Clean channel names`, `Preview servers without joining`, `Pause invites`, `Skip server onboarding`, `Fast delete channels`
-* **Discord:** Appearance & Tools suite: `Custom branding`, `Use your phone's font`, `Use your phone's emojis`, `Material You colors`, `Custom themes`, `Icon packs`, `Unlock Nitro themes`, `Unlock app icons`, `Hide Nitro and Shop upsells`, `Hide profile cosmetics`, `Reduce chat animations`, `Freeze animated stickers`, `Remove anything`, `Bettercord button on profile bar`, `Full-screen chat in landscape`, `Always open links externally`, `Reverse image search`, `Enhanced Developer Mode`, `Unlock Discord experiments`, `Startup & memory profiler`, `Complete Quests automatically`, `Complete badges automatically`
-* **Discord:** Privacy suite (enabled by default): `Disable analytics`, `Disable crash reporting`, `Disable telemetry and touch logging`, `Disable advertising identifiers`, `Disable install attribution`
+* **Discord:** Added Bettercord Hub, Extensions & Styling Studio, Performance & Speed Booster, Patch Health & Self-Test, Crash-Loop Safe Mode, and per-hook error circuit breakers
+* **Discord:** Added chat, sending, profile, server, voice, appearance, and privacy patch suites including deleted message retention, bulk delete, local bookmarks, message translation, Tenor GIFs, link embed fixes, custom themes, Material You, account switcher, custom Rich Presence, text macros, auto-mute on voice join, voice logger, and Krisp fullband
 
 ### 🐛 Bug Fixes
 
-* **Discord - Mobile Screenshare:** Fixed Android 14–17 screensharing showing "No Screen Share Permission" across DMs, group calls, stages, and voice channels, and eliminated the 6s ForegroundService tear-down race during screen-capture consent dialogs
-* **Discord - Blank Survey Modal:** Fixed blank "Okay / No thanks" Discord survey modals by guarding `SurveyStore.getCurrentSurvey()` against malformed payloads without `prompt`, and suppressed nag surveys when Performance Booster or Hide Upsells is enabled
-* **Discord - Native Android 17 Extensions:** Fixed `BackgroundMedia` Android 12–17 ForegroundService crash during `onPause`, fixed `SystemColors` RecyclerView rebinding, fixed `Diagnostics` edge-to-edge bar icon contrast, added OpenType color-emoji table validation in `SystemEmoji`, added `Handsfree` LE Audio support, and added `MediaCompressor` float PCM decoding
+* **Discord - Mobile Screenshare:** Fixed Android 14–17 screensharing failing with missing permission errors and fixed the 6s ForegroundService tear-down race during the capture prompt
+* **Discord - Blank Survey Modal:** Fixed empty "Okay / No thanks" Discord survey modals by guarding `SurveyStore.getCurrentSurvey()` against malformed payloads
+* **Discord - Native Android 17 Extensions:** Fixed `BackgroundMedia` ForegroundService crash on pause, `SystemColors` RecyclerView color rebinding, `Diagnostics` edge-to-edge bar contrast, OpenType color-emoji font validation, Bluetooth LE Audio support, and float PCM decoding in `MediaCompressor`

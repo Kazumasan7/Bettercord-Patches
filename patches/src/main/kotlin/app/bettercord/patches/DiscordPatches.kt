@@ -57,7 +57,10 @@ private val knownRuntimeFeatures = linkedSetOf(
     "systemEmoji", "gestures", "validUser", "youBarSettings", "splitMessages", "translate", "userNotif", "accountSwitcher", "appIcons", "nitroThemes", "customThemes", "materialYou", "iconPacks", "messageHighlight", "serverInfo", "serverEdit", "fixEmbeds", "tenorGifs", "hideBlocked", "bulkDelete", "experiments", "cleanChannels", "noHandsfree", "voiceOptions", "anonFiles", "staffTag", "removedAlerts", "fullImages", "hideAnything", "alwaysTrust", "noConfirmPin", "clickableMentions", "expandBar", "quietReplies", "silentLeave", "guildLurk", "compressUploads", "timeoutDuration", "dndBanners", "landscapeFull", "voiceDownload", "cloneExpressions", "listenAlong", "silentEdit", "silentDelete", "localEdit", "hypeSquad", "customIdle", "mutualGroupDMs", "fastDeleteChannels", "pauseInvites", "platformSpoof", "backgroundMedia", "viewRaw", "fakeDeafen", "cleanLinks", "hideUpsells", "localBookmarks", "partialCopy", "callConfirm", "silentMessages", "messageTimestamps", "bypassGates", "textTransforms", "hideCosmetics", "saveMediaAssets", "roleMembers", "reduceAnimations", "externalBrowser", "unlockStreamQuality", "unlockSpotifyFree", "noVoiceCancel", "unlockSoundboard", "whoReacted", "bypassSlowmode", "typingNames", "hideSystemMessages", "quickBlockIgnore", "skipOnboarding", "alwaysDeveloperMode", "disableStickerAutopreview",
     "performanceBoost", "pinDMs", "creationDate", "copyEmbeds", "revealMaskedLinks", "confirmReactions", "keywordAlerts", "cleanComposer", "friendInvites", "quoteForward", "copyProfileDetails", "friendConfirm",
     "showMeYourName", "permissionsViewer", "reverseImageSearch", "callTimer", "memberCount", "voiceChannelStatus", "openSpotifyInApp", "startupTimings",
-    "customRPC", "textMacros", "autoVoiceMute", "voiceLogger", "forceKrisp"
+    "customRPC", "textMacros", "autoVoiceMute", "voiceLogger", "forceKrisp",
+    "inAppBranding", "statusPresets", "keepScreenAwake", "autoMuteNewGuilds", "translateOutgoing",
+    "saveExpressions", "spotifyShare", "expandBios", "autoSpoilerUploads", "noteIndicators",
+    "recentChannels", "callVibration"
 )
 /** Turns on a runtime feature from a patch kept in another file. */
 internal fun selectRuntimeFeature(key: String) { knownRuntimeFeatures += key; additionalSelections += key }
@@ -1626,11 +1629,11 @@ val listenAlong = bundledPlugin("listenAlong", "Listen along",
 
 @Suppress("unused")
 val customRichPresence = bundledPlugin("customRPC", "Custom Rich Presence",
-    "Set a custom Playing, Streaming, Listening, Watching or Competing status on your profile.")
+    "Rich Presence Studio: custom Playing/Streaming/Listening/Watching/Competing status with images, 2 clickable buttons, party size, timers, and saved profiles.")
 
 @Suppress("unused")
 val quickTextMacros = bundledPlugin("textMacros", "Quick text macros & timestamps",
-    "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and your own custom chat macros.")
+    "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and your own custom chat macros without touching code blocks.")
 
 @Suppress("unused")
 val autoVoiceMute = bundledPlugin("autoVoiceMute", "Auto-mute / deafen on voice join",
@@ -1643,6 +1646,54 @@ val voiceChannelLogger = bundledPlugin("voiceLogger", "Voice channel join & leav
 @Suppress("unused")
 val forceKrispFullband = bundledPlugin("forceKrisp", "Force Krisp fullband noise cancellation",
     "Unlocks Discord's highest-quality Krisp fullband voice noise cancellation on all Android phones.")
+
+@Suppress("unused")
+val inAppBranding = bundledPlugin("inAppBranding", "Custom in-app branding",
+    "Customize Bettercord's Settings title, Hub wordmark, and optional chat input placeholder live inside Discord.")
+
+@Suppress("unused")
+val statusPresets = bundledPlugin("statusPresets", "Custom status presets",
+    "Save unlimited Discord custom statuses (emoji, text, expiry, and online/idle/DND presence) and switch in one tap.")
+
+@Suppress("unused")
+val keepScreenAwake = bundledPlugin("keepScreenAwake", "Keep screen awake in calls",
+    "Holds Android's native screen wake lock while you are in a voice/video call or stream, and releases it automatically when you leave.")
+
+@Suppress("unused")
+val autoMuteNewGuilds = bundledPlugin("autoMuteNewGuilds", "Auto-mute new servers",
+    "Automatically mutes and suppresses @everyone/@here/role pings on newly joined servers without touching existing ones.")
+
+@Suppress("unused")
+val translateOutgoing = bundledPlugin("translateOutgoing", "Translate outgoing messages",
+    "Translate messages you send via /tr <lang> or auto-translate mode using Google Translate while keeping mentions, emojis, and code intact.")
+
+@Suppress("unused")
+val saveExpressions = bundledPlugin("saveExpressions", "Save emojis & stickers",
+    "Download custom emojis and stickers to your gallery or copy their full-resolution CDN links straight from tap sheets.")
+
+@Suppress("unused")
+val spotifyShare = bundledPlugin("spotifyShare", "Copy Spotify track & cover art",
+    "One-tap menu on user profiles to copy the song/artist, track URL, open in Spotify, or download 640px album cover art.")
+
+@Suppress("unused")
+val expandBios = bundledPlugin("expandBios", "Always expand profile bios",
+    "Removes line clamping on user profile bios so full About Me text is readable without tapping View Full Bio.")
+
+@Suppress("unused")
+val autoSpoilerUploads = bundledPlugin("autoSpoilerUploads", "Auto-spoiler media uploads",
+    "Automatically marks outgoing photos, videos, or all file uploads as spoilers across all chats, servers, or NSFW channels.")
+
+@Suppress("unused")
+val noteIndicators = bundledPlugin("noteIndicators", "Personal note badges",
+    "Shows a subtle indicator on messages from people you've saved a personal Discord note on, with quick note viewing from hold menus.")
+
+@Suppress("unused")
+val recentChannels = bundledPlugin("recentChannels", "Recent channels & DMs switcher",
+    "Tracks your last 20 visited channels, threads, and DMs with a searchable quick-jump list and one-tap Jump to Previous Chat.")
+
+@Suppress("unused")
+val callVibration = bundledPlugin("callVibration", "Call connect & join vibration",
+    "Crisp haptic pulse when a voice call connects, disconnects, or when someone joins your empty voice channel.")
 
 @Suppress("unused")
 val keepBluetoothAudioClear = bytecodePatch(

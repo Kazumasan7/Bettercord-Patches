@@ -17,18 +17,34 @@ private const val BRAND_ICON = "bettercord_brand_icon"
 private const val BRAND_IMAGE = "bettercord_brand_image"
 private const val BRAND_FOREGROUND = "bettercord_brand_foreground"
 private const val BRAND_BACKGROUND = "bettercord_brand_background"
+private const val BRAND_NOTIF_COLOR = "bettercord_notification_color"
 private const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
 private val PACKAGE_NAME = Regex("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$")
 private val HEX_COLOR = Regex("^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 
-/** Discord's own colors, so a recolored icon still looks like it belongs on the home screen. */
+/** Curated icon & accent palette (plus any custom hex code in Morphe). */
 private val ICON_COLORS = mapOf(
+    "Bettercord Indigo" to "#6366F1",
+    "AMOLED Pitch Black" to "#000000",
+    "Discord Dark" to "#23272A",
     "Blurple" to "#5865F2",
-    "Green" to "#57F287",
-    "Yellow" to "#FEE75C",
+    "Midnight Navy" to "#0F172A",
+    "Royal Purple" to "#7C3AED",
+    "Cyber Cyan" to "#06B6D4",
+    "Emerald" to "#10B981",
+    "Discord Green" to "#57F287",
+    "Sunset Gold" to "#F59E0B",
+    "Discord Yellow" to "#FEE75C",
+    "Crimson" to "#DC2626",
+    "Discord Red" to "#ED4245",
+    "Sakura Pink" to "#EC4899",
     "Fuchsia" to "#EB459E",
-    "Red" to "#ED4245",
-    "Black" to "#23272A",
+    "Slate" to "#475569",
+)
+
+private val ICON_FRAMING = mapOf(
+    "Centered logo (16.7% safe-zone inset)" to "inset",
+    "Full-bleed square (0% inset, no border)" to "full",
 )
 
 /** The user's image as an Android resource extension, by its first bytes (the file name can lie). */
@@ -93,16 +109,28 @@ private fun ResourcePatchContext.writeResource(path: String, text: String) {
     get(path, false).apply { parentFile.mkdirs(); writeText(text) }
 }
 
-private fun ResourcePatchContext.addBackgroundColor(color: String) {
+private fun ResourcePatchContext.addColor(name: String, color: String) {
     val colors = get("res/values/colors.xml", false)
     if (!colors.exists()) colors.apply { parentFile.mkdirs(); writeText("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n</resources>\n") }
     document("res/values/colors.xml").use { document ->
+        val existing = document.getElementsByTagName("color")
+        for (i in 0 until existing.length) {
+            val el = existing.item(i) as Element
+            if (el.getAttribute("name") == name) {
+                el.textContent = color
+                return@use
+            }
+        }
         val element = document.createElement("color")
-        element.setAttribute("name", BRAND_BACKGROUND)
+        element.setAttribute("name", name)
         element.textContent = color
         document.documentElement.appendChild(element)
     }
 }
+
+private fun normalizeHexColor(raw: String?): String? =
+    raw?.trim()?.takeIf { it.isNotEmpty() }
+        ?.let { if (it.length == 7) "#FF${it.substring(1)}" else it }?.uppercase()
 
 @Suppress("unused")
 val customBranding = resourcePatch(
@@ -156,14 +184,30 @@ val customBranding = resourcePatch(
         recommendedSize = ImageSize(512, 512),
     ) { it.isNullOrBlank() || File(it).isFile }
 
+    val iconFraming = stringOption(
+        key = "iconFraming",
+        default = "inset",
+        values = ICON_FRAMING,
+        title = "Icon picture fit",
+        description = "Use Centered logo (16.7% inset) for transparent logos, or Full-bleed square (0% inset) so full square icons fill edge-to-edge without a border.",
+    ) { it == null || it == "inset" || it == "full" }
+
+    val notificationColor = colorOption(
+        key = "notificationColor",
+        values = ICON_COLORS,
+        title = "Notification accent color",
+        description = "Accent color for Android push notifications (FCM default_notification_color). Leave empty to keep Discord's default.",
+    ) { it.isNullOrBlank() || it.matches(HEX_COLOR) }
+
     finalize {
         val newPackage = packageName.value?.trim().orEmpty()
         if (!newPackage.matches(PACKAGE_NAME))
             throw PatchException("\"$newPackage\" isn't a valid package name. Use lowercase letters, digits and dots, like com.discord.bettercord")
         val name = appName.value?.trim().orEmpty().ifEmpty { "Discord" }
         val image = appIcon.file
-        val color = iconBackground.value?.trim()?.takeIf { it.isNotEmpty() }
-            ?.let { if (it.length == 7) "#FF${it.substring(1)}" else it }?.uppercase()
+        val color = normalizeHexColor(iconBackground.value)
+        val notifColor = normalizeHexColor(notificationColor.value)
+        val fullBleed = iconFraming.value == "full"
 
         if (name != "Discord") document("res/values/strings.xml").use { document ->
             val strings = document.getElementsByTagName("string")
@@ -173,18 +217,27 @@ val customBranding = resourcePatch(
             label.textContent = androidStringValue(name)
         }
 
+        if (notifColor != null) addColor(BRAND_NOTIF_COLOR, notifColor)
+
         val iconChanged = image != null || color != null
         if (iconChanged) {
-            addBackgroundColor(color ?: "#FF5865F2")
+            addColor(BRAND_BACKGROUND, color ?: "#FF5865F2")
             val foreground = if (image != null) {
                 val bytes = image.readBytes()
                 val extension = imageExtension(bytes) ?: throw PatchException("The App icon must be a PNG, JPG or WebP image")
                 get("res/drawable-nodpi/$BRAND_IMAGE.$extension", false).apply { parentFile.mkdirs(); writeBytes(bytes) }
-                // The launcher shows the middle 72 of an adaptive icon's 108dp, so a 1/6 inset fills exactly what's visible.
-                writeResource("res/drawable-anydpi-v26/$BRAND_FOREGROUND.xml", """
-                    <?xml version="1.0" encoding="utf-8"?>
-                    <inset xmlns:android="$ANDROID_NS" android:drawable="@drawable/$BRAND_IMAGE" android:inset="16.667%" />
-                """.trimIndent() + "\n")
+                // Centered logos use the 72/108 (16.667%) adaptive safe-zone inset; full-bleed icons fill 100% edge-to-edge.
+                if (fullBleed) {
+                    writeResource("res/drawable-anydpi-v26/$BRAND_FOREGROUND.xml", """
+                        <?xml version="1.0" encoding="utf-8"?>
+                        <bitmap xmlns:android="$ANDROID_NS" android:src="@drawable/$BRAND_IMAGE" android:gravity="fill" />
+                    """.trimIndent() + "\n")
+                } else {
+                    writeResource("res/drawable-anydpi-v26/$BRAND_FOREGROUND.xml", """
+                        <?xml version="1.0" encoding="utf-8"?>
+                        <inset xmlns:android="$ANDROID_NS" android:drawable="@drawable/$BRAND_IMAGE" android:inset="16.667%" />
+                    """.trimIndent() + "\n")
+                }
                 // Phones before Android 8 have no adaptive icons and show the image as it is.
                 writeResource("res/mipmap-anydpi/$BRAND_ICON.xml", """
                     <?xml version="1.0" encoding="utf-8"?>
@@ -210,10 +263,28 @@ val customBranding = resourcePatch(
 
         document("AndroidManifest.xml").use { manifest ->
             if (newPackage != DISCORD_PACKAGE) renamePackage(manifest, newPackage)
+            val application = manifest.getElementsByTagName("application").item(0) as Element
             if (iconChanged) {
-                val application = manifest.getElementsByTagName("application").item(0) as Element
                 application.setAttribute("android:icon", "@mipmap/$BRAND_ICON")
                 application.setAttribute("android:roundIcon", "@mipmap/$BRAND_ICON")
+            }
+            if (notifColor != null) {
+                val metas = application.getElementsByTagName("meta-data")
+                var updated = false
+                for (i in 0 until metas.length) {
+                    val el = metas.item(i) as Element
+                    if (el.getAttribute("android:name") == "com.google.firebase.messaging.default_notification_color") {
+                        el.setAttribute("android:resource", "@color/$BRAND_NOTIF_COLOR")
+                        el.removeAttribute("android:value")
+                        updated = true
+                    }
+                }
+                if (!updated) {
+                    val meta = manifest.createElement("meta-data")
+                    meta.setAttribute("android:name", "com.google.firebase.messaging.default_notification_color")
+                    meta.setAttribute("android:resource", "@color/$BRAND_NOTIF_COLOR")
+                    application.appendChild(meta)
+                }
             }
         }
     }
