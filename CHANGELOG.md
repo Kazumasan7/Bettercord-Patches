@@ -1,3 +1,15 @@
+## [0.0.5](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.4...v0.0.5) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **Discord - Pitch-black AMOLED theme:** Fixed Pitch-black AMOLED turning off after restarting Discord and accent color changes not applying immediately
+* **Discord - Custom themes:** Fixed built-in offline themes (`Catppuccin Mocha`, `Nord Frost`, `Tokyo Night`, `Rose Pine`, `Gruvbox Dark`, `Solarized Dark`) turning off after restarting Discord
+
+### 🔧 Improvements
+
+* **Discord:** Organized all 154 patches into clear Morphe Manager sections (`Core & Branding`, `Chat & Messages`, `Voice & Media`, `Appearance & Themes`, `Servers & Profiles`, `Privacy`, and `Account Risk`) with curated Recommended defaults and all Account Risk patches off by default
+* **Discord - Custom branding:** Added a simple Side-by-side vs Replace stock Discord install mode selector and optional App name hint while keeping Custom branding off by default
+
 ## [0.0.4](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.3...v0.0.4) (2026-11-29)
 
 ### ✨ New Features

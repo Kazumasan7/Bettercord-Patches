@@ -58,11 +58,15 @@ def main():
         print(f"Patching with {cli_path.name}...", flush=True)
 
         heap = os.environ.get("MORPHE_HEAP", "2g")
-        cmd = [
-            "java", f"-Xmx{heap}", "-jar", str(cli_path),
-            "patch", "-p", str(mpp), "-e", "Custom branding",
-            "-t", str(OUT / "tmp"), "-o", str(patched_apk),
-        ]
+        recommended = "--recommended" in sys.argv
+        all_names = [p["name"] for p in json.loads((ROOT / "patches-list.json").read_text(encoding="utf-8"))["patches"]]
+        cmd = ["java", f"-Xmx{heap}", "-jar", str(cli_path), "patch", "-p", str(mpp)]
+        if recommended:
+            cmd += ["-e", "Custom branding"]
+        else:
+            for name in all_names:
+                cmd += ["-e", name]
+        cmd += ["-t", str(OUT / "tmp"), "-o", str(patched_apk)]
         if unsigned:
             cmd.append("--unsigned")
         cmd.append(str(input_apkm))

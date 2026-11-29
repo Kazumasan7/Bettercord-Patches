@@ -154,7 +154,7 @@
     if (features.quests) selectModules([584, 7808, 9603, 10131, 14980, 15015]);
     if (features.creationDate) selectModules([4945, 14465, 17772]);
     if (features.customRPC) selectModules([584, 4831, 4877, 4945, 5744]);
-    const revision = "0.0.4";
+    const revision = "0.0.5";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "352.17";
     // Module 120 owns setUpDefaltReactNativeEnvironment in this exact asset.
@@ -166,7 +166,7 @@
     const settings = { debugLog: false, crashScreen: true, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: true, stickers: true, hyperlinks: true,
         noTyping: false, quickDelete: false, noDelete: false, noDeleteSave: false, noDeleteLimit: 0, noDeleteEdits: true, noDeleteColor: "default", noDeleteBrightness: 50, noDeleteLogDeleted: true, noDeleteLogEdits: true, noDeleteLogOwn: false, noDeleteLogBots: false,
         jumpToTop: false, hiddenChannels: false, hiddenChannelsMenu: true, pastelize:false, pastelAll:false, pastelContent:false, platformIndicators:false, piDmHeader:true, piUserList:true, piProfile:true, piHideMobile:true, reviewDB:false, reviewWarning:true, readAll:false, readAllMode:"guilds",
-        quests:false, questsVideo:true, questsPlay:true, questsActivity:true, questsEnroll:true, questsPriority:"expiring", questsNotifyDone:true, questsHidePromo:false, questsSkippedIds:"",
+        quests:false, questsVideo:true, questsPlay:true, questsActivity:true, questsEnroll:true, questsPriority:"expiring", questsNotifyDone:true, questsSkippedIds:"",
         badges:false, badgesGameTime:true, badgesUniqueGames:true, badgesCycleMinutes:15, badgesGamesAtOnce:2, systemFont:false, systemFontSource:"phone",
         systemEmoji:false, systemEmojiSource:"phone", gestures:false, gestureOwn:"edit", gestureOther:"reply", gestureTripleDelete:true, gestureHaptic:true,
         validUser:false, youBarSettings:false, splitMessages:false,
@@ -236,7 +236,7 @@
             debugLog: false, crashScreen: true, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: true, stickers: true, hyperlinks: true,
             noTyping: false, quickDelete: false, noDelete: false, noDeleteSave: false, noDeleteLimit: 0, noDeleteEdits: true, noDeleteColor: "default", noDeleteBrightness: 50, noDeleteLogDeleted: true, noDeleteLogEdits: true, noDeleteLogOwn: false, noDeleteLogBots: false,
             jumpToTop: false, hiddenChannels: false, hiddenChannelsMenu: true, pastelize: false, pastelAll: false, pastelContent: false, platformIndicators: false, piDmHeader: true, piUserList: true, piProfile: true, piHideMobile: true, reviewDB: false, reviewWarning: true, readAll: false, readAllMode: "guilds",
-            quests: false, questsVideo: true, questsPlay:true, questsActivity: true, questsEnroll: true, questsPriority: "expiring", questsNotifyDone: true, questsHidePromo: false, questsSkippedIds: "",
+            quests: false, questsVideo: true, questsPlay:true, questsActivity: true, questsEnroll: true, questsPriority: "expiring", questsNotifyDone: true, questsSkippedIds: "",
             badges: false, badgesGameTime: true, badgesUniqueGames: true, badgesCycleMinutes: 15, badgesGamesAtOnce: 2, systemFont: false, systemFontSource: "phone",
             systemEmoji: false, systemEmojiSource: "phone", gestures: false, gestureOwn: "edit", gestureOther: "reply", gestureTripleDelete: true, gestureHaptic: true,
             validUser: false, youBarSettings: false, splitMessages: false,
@@ -1083,6 +1083,7 @@
             }
             if (features.accountSwitcher) { accountSwitcherSync(); if (enabled("accountSwitcher")) later(accountSwitcherPushResync, 0); }
             if (features.customThemes && enabled("customThemes")) customThemesRestore();
+            if (features.amoledPreset && enabled("amoledPreset")) customThemesApply();
             if (features.materialYou && enabled("materialYou")) { myStart(); customThemesApply(); }
             if (features.iconPacks && enabled("iconPacks")) iconPacksRestore();
             if (features.hideBlocked && enabled("hideBlocked")) hideBlockedChanged();
@@ -17900,7 +17901,7 @@
         if (!customThemes.rawTable || !customThemes.semTable) return;
         snapshotColorTables();
         const active = colorThemeEntry();
-        const nextKey = active ? active.id + ":" + customThemes.editCounter + ":" + (settings.customThemesBackground ? "1" : "0") + ":" + (active === materialYou.spec ? materialYou.specKey : "") : "";
+        const nextKey = active ? active.id + ":" + customThemes.editCounter + ":" + (settings.customThemesBackground ? "1" : "0") + ":" + (settings.amoledPresetAccent || "") + ":" + (active === materialYou.spec ? materialYou.specKey : "") : "";
         if (nextKey === customThemes.appliedKey && (nextKey !== "" || customThemes.origRaw)) return;
         customThemes.appliedKey = nextKey;
         compileThemeIntoTables(active);
@@ -17911,7 +17912,7 @@
         const store = customThemes.themeStore || (customThemes.themeStore = inspectedExport(1207, "default"));
         try { if (store && typeof store.emitChange === "function") store.emitChange(); } catch (_) { void _; }
         if (features.iconPacks && enabled("iconPacks")) iconPacksApply();
-        if (features.materialYou || features.customThemes) myNativeSync(active);
+        if (features.materialYou || features.customThemes || features.amoledPreset) myNativeSync(active);
         notify("customThemes");
     }
     function hookRawColorsModule(exports) {
@@ -17919,7 +17920,7 @@
         if (raw && typeof raw === "object") {
             customThemes.rawTable = raw;
             snapshotColorTables();
-            if (customThemes.semTable && (enabled("customThemes") || enabled("materialYou"))) customThemesApply();
+            if (customThemes.semTable && (enabled("customThemes") || enabled("amoledPreset") || enabled("materialYou"))) customThemesApply();
         }
         return exports;
     }
@@ -17928,7 +17929,7 @@
         if (sem && typeof sem === "object") {
             customThemes.semTable = sem;
             snapshotColorTables();
-            if (customThemes.rawTable && (enabled("customThemes") || enabled("materialYou"))) customThemesApply();
+            if (customThemes.rawTable && (enabled("customThemes") || enabled("amoledPreset") || enabled("materialYou"))) customThemesApply();
         }
         return exports;
     }
@@ -17938,7 +17939,7 @@
             customThemes.expTable = table;
             if (customThemes.rawTable && customThemes.semTable) {
                 snapshotColorTables();
-                if (enabled("customThemes") || enabled("materialYou")) { customThemes.appliedKey = null; customThemesApply(); }
+                if (enabled("customThemes") || enabled("amoledPreset") || enabled("materialYou")) { customThemes.appliedKey = null; customThemesApply(); }
             }
         }
         return exports;
@@ -17950,10 +17951,11 @@
     function rootThemePrepare() {
         // customThemesApply ends with notify("customThemes") whenever the tables change, Material You's included, so the
         // whole app re-renders once per real change, never for a Material You option that leaves the colors as they are.
-        if (features.customThemes || features.materialYou) useSettings("customThemes");
+        if (features.customThemes || features.amoledPreset || features.materialYou) useSettings("customThemes");
         if (features.iconPacks) useSettings("iconPacks");
         // Switching Light, Ash, Dark or Onyx re-renders this provider: the native table follows the new appearance.
-        if (features.customThemes && materialYou.nativeSlot && customThemesActiveEntry() && nativeThemeSlot() !== materialYou.nativeSlot) myNativeSync(customThemesActiveEntry());
+        const activeTheme = colorThemeEntry();
+        if ((features.customThemes || features.amoledPreset) && materialYou.nativeSlot && activeTheme && activeTheme !== materialYou.spec && nativeThemeSlot() !== materialYou.nativeSlot) myNativeSync(activeTheme);
     }
     function rootThemeContextProvider(orig, self, args) { rootThemePrepare(); return themeContextRekey(orig.apply(self, args)); }
     rootThemeContextProvider.call1 = (orig, self, props) => { rootThemePrepare(); return themeContextRekey(orig.call(self, props)); };
@@ -18085,7 +18087,8 @@
                         } catch (_) { void _; }
                     });
                     if (!customThemes.list.length) customThemes.list = loadedList;
-                    if (!customThemes.active && typeof parsed.active === "string" && customThemes.list.some(t => t.id === parsed.active))
+                    if (!customThemes.active && typeof parsed.active === "string" &&
+                        (customThemes.list.some(t => t.id === parsed.active) || BUILTIN_THEMES.some(t => t.id === parsed.active)))
                         customThemes.active = parsed.active;
                 }
             }
@@ -18639,7 +18642,7 @@
         if (!raw || !sem || !origRaw || !origSem) return "";
         const hex6 = v => typeof v === "string" && /^#[0-9a-f]{6}/i.test(v) ? v.slice(1, 7).toLowerCase() : "";
         // Native-only keys the theme names itself come first: nothing else can reach them.
-        const active = customThemesActiveEntry(), semIn = active && active.semanticColors || {}, slotIndex = THEME_SLOTS.indexOf(slot);
+        const active = colorThemeEntry(), semIn = active && active.semanticColors || {}, slotIndex = THEME_SLOTS.indexOf(slot);
         const arrIndex = slot === "light" ? 1 : slot === "midnight" ? 2 : slot === "darker" ? 3 : 0;
         for (const token in NATIVE_ONLY_TOKENS) {
             const arr = semIn[token];

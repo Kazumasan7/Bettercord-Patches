@@ -132,15 +132,20 @@ private fun normalizeHexColor(raw: String?): String? =
     raw?.trim()?.takeIf { it.isNotEmpty() }
         ?.let { if (it.length == 7) "#FF${it.substring(1)}" else it }?.uppercase()
 
+private val PACKAGE_MODES = mapOf(
+    "Side-by-side next to Discord (Recommended)" to "com.discord.bettercord",
+    "Replace stock Discord" to "com.discord",
+)
+
 @Suppress("unused")
 val customBranding = resourcePatch(
     name = "Custom branding",
-    description = "Installs Bettercord as its own app next to the normal Discord app, with the name, color and icon you pick. " +
-        "It starts signed out and keeps its own settings. Notifications work in both.",
+    description = "Optional: Install side-by-side next to stock Discord, or pick a custom app name, icon color, and icon picture. " +
+        "Leave OFF to keep the normal Discord name and package.",
     default = false,
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(CORE)
     // A root mount (#121) lays the patched APK over the installed Discord, and Android keeps reading that Discord's own
     // manifest: a new package name can't be mounted over com.discord, and a new name or icon would never show. Morphe's
     // own Custom branding patches are left out of mounts for the same reason.
@@ -150,22 +155,20 @@ val customBranding = resourcePatch(
         if (installer == InstallerType.MOUNT) PatchAvailability.UNAVAILABLE else PatchAvailability.DISABLED
     }
 
-    // Shown in this order in Morphe. Name and package are plain text fields with no presets: with presets Morphe draws
-    // a dropdown, which hid that you can type anything.
     val appName = stringOption(
         key = "appName",
         default = "Bettercord",
         title = "App name",
-        description = "Type the name shown under the icon on your home screen and in your app list.",
-        required = true,
-    ) { it != null && it.isNotBlank() && it.trim().length <= 50 }
+        description = "Name shown under the icon. Leave as Bettercord, or clear / type Discord to keep the original name.",
+        required = false,
+    ) { it == null || it.trim().length <= 50 }
 
     val packageName = stringOption(
         key = "packageName",
         default = "com.discord.bettercord",
-        title = "Package name",
-        description = "Type any name made of lowercase words joined by dots, like com.discord.bettercord. A name other than " +
-            "com.discord installs Bettercord next to the normal Discord app. Type com.discord to replace Discord instead.",
+        values = PACKAGE_MODES,
+        title = "Install mode (Package name)",
+        description = "Side-by-side installs next to Play Store Discord without uninstalling it first. Replace overwrites stock Discord.",
         required = true,
     ) { it != null && it.trim().matches(PACKAGE_NAME) }
 

@@ -30,8 +30,14 @@ internal val discord = Compatibility(
 )
 
 /** Section headings in Morphe's patch list. */
-internal const val PLUGINS = "Features"
+internal const val CORE = "Core & Branding"
+internal const val CHAT = "Chat & Messages"
+internal const val VOICE_MEDIA = "Voice & Media"
+internal const val APPEARANCE = "Appearance & Themes"
+internal const val SERVERS_PROFILES = "Servers & Profiles"
 internal const val PRIVACY = "Privacy"
+internal const val ACCOUNT_RISK = "Account Risk (Use at own risk)"
+internal const val PLUGINS = CHAT
 
 /** Groups a patch under a heading in Morphe. A patcher without categories just shows a flat list. */
 internal fun PatchBuilder<*>.section(name: String) {
@@ -52,6 +58,47 @@ private var freeNitroSelected = false
 private var questAgentGuarded = false
 private var messageGutterGuarded = false
 private val additionalSelections = mutableSetOf<String>()
+private val recommendedDefaults = setOf(
+    "fixEmbeds", "cleanLinks", "noDelete", "copyCodeBlocks", "messageLinkPreview", "shareAsQuote",
+    "viewRaw", "charCounter", "persistentDrafts", "noTyping", "jumpToTop", "partialCopy",
+    "copyEmbeds", "revealMaskedLinks", "whoReacted", "tenorGifs",
+    "voiceDownload", "unlockStreamQuality", "unlockSoundboard", "voiceVolumeBoost", "voiceSleepTimer",
+    "hideUpsells", "appIcons", "nitroThemes",
+    "saveMediaAssets", "saveExpressions", "serverEmojiBrowser", "creationDate", "hiddenChannels",
+    "favoriteChannels", "recentChannels", "youBarSettings", "experiments", "alwaysDeveloperMode",
+    "performanceBoost", "privacyQuickPanel"
+)
+private val pluginCategories = mapOf(
+    "startupTimings" to CORE, "experiments" to CORE, "alwaysDeveloperMode" to CORE, "performanceBoost" to CORE,
+    "privacyQuickPanel" to CORE, "youBarSettings" to CORE, "inAppBranding" to CORE, "keepScreenAwake" to CORE,
+    "accountSwitcher" to CORE, "statusPresets" to CORE, "customRPC" to CORE, "quietHours" to CORE,
+    "voiceDownload" to VOICE_MEDIA, "unlockStreamQuality" to VOICE_MEDIA, "unlockSoundboard" to VOICE_MEDIA,
+    "voiceVolumeBoost" to VOICE_MEDIA, "voiceSleepTimer" to VOICE_MEDIA, "voiceOptions" to VOICE_MEDIA,
+    "autoVoiceMute" to VOICE_MEDIA, "voiceLogger" to VOICE_MEDIA, "forceKrisp" to VOICE_MEDIA,
+    "callConfirm" to VOICE_MEDIA, "callTimer" to VOICE_MEDIA, "callVibration" to VOICE_MEDIA,
+    "noVoiceCancel" to VOICE_MEDIA, "fakeDeafen" to VOICE_MEDIA, "listenAlong" to VOICE_MEDIA,
+    "unlockSpotifyFree" to VOICE_MEDIA, "openSpotifyInApp" to VOICE_MEDIA, "spotifyShare" to VOICE_MEDIA,
+    "voiceChannelStatus" to VOICE_MEDIA, "landscapeFull" to VOICE_MEDIA, "fullImages" to VOICE_MEDIA,
+    "autoSpoilerUploads" to VOICE_MEDIA, "saveMediaAssets" to VOICE_MEDIA, "saveExpressions" to VOICE_MEDIA,
+    "cloneExpressions" to VOICE_MEDIA, "reverseImageSearch" to VOICE_MEDIA,
+    "hideUpsells" to APPEARANCE, "appIcons" to APPEARANCE, "nitroThemes" to APPEARANCE,
+    "iconPacks" to APPEARANCE, "hideCosmetics" to APPEARANCE, "reduceAnimations" to APPEARANCE,
+    "hideSystemMessages" to APPEARANCE, "hideBlocked" to APPEARANCE, "hideAnything" to APPEARANCE,
+    "cleanChannels" to APPEARANCE, "cleanComposer" to APPEARANCE, "dndBanners" to APPEARANCE,
+    "expandBar" to APPEARANCE, "disableStickerAutopreview" to APPEARANCE,
+    "creationDate" to SERVERS_PROFILES, "hiddenChannels" to SERVERS_PROFILES, "favoriteChannels" to SERVERS_PROFILES,
+    "recentChannels" to SERVERS_PROFILES, "serverEmojiBrowser" to SERVERS_PROFILES, "serverInfo" to SERVERS_PROFILES,
+    "serverEdit" to SERVERS_PROFILES, "memberCount" to SERVERS_PROFILES, "permissionsViewer" to SERVERS_PROFILES,
+    "roleMembers" to SERVERS_PROFILES, "staffTag" to SERVERS_PROFILES, "hypeSquad" to SERVERS_PROFILES,
+    "guildLurk" to SERVERS_PROFILES, "pinDMs" to SERVERS_PROFILES, "mutualGroupDMs" to SERVERS_PROFILES,
+    "friendInvites" to SERVERS_PROFILES, "friendConfirm" to SERVERS_PROFILES, "copyProfileDetails" to SERVERS_PROFILES,
+    "expandBios" to SERVERS_PROFILES, "noteIndicators" to SERVERS_PROFILES, "removedAlerts" to SERVERS_PROFILES,
+    "userNotif" to SERVERS_PROFILES, "autoMuteNewGuilds" to SERVERS_PROFILES, "pauseInvites" to SERVERS_PROFILES,
+    "skipOnboarding" to SERVERS_PROFILES, "quickBlockIgnore" to SERVERS_PROFILES, "silentLeave" to SERVERS_PROFILES,
+    "customIdle" to SERVERS_PROFILES,
+    "platformSpoof" to ACCOUNT_RISK, "silentEdit" to ACCOUNT_RISK, "silentDelete" to ACCOUNT_RISK,
+    "fastDeleteChannels" to ACCOUNT_RISK
+)
 private val knownRuntimeFeatures = linkedSetOf(
     "noTyping", "quickDelete", "noDelete", "jumpToTop", "hiddenChannels", "pastelize", "platformIndicators", "reviewDB", "readAll", "quests", "badges", "systemFont",
     "systemEmoji", "gestures", "validUser", "youBarSettings", "splitMessages", "translate", "userNotif", "accountSwitcher", "appIcons", "nitroThemes", "customThemes", "materialYou", "iconPacks", "messageHighlight", "serverInfo", "serverEdit", "fixEmbeds", "tenorGifs", "hideBlocked", "bulkDelete", "experiments", "cleanChannels", "noHandsfree", "voiceOptions", "anonFiles", "staffTag", "removedAlerts", "fullImages", "hideAnything", "alwaysTrust", "noConfirmPin", "clickableMentions", "expandBar", "quietReplies", "silentLeave", "guildLurk", "compressUploads", "timeoutDuration", "dndBanners", "landscapeFull", "voiceDownload", "cloneExpressions", "listenAlong", "silentEdit", "silentDelete", "localEdit", "hypeSquad", "customIdle", "mutualGroupDMs", "fastDeleteChannels", "pauseInvites", "platformSpoof", "backgroundMedia", "viewRaw", "fakeDeafen", "cleanLinks", "hideUpsells", "localBookmarks", "partialCopy", "callConfirm", "silentMessages", "messageTimestamps", "bypassGates", "textTransforms", "hideCosmetics", "saveMediaAssets", "roleMembers", "reduceAnimations", "externalBrowser", "unlockStreamQuality", "unlockSpotifyFree", "noVoiceCancel", "unlockSoundboard", "whoReacted", "bypassSlowmode", "typingNames", "hideSystemMessages", "quickBlockIgnore", "skipOnboarding", "alwaysDeveloperMode", "disableStickerAutopreview",
@@ -370,7 +417,7 @@ val bettercordSettings = bytecodePatch(
     description = "Adds Bettercord to Discord's settings, where you turn each feature on or off, in your language. Needed by every feature."
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(CORE)
     dependsOn(runtimeAssets, packagedDiscordBundle, passkeyErrorHint, settingsLanguages, diagnostics, screenshareForegroundServiceFix)
 }
 
@@ -382,7 +429,7 @@ val fileSizeOnPicker = rawResourcePatch(
     description = "Photos and videos in the picker show their size."
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(VOICE_MEDIA)
     dependsOn(bettercordSettings)
     execute { pickerSelected = true }
 }
@@ -681,7 +728,7 @@ val copyBios = rawResourcePatch(
     description = "Hold a bio to select and copy it."
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(SERVERS_PROFILES)
     dependsOn(bettercordSettings)
     execute { copyBiosSelected = true }
 }
@@ -715,10 +762,11 @@ val freeNitro = rawResourcePatch(
 @Suppress("unused")
 val customVoiceMessages = bytecodePatch(
     name = "Send audio as voice messages",
-    description = "Audio files are sent as voice messages. Android 10 or newer."
+    description = "Audio files are sent as voice messages. Android 10 or newer.",
+    default = false,
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(VOICE_MEDIA)
     dependsOn(bettercordSettings)
     extendWith("extensions/voice.mpe")
     execute {
@@ -814,10 +862,11 @@ private fun bundledPlugin(key: String, title: String, summary: String): app.morp
     knownRuntimeFeatures += key
     return rawResourcePatch(
         name = title,
-        description = summary
+        description = summary,
+        default = key in recommendedDefaults,
     ) {
         compatibleWith(discord)
-        section(PLUGINS)
+        section(pluginCategories[key] ?: CHAT)
         dependsOn(bettercordSettings)
         execute { additionalSelections += key }
     }
@@ -829,7 +878,7 @@ val compressUploads = bytecodePatch(
     description = "Photos, videos and audio over Discord's file size limit are made smaller to fit as you send them, instead of being refused."
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(VOICE_MEDIA)
     dependsOn(bettercordSettings)
     extendWith("extensions/compress.mpe")
     execute {
@@ -918,10 +967,11 @@ internal fun pastelReplyText(method: app.morphe.patcher.util.proxy.mutableTypes.
 @Suppress("unused")
 val pastelize = bytecodePatch(
     name = "Pastel name colors",
-    description = "Names without a role color get a soft pastel one."
+    description = "Names without a role color get a soft pastel one.",
+    default = false,
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(APPEARANCE)
     dependsOn(bettercordSettings)
     execute {
         additionalSelections += "pastelize"
@@ -1026,10 +1076,11 @@ internal fun systemFontBridge(method: app.morphe.patcher.util.proxy.mutableTypes
 @Suppress("unused")
 val forceSystemFont = bytecodePatch(
     name = "Use your phone's font",
-    description = "Replaces Discord's font everywhere with your phone's or one you import. Android 9 or newer."
+    description = "Replaces Discord's font everywhere with your phone's or one you import. Android 9 or newer.",
+    default = false,
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(APPEARANCE)
     dependsOn(bettercordSettings)
     extendWith("extensions/font.mpe")
     execute {
@@ -1117,10 +1168,11 @@ internal fun readSystemEmojiSetting(method: app.morphe.patcher.util.proxy.mutabl
 @Suppress("unused")
 val forceSystemEmojis = bytecodePatch(
     name = "Use your phone's emojis",
-    description = "In chat, reactions and the emoji picker, or from an emoji font you import."
+    description = "In chat, reactions and the emoji picker, or from an emoji font you import.",
+    default = false,
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(APPEARANCE)
     dependsOn(bettercordSettings)
     extendWith("extensions/emoji.mpe")
     execute {
@@ -1233,7 +1285,7 @@ val customThemes = bytecodePatch(
     description = "Install color themes from a link and switch between them. Works with Revenge and Vendetta themes."
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(APPEARANCE)
     // Themes recolor Discord's native chat list and embeds too, through the same color swap as Material You colors.
     dependsOn(bettercordSettings, nativeThemeColors)
     execute { additionalSelections += "customThemes" }
@@ -1315,10 +1367,11 @@ internal fun scaleMessageGutterWidth(method: app.morphe.patcher.util.proxy.mutab
 @Suppress("unused")
 val messageHighlights = bytecodePatch(
     name = "Message highlights",
-    description = "Pick bar width and colors for replies, mentions and deleted messages."
+    description = "Pick bar width and colors for replies, mentions and deleted messages.",
+    default = false,
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(CHAT)
     dependsOn(bettercordSettings)
     extendWith("extensions/chat.mpe")
     execute {
@@ -1385,10 +1438,11 @@ internal fun keepDesktopQuestAgent(method: app.morphe.patcher.util.proxy.mutable
 @Suppress("unused")
 val questCompleter = bytecodePatch(
     name = "Complete Quests automatically",
-    description = "Account risk: Finishes video, Play and Activity Quests in the background using desktop heartbeats. Discord may pause Quests or restrict accounts."
+    description = "Account risk: Finishes video, Play and Activity Quests in the background using desktop heartbeats. Discord may pause Quests or restrict accounts.",
+    default = false,
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(ACCOUNT_RISK)
     dependsOn(bettercordSettings)
     execute {
         additionalSelections += "quests"
@@ -1409,10 +1463,11 @@ val questCompleter = bytecodePatch(
 @Suppress("unused")
 val badgeCompleter = bytecodePatch(
     name = "Complete badges automatically",
-    description = "Account risk: Sends simulated desktop PC game heartbeats toward Hours Played and Unique Games badges. Violates Discord ToS."
+    description = "Account risk: Sends simulated desktop PC game heartbeats toward Hours Played and Unique Games badges. Violates Discord ToS.",
+    default = false,
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(ACCOUNT_RISK)
     dependsOn(bettercordSettings)
     execute {
         additionalSelections += "badges"
@@ -1530,10 +1585,11 @@ internal fun readMaterialYouColors(method: app.morphe.patcher.util.proxy.mutable
 @Suppress("unused")
 val materialYou = bytecodePatch(
     name = "Material You colors",
-    description = "Colors Discord to match your wallpaper, in light and dark. Wallpaper colors need Android 12 or newer."
+    description = "Colors Discord to match your wallpaper, in light and dark. Wallpaper colors need Android 12 or newer.",
+    default = false,
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(APPEARANCE)
     dependsOn(bettercordSettings, nativeThemeColors)
     execute { additionalSelections += "materialYou" }
 }
@@ -1549,10 +1605,11 @@ val unlockExperiments = bundledPlugin("experiments", "Unlock Discord experiments
 @Suppress("unused")
 val bulkDelete = bytecodePatch(
     name = "Bulk delete messages",
-    description = "Select multiple messages and delete them all at once, in one chat or across channels, servers and DMs."
+    description = "Select multiple messages and delete them all at once, in one chat or across channels, servers and DMs.",
+    default = false,
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(CHAT)
     dependsOn(bettercordSettings)
     extendWith("extensions/chat.mpe")
     execute {
@@ -1716,7 +1773,7 @@ val amoledPreset = bytecodePatch(
     description = "Built-in pure #000000 OLED dark theme across React Native and native chat surfaces without needing an external theme URL."
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(APPEARANCE)
     dependsOn(bettercordSettings, nativeThemeColors)
     execute { additionalSelections += "amoledPreset" }
 }
@@ -1756,10 +1813,11 @@ val serverEmojiBrowser = bundledPlugin("serverEmojiBrowser", "Browse & save serv
 @Suppress("unused")
 val keepBluetoothAudioClear = bytecodePatch(
     name = "Keep Bluetooth audio clear in calls",
-    description = "Headphones stay in music quality in calls. Your phone's mic picks up your voice."
+    description = "Headphones stay in music quality in calls. Your phone's mic picks up your voice.",
+    default = false,
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(VOICE_MEDIA)
     dependsOn(bettercordSettings)
     extendWith("extensions/audio.mpe")
     execute {

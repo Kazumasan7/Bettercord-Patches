@@ -1,4 +1,4 @@
-# Bettercord Patches (`v0.0.4`)
+# Bettercord Patches (`v0.0.5`)
 
 Total patches: **154** — target app: `com.discord` (Discord Android `352.17`).
 
@@ -40,7 +40,7 @@ Total patches: **154** — target app: `com.discord` (Discord Android `352.17`).
 | `Copy profile bios` | Safe | On | Hold a bio to select and copy it. |
 | `Copy profile info & connections` | Safe | On | One-tap copy sheet on user profiles for bio, display name, pronouns, status, and linked platform accounts. |
 | `Custom Rich Presence` | Safe | On | Rich Presence Studio: custom Playing/Streaming/Listening/Watching/Competing status with images, 2 clickable buttons, party size, timers, and saved profiles. |
-| `Custom branding` | Safe | On | Installs Bettercord as its own app next to the normal Discord app, with the name, color and icon you pick. It starts signed out and keeps its own settings. Notifications work in both. |
+| `Custom branding` | Safe | On | Optional: Install side-by-side next to stock Discord, or pick a custom app name, icon color, and icon picture. Leave OFF to keep the normal Discord name and package. |
 | `Custom idle time` | Safe | On | Choose how long Discord waits before setting you to Idle, or never. Discord's own time is 10 minutes. |
 | `Custom in-app branding` | Safe | On | Customize Bettercord's Settings title, Hub wordmark, and optional chat input placeholder live inside Discord. |
 | `Custom status presets` | Safe | On | Save unlimited Discord custom statuses (emoji, text, expiry, and online/idle/DND presence) and switch in one tap. |

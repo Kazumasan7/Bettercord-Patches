@@ -226,7 +226,7 @@ val keepMediaPlaying = bytecodePatch(
     description = "Voice messages and audio keep playing when you leave Discord or turn off the screen, and videos pop out into a small window."
 ) {
     compatibleWith(discord)
-    section(PLUGINS)
+    section(VOICE_MEDIA)
     dependsOn(bettercordSettings, mediaServiceManifest)
     extendWith("extensions/media.mpe")
     execute {
