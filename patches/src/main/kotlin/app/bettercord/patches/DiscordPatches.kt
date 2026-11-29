@@ -62,7 +62,8 @@ private val knownRuntimeFeatures = linkedSetOf(
     "saveExpressions", "spotifyShare", "expandBios", "autoSpoilerUploads", "noteIndicators",
     "recentChannels", "callVibration",
     "charCounter", "persistentDrafts", "privacyQuickPanel", "amoledPreset", "quietHours",
-    "shareAsQuote", "voiceVolumeBoost"
+    "shareAsQuote", "voiceVolumeBoost",
+    "voiceSleepTimer", "copyCodeBlocks", "messageLinkPreview", "favoriteChannels", "serverEmojiBrowser"
 )
 /** Turns on a runtime feature from a patch kept in another file. */
 internal fun selectRuntimeFeature(key: String) { knownRuntimeFeatures += key; additionalSelections += key }
@@ -1731,6 +1732,26 @@ val shareAsQuote = bundledPlugin("shareAsQuote", "Share message as quote",
 @Suppress("unused")
 val voiceVolumeBoost = bundledPlugin("voiceVolumeBoost", "Voice volume boost (up to 400%)",
     "Raises per-user and stream voice volume sliders above Discord's 200% cap up to 300%, 400%, or 500%.")
+
+@Suppress("unused")
+val voiceSleepTimer = bundledPlugin("voiceSleepTimer", "Voice call sleep timer",
+    "Set a 15-120 minute countdown that automatically disconnects you from voice calls with a 1-minute warning.")
+
+@Suppress("unused")
+val copyCodeBlocks = bundledPlugin("copyCodeBlocks", "Copy code blocks",
+    "Adds a Copy code block row to message hold menus to copy fenced code blocks cleanly without surrounding text.")
+
+@Suppress("unused")
+val messageLinkPreview = bundledPlugin("messageLinkPreview", "Preview Discord message links",
+    "Hold any message containing a discord.com/channels/... link to inspect the linked message or jump straight to it.")
+
+@Suppress("unused")
+val favoriteChannels = bundledPlugin("favoriteChannels", "Pinned favorite channels",
+    "Star any text or voice channel from its hold menu into a 1-tap Favorite Channels list.")
+
+@Suppress("unused")
+val serverEmojiBrowser = bundledPlugin("serverEmojiBrowser", "Browse & save server emojis",
+    "Adds Browse emojis & stickers to any server hold menu with search, CDN link copy, and gallery download.")
 
 @Suppress("unused")
 val keepBluetoothAudioClear = bytecodePatch(

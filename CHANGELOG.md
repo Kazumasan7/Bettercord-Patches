@@ -1,3 +1,22 @@
+## [0.0.4](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.3...v0.0.4) (2026-11-29)
+
+### ✨ New Features
+
+* **Discord - Bettercord Hub & Features UI:** Cleaned up the Hub layout with native grouped rows, a single-row filter bar with a Category picker sheet, inline active-option summaries, and per-feature reset buttons
+* **Discord - Quest Studio v2:** Added a live Quest queue in settings showing active Quests, progress, rewards, queue priority (`Expiring soonest`, `Shortest first`, `Orbs first`), per-Quest prioritize/enroll/skip actions, and reward claim / code copy
+* **Discord - Custom Themes Gallery:** Added 6 built-in offline themes (`Catppuccin Mocha`, `Nord Frost`, `Tokyo Night`, `Rose Pine`, `Gruvbox Dark`, `Solarized Dark`) inside Custom Themes
+* **Discord - Voice call sleep timer:** Added a 15–120 minute voice disconnect timer with a 1-minute warning toast and quick cancel
+* **Discord - Copy code blocks:** Added a Copy code block option to message hold menus for copying fenced code blocks cleanly
+* **Discord - Preview Discord message links:** Hold messages containing `discord.com/channels/...` links to inspect the linked message or jump straight to it
+* **Discord - Pinned favorite channels:** Star any text or voice channel from its hold menu into a Favorite Channels list
+* **Discord - Browse & save server emojis:** Added a Browse emojis & stickers sheet to server hold menus for quick downloading
+* **Discord - Rich Presence, Log, Dates & Gestures:** Added `{time}`, `{date}`, `{guilds}`, and `{friends}` variables plus auto-yield in Custom RPC, a `This Chat` filter + export in Message Log, `Friends Since` duration on profiles, and configurable double-tap actions
+* **Discord - Support links:** Added Ko-fi sponsorship metadata and a Support link in About
+
+### 🐛 Bug Fixes
+
+* **Discord - Startup UI mount:** Fixed a boot hang on the Discord logo caused by `autoVoiceMute`, `charCounter`, `recentChannels`, and `autoMuteNewGuilds` eagerly requiring stores synchronously during `FluxDispatcher` (`#584`) initialization
+
 ## [0.0.3](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.2...v0.0.3) (2026-11-28)
 
 ### ✨ New Features

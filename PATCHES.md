@@ -1,6 +1,6 @@
-# Bettercord Patches (`v0.0.3`)
+# Bettercord Patches (`v0.0.4`)
 
-Total patches: **149** — target app: `com.discord` (Discord Android `352.17`).
+Total patches: **154** — target app: `com.discord` (Discord Android `352.17`).
 
 > Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; off by default with in-app confirmation).
 
@@ -20,6 +20,7 @@ Total patches: **149** — target app: `com.discord` (Discord Android `352.17`).
 | `Bettercord button on profile bar` | Safe | On | A shortcut to Bettercord settings, next to the notifications bell. |
 | `Bettercord settings` | Safe | On | Adds Bettercord to Discord's settings, where you turn each feature on or off, in your language. Needed by every feature. |
 | `Bring back Tenor GIFs` | Safe | On | Tenor GIFs show in Discord's GIF picker again, mixed with Discord's own or on their own. Inspired by BringBackTenor by Livie. |
+| `Browse & save server emojis` | Safe | On | Adds Browse emojis & stickers to any server hold menu with search, CDN link copy, and gallery download. |
 | `Bulk delete messages` | Safe | On | Select multiple messages and delete them all at once, in one chat or across channels, servers and DMs. |
 | `Bypass NSFW and spoiler gates` | Safe | On | Auto-reveals blurred spoilers and bypasses client-side NSFW channel and sensitive media gates. |
 | `Bypass client slowmode lock` | Safe | On | Unlocks the message composer during slowmode and auto-queues early messages to send the instant slowmode ends. |
@@ -35,6 +36,7 @@ Total patches: **149** — target app: `com.discord` (Discord Android `352.17`).
 | `Confirm before reacting` | Safe | On | Asks before adding reactions on older messages or tap-reactions so scrolling never adds accidental reactions. |
 | `Copy Spotify track & cover art` | Safe | On | One-tap menu on user profiles to copy the song/artist, track URL, open in Spotify, or download 640px album cover art. |
 | `Copy bot & webhook embeds` | Safe | On | Adds a Copy Embed action to message hold menus to copy formatted embed titles, fields, descriptions, and links. |
+| `Copy code blocks` | Safe | On | Adds a Copy code block row to message hold menus to copy fenced code blocks cleanly without surrounding text. |
 | `Copy profile bios` | Safe | On | Hold a bio to select and copy it. |
 | `Copy profile info & connections` | Safe | On | One-tap copy sheet on user profiles for bio, display name, pronouns, status, and linked platform accounts. |
 | `Custom Rich Presence` | Safe | On | Rich Presence Studio: custom Playing/Streaming/Listening/Watching/Competing status with images, 2 clickable buttons, party size, timers, and saved profiles. |
@@ -98,9 +100,11 @@ Total patches: **149** — target app: `com.discord` (Discord Android `352.17`).
 | `Persistent message drafts` | Safe | On | Saves unsent message drafts locally on your phone so they survive Discord restarts and restores them automatically. |
 | `Personal note badges` | Safe | On | Shows a subtle indicator on messages from people you've saved a personal Discord note on, with quick note viewing from hold menus. |
 | `Pin DMs to top` | Safe | On | Pin favorite direct messages and group DMs to the top of your Direct Messages list. |
+| `Pinned favorite channels` | Safe | On | Star any text or voice channel from its hold menu into a 1-tap Favorite Channels list. |
 | `Pitch-black AMOLED theme` | Safe | On | Built-in pure #000000 OLED dark theme across React Native and native chat surfaces without needing an external theme URL. |
 | `Platform spoof` | Account Risk | On | Account risk: Spoofs Gateway identify payload as desktop, web or console instead of mobile. Violates Discord ToS; use at your own risk. |
 | `Prevent voice note cancel` | Safe | On | Stops accidental gesture slips or switching apps from cancelling a voice message recording. |
+| `Preview Discord message links` | Safe | On | Hold any message containing a discord.com/channels/... link to inspect the linked message or jump straight to it. |
 | `Preview servers without joining` | Safe | On | Open a server from its ID or invite link and read it without joining. Based on GuildLurk by fshin. |
 | `Quick privacy toggles` | Safe | On | One-tap controls in Bettercord Hub & settings for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode. |
 | `Quick text macros & timestamps` | Safe | On | Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and your own custom chat macros without touching code blocks. |
@@ -151,6 +155,7 @@ Total patches: **149** — target app: `com.discord` (Discord Android `352.17`).
 | `User activity notifications` | Safe | On | Shows a notice when chosen friends or users change status, start typing or send a message. Based on UserNotif by cywrx and coder.gg. |
 | `User and server reviews` | Safe | On | Read and write reviews on profiles and servers, from the community ReviewDB service (manti.vendicated.dev). |
 | `View raw data` | Safe | On | Hold a message, channel, server, person or role to read its raw data as JSON and copy it. Email and phone number are left out. |
+| `Voice call sleep timer` | Safe | On | Set a 15-120 minute countdown that automatically disconnects you from voice calls with a 1-minute warning. |
 | `Voice channel join & leave alerts` | Safe | On | Shows an in-app toast when someone joins or leaves your current voice call and keeps a recent activity log. |
 | `Voice channel options` | Safe | On | Choose the volume, audio output and sounds for voice channels. |
 | `Voice channel status editor` | Safe | On | View, edit, or clear Voice Channel Status text from mobile voice panels and channel hold menus. |

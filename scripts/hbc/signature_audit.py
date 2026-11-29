@@ -30,6 +30,10 @@ CRITICAL_SIGNATURES = {
     4831: ["ShowCurrentGame", "StatusSetting"],
     13090: ["onStartShouldSetResponder"],
     10107: ["default"],
+    9603: ["claimQuestReward", "fetchQuestRewardCode"],
+    6758: ["getGuildEmojis"],
+    6799: ["getStickersByGuildId"],
+    4945: ["getSince"],
 }
 
 
