@@ -37,8 +37,8 @@
     if (features.translate) selectModules([584, 1392, 6042, 8165, 10107, 10944]);
     if (features.userNotif) selectModules([584, 1392, 4855, 4877, 4906, 4915, 4945, 5744, 10131, 14980, 15015]);
     if (features.accountSwitcher) selectModules([584, 1392, 4836, 6708, 7066, 13345, 13346, 13347, 13348, 13350, 17410, 17859, 17877]);
-    if (features.appIcons) selectModules([1392, 2053, 9897, 5060, 16918, 16919, 18426, 18782]);
-    if (features.nitroThemes) selectModules([584, 1392, 4836, 2053, 5027, 5060, 16659]);
+    if (features.appIcons) selectModules([1392, 2053, 9897, 5060, 14083, 14799, 16918, 16919, 18426, 18782]);
+    if (features.nitroThemes) selectModules([584, 1392, 4836, 2053, 5027, 5060, 16416, 16659]);
     if (features.customThemes) selectModules([589, 590, 591, 1207, 5020, 5021, 11762, 10944]);
     if (features.materialYou) selectModules([589, 590, 591, 1207, 5020, 5021, 11762]);
     if (features.iconPacks) selectModules([81, 84, 328, 1207, 5700, 5020, 5021, 11762]);
@@ -316,6 +316,12 @@
     // Live hook invocation counters & pending reload tracker inside $core scope (zero hardcoded status).
     const patchHits = Object.create(null);
     function patchHit(key) { patchHits[key] = (patchHits[key] || 0) + 1; }
+    function patchHitOnce(key) { if (!patchHits[key]) patchHits[key] = 1; }
+    const wiredFeatures = new Set();
+    function wireFeature(feat) {
+        wiredFeatures.add(feat);
+        if (status.storage === "ready" && enabled(feat)) patchHit(feat);
+    }
     const pendingReload = { needed: false, reasons: new Set() };
     let chatStreamVersion = 0;
     const listeners = new Set();
@@ -1059,9 +1065,13 @@
                 }
             }
             status.storage = "ready";
+            wiredFeatures.forEach(feat => { if (enabled(feat)) patchHit(feat); });
+            if (features.systemFont && enabled("systemFont")) patchHit("systemFont");
+            if (features.noHandsfree && enabled("noHandsfree")) patchHit("noHandsfree");
+            if (features.hypeSquad && enabled("hypeSquad")) patchHit("hypeSquad");
             debugLogReady();
-            if (features.backgroundMedia) backgroundMediaStart();
-            if (features.nitroThemes && settings.nitroThemes) nitroThemeRecheck();
+            if (features.backgroundMedia) { backgroundMediaStart(); if (enabled("backgroundMedia")) patchHit("backgroundMedia"); }
+            if (features.nitroThemes && settings.nitroThemes) { nitroThemeRecheck(); patchHit("nitroThemes"); }
             if ((features.nitroThemes || features.accountSwitcher) && nitroThemeHasAny()) later(nitroThemeReapply, 0);
             if (!starter.done && Object.keys(FEATURE_ICONS).some(key => features[key] && settings[key])) starter.done = true;
             fontInUse = settings.systemFont;
@@ -1071,27 +1081,27 @@
             // Persist edits made while the asynchronous restore was in flight.
             if (dirty.size || features.userNotif && userNotif.dirty) save();
             restoreDeleted();
-            if (features.quests) { if (!enabled("quests")) questsStop(); else questsLoaded(); }
-            if (features.badges) { badgeSetUser(badges.user || currentId() || null); if (!enabled("badges")) badgesStop(); else badgesLoaded(); }
+            if (features.quests) { if (!enabled("quests")) questsStop(); else { questsLoaded(); patchHit("quests"); } }
+            if (features.badges) { badgeSetUser(badges.user || currentId() || null); if (!enabled("badges")) badgesStop(); else { badgesLoaded(); patchHit("badges"); } }
             if (features.userNotif) {
                 userNotifSync();
-                if (enabled("userNotif") && settings.userNotifPush) userNotifCheckPermissions();
+                if (enabled("userNotif")) { patchHit("userNotif"); if (settings.userNotifPush) userNotifCheckPermissions(); }
             }
             if (features.removedAlerts) {
                 removedSync();
-                if (enabled("removedAlerts") && settings.removedAlertsPush) userNotifCheckPermissions();
+                if (enabled("removedAlerts")) { patchHit("removedAlerts"); if (settings.removedAlertsPush) userNotifCheckPermissions(); }
             }
-            if (features.accountSwitcher) { accountSwitcherSync(); if (enabled("accountSwitcher")) later(accountSwitcherPushResync, 0); }
-            if (features.customThemes && enabled("customThemes")) customThemesRestore();
-            if (features.amoledPreset && enabled("amoledPreset")) customThemesApply();
-            if (features.materialYou && enabled("materialYou")) { myStart(); customThemesApply(); }
-            if (features.iconPacks && enabled("iconPacks")) iconPacksRestore();
-            if (features.hideBlocked && enabled("hideBlocked")) hideBlockedChanged();
-            if (features.experiments && enabled("experiments")) experimentsEnable();
+            if (features.accountSwitcher) { accountSwitcherSync(); if (enabled("accountSwitcher")) { patchHit("accountSwitcher"); later(accountSwitcherPushResync, 0); } }
+            if (features.customThemes && enabled("customThemes")) { customThemesRestore(); patchHit("customThemes"); }
+            if (features.amoledPreset && enabled("amoledPreset")) { customThemesApply(); patchHit("amoledPreset"); }
+            if (features.materialYou && enabled("materialYou")) { myStart(); customThemesApply(); patchHit("materialYou"); }
+            if (features.iconPacks && enabled("iconPacks")) { iconPacksRestore(); patchHit("iconPacks"); }
+            if (features.hideBlocked && enabled("hideBlocked")) { hideBlockedChanged(); patchHit("hideBlocked"); }
+            if (features.experiments && enabled("experiments")) { experimentsEnable(); patchHit("experiments"); }
             if (features.customRPC && enabled("customRPC")) customRPCQueue(1500);
             if (features.quests || features.badges || features.userNotif || features.removedAlerts) backgroundSync();
             // Saved translations are read as soon as Discord starts, so the first chat you open already has them.
-            if (enabled("translate")) translateRestore();
+            if (enabled("translate")) { translateRestore(); patchHit("translate"); }
             i18n.shownIn = uiLanguage(); loadLanguage(i18n.shownIn);
             notify("*");
         }).catch(error => {
@@ -3905,9 +3915,10 @@
         if (nativeCapabilities || !target || !emojiCatalog) return false;
         const user = currentUser();
         if (!user || target.id !== user.id) return false;
-        if (enabled("emojis") && (feature === emojiCatalog.EMOJIS_EVERYWHERE || feature === emojiCatalog.ANIMATED_EMOJIS)) return true;
-        if (enabled("appIcons") && feature === emojiCatalog.APP_ICONS) return true;
-        return enabled("nitroThemes") && feature === emojiCatalog.CLIENT_THEMES;
+        if (enabled("emojis") && (feature === emojiCatalog.EMOJIS_EVERYWHERE || feature === emojiCatalog.ANIMATED_EMOJIS)) { patchHit("freeNitro"); return true; }
+        if (enabled("appIcons") && feature === emojiCatalog.APP_ICONS) { patchHit("appIcons"); return true; }
+        if (enabled("nitroThemes") && feature === emojiCatalog.CLIENT_THEMES) { patchHit("nitroThemes"); return true; }
+        return false;
     }
     function catalogEligibility(orig, self, args) { return catalogGrants(args[0], args[1]) || orig.apply(self, args); }
     catalogEligibility.call2 = (orig, self, feature, target) => catalogGrants(feature, target) || orig.call(self, feature, target);
@@ -11312,7 +11323,8 @@
     }
     function appIconsList(orig, self, args) {
         const list = orig.apply(self, args);
-        return enabled("appIcons") && Array.isArray(list) ? list.map(appIconObject) : list;
+        if (enabled("appIcons") && Array.isArray(list)) { patchHit("appIcons"); return list.map(appIconObject); }
+        return list;
     }
     function hookAppIconConstants(exports) {
         if (!exports) return exports;
@@ -11325,10 +11337,11 @@
         const mgr = exports && exports.default;
         if (!mgr) return exports;
         let patched = hookExport(mgr, "validateAndResetIfNeeded", function (orig, self, args) {
-            return enabled("appIcons") ? Promise.resolve() : orig.apply(self, args);
+            if (enabled("appIcons")) { patchHit("appIcons"); return Promise.resolve(); }
+            return orig.apply(self, args);
         });
         patched = hookExport(patched, "resetIcon", function (orig, self, args) {
-            if (enabled("appIcons")) return;
+            if (enabled("appIcons")) { patchHit("appIcons"); return; }
             return orig.apply(self, args);
         });
         return replaceValue(exports, "default", patched);
@@ -11376,7 +11389,7 @@
             const get = own.get;
             try {
                 Object.defineProperty(themeStore, "isPreview", {configurable:true, enumerable:false,
-                    get() { return enabled("nitroThemes") ? false : get.call(this); }});
+                    get() { if (enabled("nitroThemes")) { patchHitOnce("nitroThemes"); return false; } return get.call(this); }});
             } catch (_) { void _; }
         }
         return exports;
@@ -11609,6 +11622,7 @@
         useSettings("nitroThemes");
         const props = args[0];
         if (!enabled("nitroThemes") || !props || props.themeSelector !== "nitro") return orig.apply(self, args);
+        patchHit("nitroThemes");
         const next = Array.from(args); next[0] = Object.assign({}, props, {themeSelector:undefined});
         return orig.apply(self, next);
     }
@@ -19157,6 +19171,7 @@
         if (iconPacksKeepOriginal()) return orig.call(self, iconPacksOriginalProps(props));
         const entry = iconPacksEntry(props.source);
         if (entry === ICONPACK_MISS) return orig.apply(self, args);
+        patchHitOnce("iconPacks");
         const next = Object.assign({}, props);
         if (entry.source) next.source = entry.source;
         if (entry.tint) next.color = entry.tint;
@@ -19167,6 +19182,7 @@
         if (iconPacksKeepOriginal()) return orig.call(self, iconPacksOriginalProps(props));
         const entry = iconPacksEntry(props.source);
         if (entry === ICONPACK_MISS) return orig.call(self, props);
+        patchHitOnce("iconPacks");
         const next = Object.assign({}, props);
         if (entry.source) next.source = entry.source;
         if (entry.tint) next.color = entry.tint;
@@ -26583,7 +26599,7 @@
         hideCosmetics:[[8165, "default"], [6814, "useAvatarDecoration"], [8686, "shouldDisplayGuildTag"]],
         reduceAnimations:[[5258, "default"], [4961, "useBurstReactionAnimationSource"], [13098, "useCustomTypingIndicatorConfig"]],
         landscapeFull:[[5185, "getChatLayout"]],
-        nitroThemes:[[584, "default"]],
+        nitroThemes:[[584, "default"], [2053, "canUseClientThemes"], [5027, "isPreview"], [16416, "resetBackgroundGradientPreset"], [16659, "gradientPreset"]],
         // Quests, Voice, Streams & Advanced
         quests:[[584, "default"], [7808, "default"]],
         badges:[[584, "default"], [8713, "default"], [6530, "default"]],
@@ -26608,11 +26624,11 @@
         voiceLogger:[[584, "default"], [5662, "default"], [4906, "default"], [1392, "default"]],
         forceKrisp:[[15401, "default"]],
         // Previously uncovered runtime features -> 100% contract coverage
-        appIcons:[[2053, "default"], [5060, "canUserUse"]],
+        appIcons:[[2053, "canUsePremiumAppIcons"], [5060, "canUserUse"], [9897, "getIcons"], [14083, "canUseAllAppIcons"], [14799, "getAvailableIcons"], [18782, "validateAndResetIfNeeded"]],
         backgroundMedia:[[10131, "default"]],
         customThemes:[[589, "default"], [1207, "default"]],
         hypeSquad:[[1297, "HTTP"]],
-        iconPacks:[[5700, "BaseIconImage"], [1207, "default"]],
+        iconPacks:[[5700, "BaseIconImage"], [1207, "default"], [84, "getAssetByID"], [11762, "default"]],
         materialYou:[[589, "default"], [1207, "default"]],
         noHandsfree:[[584, "default"]],
         picker:[[414, "default"]],
@@ -28864,6 +28880,14 @@
             case 328: return features.iconPacks ? hookImageModule(exports) : exports;
             case 5700: return features.iconPacks ? hookExport(exports, "BaseIconImage", baseIconImageHook) : exports;
             case 9897: return features.appIcons ? hookAppIconConstants(exports) : exports;
+            case 14083:
+                if (!features.appIcons) return exports;
+                if (typeof exports.canUseAllAppIcons === "function")
+                    exports = hookExport(exports, "canUseAllAppIcons", (orig, self, args) => {
+                        if (enabled("appIcons")) { patchHit("appIcons"); return true; }
+                        return orig.apply(self, args);
+                    });
+                return exports;
             case 18782: return features.appIcons ? hookAppIconPremiumManager(exports) : exports;
             case 16918: case 16919: case 18426: return features.appIcons ? hookComponent(exports, appIconsScreen) : exports;
             case 5027: return features.nitroThemes ? hookThemeBackgroundStore(exports) : exports;
@@ -29527,7 +29551,7 @@
         if (features.compressUploads && owns(exports, "CloudUpload")) instrumentCompressUpload(exports.CloudUpload);
         if (features.picker) {
             const patched = pickerComponent(exports);
-            if (patched !== exports) return patched;
+            if (patched !== exports) { wireFeature("picker"); return patched; }
         }
         let changes = null;
         let proxy = exports;
@@ -29586,6 +29610,21 @@
         } });
         return proxy;
     }
+    const MODULE_TELEMETRY = {
+        584:["validUser"], 1087:["customIdle"], 1128:["noConfirmPin", "quickDelete"], 1297:["tenorGifs"],
+        1417:["fullImages"], 4877:["serverEdit"], 5185:["landscapeFull"], 5636:["cleanChannels"],
+        5744:["platformIndicators"], 6530:["dndBanners"], 6666:["voiceOptions"], 7259:["systemEmoji"],
+        7320:["cleanLinks"], 7443:["silentLeave"], 7598:["fixEmbeds", "silentDelete", "silentEdit"],
+        8165:["messageHighlight", "voice", "voiceDownload"], 8197:["compressUploads"], 8207:["anonFiles"],
+        8358:["gestures"], 8894:["alwaysTrust"], 9694:["splitMessages"], 9814:["jumpToTop"],
+        9969:["cloneExpressions"], 10107:["localBookmarks", "localEdit", "noDelete", "partialCopy", "viewRaw"],
+        10119:["quietReplies"], 10724:["fastDeleteChannels"], 10781:["reviewDB"], 10944:["bulkDelete"],
+        11192:["copyBios"], 12565:["clickableMentions", "expandBar"],
+        13081:["disableStickerAutopreview", "pastelize", "staffTag", "timeoutDuration"], 13121:["noTyping"],
+        13693:["guildLurk"], 14248:["favouriteAnything"], 14350:["listenAlong"], 14465:["mutualGroupDMs"],
+        14980:["platformSpoof"], 15022:["fakeDeafen"], 17696:["hiddenChannels"],
+        17772:["pauseInvites", "serverInfo"], 17778:["readAll"], 17877:["youBarSettings"]
+    };
     const INSTRUMENTED_MODULES = new Set([17, 19, 414, 1164, 1297, 8175, 8178]);
     function activateModule(id, module) {
         try { debugLog.hooked.add(id); } catch (_) { void _; }
@@ -29597,7 +29636,9 @@
                     initFiles(nativeFiles);
             }
             module.exports = activatePlugins(id, module.exports);
-            if (features.hideAnything && HIDE_HOOKED[id]) module.exports = hideAnythingHooks(id, module.exports);
+            const wired = MODULE_TELEMETRY[id];
+            if (wired) for (let i = 0; i < wired.length; i++) if (features[wired[i]]) wireFeature(wired[i]);
+            if (features.hideAnything && HIDE_HOOKED[id]) { module.exports = hideAnythingHooks(id, module.exports); wireFeature("hideAnything"); }
             if (INSTRUMENTED_MODULES.has(id)) module.exports = instrument(module.exports, 0);
         } catch (error) {
             status.audioError = "Hook unavailable: " + String(error);

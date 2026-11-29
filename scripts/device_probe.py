@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Live Android device boot & crash probe for patched Bettercord APKs (honest reporting, zero faking)."""
 import argparse
+import os
+import shutil
 import subprocess
 import sys
 import time
@@ -8,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ADB = r"C:\Users\user\Downloads\ABDM\Compressed\platform-tools-latest-windows\platform-tools\adb.exe"
+DEFAULT_ADB = os.environ.get("BETTERCORD_ADB") or shutil.which("adb") or "adb"
 DEFAULT_REPORT = ROOT / "work" / "verify" / "probe-report.md"
 
 
@@ -23,7 +25,7 @@ def run_adb(adb: str, serial: str | None, *args, check=True, timeout=120):
 def main():
     parser = argparse.ArgumentParser(description="Install & live-boot probe Bettercord APK on Android via ADB")
     parser.add_argument("--adb", default=DEFAULT_ADB, help="Path to adb executable")
-    parser.add_argument("--serial", default="127.0.0.1:5555", help="ADB device serial or host:port")
+    parser.add_argument("--serial", default=os.environ.get("ADB_SERIAL", ""), help="ADB device serial or host:port")
     parser.add_argument("--apk", type=Path, default=ROOT / "work" / "verify" / "patched.apk", help="Patched APK to install")
     parser.add_argument("--package", default="com.discord.bettercord", help="Installed package name")
     parser.add_argument("--wait-sec", type=int, default=12, help="Seconds to observe process after cold launch")

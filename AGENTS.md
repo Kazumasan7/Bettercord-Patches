@@ -119,7 +119,7 @@ gh release create vX.Y.Z patches/build/libs/patches-X.Y.Z.mpp --title "X.Y.Z" --
 3. `python3 scripts/build.py`, then `python3 scripts/build.py --metadata-only` to write `patches-bundle.json`. Its
    `description` is this version's changelog sections, which Morphe shows while its cached `CHANGELOG.md` is older.
    Never replace it with a sentence.
-4. Update `README.md` if a feature or setting changed.
+4. Update `README.md` if a feature, setting, patch count, risk-tier count, or audit count changed (verified by `--check-metadata`).
 
 ## How the runtime gets into Discord
 

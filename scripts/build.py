@@ -1022,6 +1022,38 @@ def check_metadata(metadata):
         expected_pub = pub_file.read_text(encoding="utf-8").strip()
         if metadata.get("public_key") != expected_pub:
             raise SystemExit("patches-bundle.json: public_key does not match morphe-signing.pub")
+    check_readme_counts()
+
+
+def check_readme_counts():
+    """Fail if hardcoded patch or risk-tier counts in README.md drift from patches-list.json."""
+    import re
+    plist_file = ROOT / "patches-list.json"
+    readme_file = ROOT / "README.md"
+    if not plist_file.is_file() or not readme_file.is_file():
+        return
+    patches = json.loads(plist_file.read_text(encoding="utf-8")).get("patches", [])
+    total = len(patches)
+    safe = sum(
+        1
+        for p in patches
+        if not str(p.get("description", "") or "").startswith(("Account risk:", "Client-only:"))
+    )
+    readme = readme_file.read_text(encoding="utf-8")
+    checks = [
+        (rf"\*\*{total} offline-first patches", f"top summary (**{total} offline-first patches)"),
+        (rf"Morphe%20Patches-{total}-", f"badge (Morphe%20Patches-{total}-...)"),
+        (rf"Browse All {total} Patches", f"Browse All {total} Patches link"),
+        (rf"All remaining {safe} patches", f"Safe tier count (All remaining {safe} patches)"),
+        (rf"with Morphe CLI \(all {total} patches\)", f"APK audit (all {total} patches)"),
+        (rf"table of all {total} patches", f"footer (table of all {total} patches)"),
+    ]
+    missing = [label for pattern, label in checks if not re.search(pattern, readme)]
+    if missing:
+        raise SystemExit(
+            f"README.md patch/tier counts out of sync with patches-list.json ({total} total, {safe} safe): "
+            + ", ".join(missing)
+        )
 
 
 def release_metadata():
