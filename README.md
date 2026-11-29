@@ -54,7 +54,7 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 
 | Tier | What It Means | Patches |
 | :--- | :--- | :--- |
-| **Safe** | Local UI, QoL, appearance, voice comfort, or privacy guards that do not spoof Discord state or automate API calls. | All remaining 136 patches (composer counter, persistent drafts, AMOLED preset, quiet hours, share as quote, volume boost, privacy guards, etc.) |
+| **Safe** | Local UI, QoL, appearance, voice comfort, or privacy guards that do not spoof Discord state or automate API calls. | All remaining 141 patches (composer counter, persistent drafts, AMOLED preset, quiet hours, share as quote, volume boost, privacy guards, etc.) |
 | **Client-Only** | Unlocks client UI controls locally or uses a local fallback; Discord's servers may still enforce Nitro/entitlement limits. | `Unlock 1080p/60fps streaming`, `Unlock soundboard sounds`, `Unlock Spotify free features`, `Unlock Nitro themes`, `Unlock app icons`, `Send Nitro stickers and emojis as links`, `Force Krisp fullband noise cancellation` |
 | **Account Risk** | Spoofs client/gateway state, automates heartbeats, creates rapid extra API calls, or permanently deletes channels without confirmation. Requires an in-app confirmation before turning on. | `Complete badges automatically`, `Complete Quests automatically`, `Platform spoof`, `Delete without a trace`, `Edit without "(edited)"`, `Fast delete channels` |
 
@@ -77,9 +77,9 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 
 | Verification Layer | What Is Checked Automatically |
 | :--- | :--- |
-| **Bytecode & Contract Audit** | `scripts/hbc/signature_audit.py` verifies all 142 runtime contract targets (327 module/export pairs) and 15 critical deep symbols directly against the stock Discord `352.17` HBC98 bundle. |
+| **Bytecode & Contract Audit** | `scripts/hbc/signature_audit.py` verifies all 147 runtime contract targets (342 module/export pairs) and 19 critical deep symbols directly against the stock Discord `352.17` HBC98 bundle. |
 | **Static & UI Render Audit** | `scripts/hbc/runtime_audit.cjs --built` checks AST scope, Rules of Hooks, Hermes HBC98 compilation, and renders every Bettercord settings screen cleanly in Node. |
-| **APK Patch & Linkage Audit** | `scripts/verify_apk.py` patches the unmodified Discord `352.17` `.apkm` with Morphe CLI (all 149 patches), verifies DEX linkage (`check_mpp_dex_linkage`), `VerifyApkKt`, and `MorpheSig1` Ed25519 signature. |
+| **APK Patch & Linkage Audit** | `scripts/verify_apk.py` patches the unmodified Discord `352.17` `.apkm` with Morphe CLI (all 154 patches), verifies DEX linkage (`check_mpp_dex_linkage`), `VerifyApkKt`, and `MorpheSig1` Ed25519 signature. |
 | **Live Device Smoke Test** | `scripts/device_probe.py` installs and cold-boots the patched `com.discord.bettercord` APK on Android over ADB and checks for clean launch with 0 JS/native crashes in `logcat`. Interactive user-only actions (live voice calls, real DM sends, screenshare capture prompts, Quest/Badge heartbeats) are marked manual-only and are not faked. |
 
 ---
@@ -94,7 +94,7 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 | **Disable advertising identifiers** | Reading your Android Google Advertising ID |
 | **Disable install attribution** | AppsFlyer install and session tracking |
 
-See **[PATCHES.md](PATCHES.md)** for the complete auto-generated table of all 149 patches with risk tiers and descriptions.
+See **[PATCHES.md](PATCHES.md)** for the complete auto-generated table of all 154 patches with risk tiers and descriptions.
 
 ---
 
