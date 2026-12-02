@@ -1,3 +1,27 @@
+## [0.0.6](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.5...v0.0.6) (2026-12-02)
+
+### 🚀 Updated App Support
+
+* **Discord:** Updated target from `352.17 - Stable` (`352017`) to `355.10 - Stable` (`355010`), remapping all 605 Metro modules, 101 HBC privacy hooks, 120 native privacy hooks, and all DEX/resource fingerprints
+
+### ✨ New Features
+
+* **Discord - Discord Achievements:** Added client-side Discord Achievements with milestone tracking, filterable progress view, unlock toasts, and haptic feedback (inspired by `ilickft`'s Revenge Achievements plugin)
+* **Discord - Auto-mute new servers:** Added a toggle to mute new scheduled events (`mute_scheduled_events`) and a live session muted-server counter card
+* **Discord - Message highlights:** Added a `None` (`0 dp`) left bar width option for users who only want background tinting without a left bar
+
+### 🐛 Bug Fixes
+
+* **Discord - Hide Nitro upsells:** Fixed `Rendered fewer hooks than expected` / `areHookInputsEqual` crash in `PremiumExpressionPickerFeatureUpsell` and `RootThemeContextProvider` by preserving Reanimated `SharedValue` objects on `useShowNitroUpsellCallback` and preventing `hookComponent` from double-invoking components
+* **Discord - Restart persistence:** Fixed settings and state resetting on restart by serializing `flushSave()` across all restart/reload paths, preventing `appIcons` from resetting custom icons during cold boot, preserving `amoledPreset` in `SystemColors`, and restoring all runtime feature states on launch
+* **Discord - Hide anything & Custom RPC:** Fixed `PhoneHangUpIcon` / `VideoDenyIcon` icon IDs and `customRPC` `UserProfileStore` export lookup on `355.10`
+
+### 🔧 Improvements
+
+* **Discord - Profile bar & presets:** Added a pending-reload badge to the Bettercord profile bar button and included `youBarSettings` in the Essentials preset
+* **Discord - Pitch-black AMOLED & Performance:** Added a live `#000000` + accent swatch preview card to AMOLED settings, an off-state banner to Performance & Speed, expanded `featureActiveNote` summaries across 25+ features, and expanded `Clean tracking links` parameters
+* **Discord - Thank You:** Sorry for taking so long on these bug fixes — thank you to everyone who reported issues, suggested patches, and helped (`ilickft` for the Revenge Achievements inspiration, and everyone on GitHub Issues)
+
 ## [0.0.5](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.4...v0.0.5) (2026-11-29)
 
 ### 🐛 Bug Fixes

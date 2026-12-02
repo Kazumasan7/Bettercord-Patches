@@ -16,15 +16,15 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val INSTANCE = "Lcom/facebook/react/runtime/ReactInstance;"
-internal const val LOADER_TASK = "Lum/l;"
+internal const val LOADER_TASK = "Lkp/l;"
 internal val discord = Compatibility(
     packageName = "com.discord",
     name = "Discord",
     apkFileType = ApkFileType.APKM,
     appIconColor = 0x5865F2,
     targets = listOf(AppTarget(
-        version = "352.17 - Stable",
-        versionCode = 352017,
+        version = "355.10 - Stable",
+        versionCode = 355010,
         minSdk = 26
     ))
 )
@@ -94,6 +94,7 @@ private val pluginCategories = mapOf(
     "friendInvites" to SERVERS_PROFILES, "friendConfirm" to SERVERS_PROFILES, "copyProfileDetails" to SERVERS_PROFILES,
     "expandBios" to SERVERS_PROFILES, "noteIndicators" to SERVERS_PROFILES, "removedAlerts" to SERVERS_PROFILES,
     "userNotif" to SERVERS_PROFILES, "autoMuteNewGuilds" to SERVERS_PROFILES, "pauseInvites" to SERVERS_PROFILES,
+    "achievements" to SERVERS_PROFILES,
     "skipOnboarding" to SERVERS_PROFILES, "quickBlockIgnore" to SERVERS_PROFILES, "silentLeave" to SERVERS_PROFILES,
     "customIdle" to SERVERS_PROFILES,
     "platformSpoof" to ACCOUNT_RISK, "silentEdit" to ACCOUNT_RISK, "silentDelete" to ACCOUNT_RISK,
@@ -110,7 +111,7 @@ private val knownRuntimeFeatures = linkedSetOf(
     "recentChannels", "callVibration",
     "charCounter", "persistentDrafts", "privacyQuickPanel", "amoledPreset", "quietHours",
     "shareAsQuote", "voiceVolumeBoost",
-    "voiceSleepTimer", "copyCodeBlocks", "messageLinkPreview", "favoriteChannels", "serverEmojiBrowser"
+    "voiceSleepTimer", "copyCodeBlocks", "messageLinkPreview", "favoriteChannels", "serverEmojiBrowser", "achievements"
 )
 /** Turns on a runtime feature from a patch kept in another file. */
 internal fun selectRuntimeFeature(key: String) { knownRuntimeFeatures += key; additionalSelections += key }
@@ -158,7 +159,7 @@ private object BundleLoader : Fingerprint(
     definingClass = LOADER_TASK,
     name = "a",
     returnType = "Ljava/lang/Object;",
-    parameters = listOf("Lvm/g;"),
+    parameters = listOf("Llp/g;"),
     strings = listOf("ReactInstance.loadJSBundle")
 )
 
@@ -178,12 +179,12 @@ internal val packagedDiscordBundle = bytecodePatch {
             definingClass = BUNDLE_UPDATER,
             name = "b",
             returnType = "Ljava/util/concurrent/Future;",
-            parameters = listOf("Lw6/z;", "I", "Lq9/v;", "I")
+            parameters = listOf("Ll9/z;", "I", "Lzh/b;", "I")
         ).method)
     }
 }
 
-internal const val BUNDLE_UPDATER = "Lw6/z;"
+internal const val BUNDLE_UPDATER = "Ll9/z;"
 /** Instructions [skipLaunchOtaChecks] adds before Discord's own code, counting the nop its label lands on. */
 internal const val OTA_GUARD_SIZE = 4
 
@@ -198,7 +199,7 @@ internal const val OTA_GUARD_SIZE = 4
  */
 internal fun skipLaunchOtaChecks(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
     val implementation = method.implementation ?: throw PatchException("OTA check has no code")
-    if (method.definingClass != BUNDLE_UPDATER || method.parameterTypes.map { it.toString() } != listOf("Lw6/z;", "I", "Lq9/v;", "I") ||
+    if (method.definingClass != BUNDLE_UPDATER || method.parameterTypes.map { it.toString() } != listOf("Ll9/z;", "I", "Lzh/b;", "I") ||
         method.returnType != "Ljava/util/concurrent/Future;" || implementation.registerCount - 4 < 1)
         throw PatchException("BundleUpdater.checkForUpdate ABI changed")
     requireUnpatched(method, "bettercord-")
@@ -230,7 +231,7 @@ internal fun pinPackagedDiscordBundle(method: app.morphe.patcher.util.proxy.muta
     val loaderReg = loadInsn.registerC
     val ctxCast = code.take(loadAt).lastOrNull { ins ->
         ins.opcode == com.android.tools.smali.dexlib2.Opcode.CHECK_CAST &&
-            ((ins as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString() == "Lum/f;")
+            ((ins as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString() == "Lkp/f;")
     } as? com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
         ?: throw PatchException("BridgelessReactContext register missing from $LOADER_TASK")
     val ctxReg = ctxCast.registerA
@@ -382,7 +383,7 @@ internal val diagnostics = bytecodePatch {
 private val screenshareForegroundServiceFix = bytecodePatch {
     execute {
         val method = Fingerprint(
-            definingClass = "Laf/g;",
+            definingClass = "La70/d;",
             name = "invoke",
             returnType = "Ljava/lang/Object;",
             parameters = listOf("Ljava/lang/Object;"),
@@ -911,8 +912,8 @@ val jumpToTop = bundledPlugin("jumpToTop", "Jump to first message", "A button to
 val hiddenChannels = bundledPlugin("hiddenChannels", "Show hidden channels", "Channels you can't open appear with a lock. Only their name and dates show, not messages.")
 
 internal const val REPLY_PREVIEW = "Lcom/discord/chat/presentation/message/MessageViewReplyPreview;"
-internal const val REPLY_LAMBDA_CLASS = "Laf/i;"
-internal const val REPLY_BINDING = "Lq8/b0;"
+internal const val REPLY_LAMBDA_CLASS = "Lad/d;"
+internal const val REPLY_BINDING = "Lfb/c0;"
 internal const val BRIDGE_MESSAGE = "Lcom/discord/chat/bridge/Message;"
 /** Instructions [pastelReplyText] adds at index 0 of [REPLY_LAMBDA_CLASS]->invoke, counting the nop its label lands on. */
 internal const val PASTEL_REPLY_GUARD_SIZE = 27
@@ -920,8 +921,8 @@ internal const val PASTEL_REPLY_GUARD_SIZE = 27
 /**
  * Discord's reply preview paints the quoted text in one theme color, set once when the view is made, and
  * never reads the message's textColor, so Pastelize's "Color message text" never reached replies (#45).
- * In 352.17 R8 merged the reply text lambda into [REPLY_LAMBDA_CLASS]->invoke (case 7): running at index 0
- * when `d == 7` (`v` is [BRIDGE_MESSAGE], `i` is [REPLY_PREVIEW]), this sets `replyText` (`H`) to the replied
+ * In 355.10 R8 merged the reply text lambda into [REPLY_LAMBDA_CLASS]->invoke (case 1): running at index 0
+ * when `d == 1` (`v` is [BRIDGE_MESSAGE], `i` is [REPLY_PREVIEW]), this sets `replyText` (`M`) to the replied
  * message's `textColor`, or Discord's theme default when null, using only `v0-v2` before Discord overwrites them.
  */
 internal fun pastelReplyText(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
@@ -933,7 +934,7 @@ internal fun pastelReplyText(method: app.morphe.patcher.util.proxy.mutableTypes.
     method.addInstructions(0, """
         move-object/from16 v0, p0
         iget v1, v0, $REPLY_LAMBDA_CLASS->d:I
-        const/16 v2, 0x7
+        const/16 v2, 0x1
         if-ne v1, v2, :bettercord_reply_text
         iget-object v2, v0, $REPLY_LAMBDA_CLASS->v:Ljava/lang/Object;
         instance-of v1, v2, $BRIDGE_MESSAGE
@@ -942,9 +943,9 @@ internal fun pastelReplyText(method: app.morphe.patcher.util.proxy.mutableTypes.
         invoke-virtual {v2}, $BRIDGE_MESSAGE->getTextColor()Ljava/lang/Integer;
         move-result-object v1
         if-nez v1, :bettercord_reply_color
-        invoke-static {}, Luh/k0;->a()Luh/i;
+        invoke-static {}, Ljk/l0;->a()Ljk/i;
         move-result-object v1
-        invoke-virtual {v1}, Luh/i;->A()I
+        invoke-virtual {v1}, Ljk/i;->F()I
         move-result v1
         goto :bettercord_reply_set
         :bettercord_reply_color
@@ -955,8 +956,8 @@ internal fun pastelReplyText(method: app.morphe.patcher.util.proxy.mutableTypes.
         instance-of v2, v0, $REPLY_PREVIEW
         if-eqz v2, :bettercord_reply_text
         check-cast v0, $REPLY_PREVIEW
-        iget-object v0, v0, $REPLY_PREVIEW->P:$REPLY_BINDING
-        iget-object v0, v0, $REPLY_BINDING->H:Ljava/lang/Object;
+        iget-object v0, v0, $REPLY_PREVIEW->U:$REPLY_BINDING
+        iget-object v0, v0, $REPLY_BINDING->M:Ljava/lang/Object;
         check-cast v0, Lcom/discord/chat/presentation/message/view/MessageContentView;
         invoke-virtual {v0, v1}, Landroid/widget/TextView;->setTextColor(I)V
         :bettercord_reply_text
@@ -1000,8 +1001,8 @@ val serverInfo = bundledPlugin("serverInfo", "Server info", "Hold a server's ico
 @Suppress("unused")
 val serverEdit = bundledPlugin("serverEdit", "Edit servers locally", "Give any server your own name and icon. Only you see them. Based on EditServers by mwittrien.")
 
-internal const val FONT_MANAGER = "Lil/c;"
-internal const val FONT_STYLE = "Lil/b;"
+internal const val FONT_MANAGER = "Lxn/c;"
+internal const val FONT_STYLE = "Lxn/b;"
 internal const val SYSTEM_FONT = "Lapp/bettercord/font/SystemFont;"
 /** Instructions [useSystemFont] adds before Discord's own font lookup, counting the nop its label lands on. */
 internal const val SYSTEM_FONT_GUARD_SIZE = 16
@@ -1106,7 +1107,7 @@ val forceSystemFont = bytecodePatch(
     }
 }
 
-internal const val SURROGATES = "Lzn/a;"
+internal const val SURROGATES = "Lk7/f;"
 internal const val SYSTEM_EMOJI = "Lapp/bettercord/emoji/SystemEmoji;"
 /** Instructions [useSystemEmoji] adds before Discord's own emoji picture lookup, counting the nop its label lands on. */
 internal const val SYSTEM_EMOJI_GUARD_SIZE = 7
@@ -1179,7 +1180,7 @@ val forceSystemEmojis = bytecodePatch(
         additionalSelections += "systemEmoji"
         useSystemEmoji(Fingerprint(
             definingClass = SURROGATES,
-            name = "X",
+            name = "S",
             returnType = "Ljava/lang/String;",
             parameters = listOf("Ljava/lang/String;"),
             strings = listOf("asset:///emoji-")
@@ -1295,11 +1296,11 @@ val customThemes = bytecodePatch(
 val iconPacks = bundledPlugin("iconPacks", "Icon packs",
     "Replace Discord's icons with community icon packs or a custom icon pack link. Works with Themes+ icon packs.")
 
-internal const val HIGHLIGHT_DRAWER = "Ll9/b;"
-internal const val GUTTER_WIDTH_DIMEN = 0x7f0703b1
+internal const val HIGHLIGHT_DRAWER = "Lac/c;"
+internal const val GUTTER_WIDTH_DIMEN = 0x7f070377
 internal const val BULK_DELETE_DRAWER = "Lapp/bettercord/chat/BulkDeleteDrawer;"
 /** Instructions [scaleMessageGutterWidth] adds before Discord's own drawHighlight code, counting the nop its label lands on. */
-internal const val MESSAGE_GUTTER_GUARD_SIZE = 36
+internal const val MESSAGE_GUTTER_GUARD_SIZE = 37
 
 /**
  * Discord's native HighlightedMessageDrawer (merged into [HIGHLIGHT_DRAWER] in 352.17) sets `b` (gutterWidth)
@@ -1341,6 +1342,11 @@ internal fun scaleMessageGutterWidth(method: app.morphe.patcher.util.proxy.mutab
         iput-object v0, p0, $HIGHLIGHT_DRAWER->i:Ljava/lang/Object;
         goto :bettercord_gutter_done
         :bettercord_gutter_check_mult
+        const/16 v2, 0x9
+        if-ne v1, v2, :bettercord_gutter_check_range
+        const/4 v1, 0x0
+        goto :bettercord_gutter_restore_color
+        :bettercord_gutter_check_range
         const/4 v2, 0x2
         if-lt v1, v2, :bettercord_gutter_default
         const/16 v2, 0x8
@@ -1388,11 +1394,11 @@ val messageHighlights = bytecodePatch(
     }
 }
 
-internal const val USER_AGENT_INTERCEPTOR = "Loa/b;"
-internal const val OKHTTP_CHAIN = "Lr50/e;"
-internal const val OKHTTP_REQUEST = "Lar/n;"
-internal const val OKHTTP_HEADERS = "Lm50/t;"
-internal const val OKHTTP_RESPONSE = "Lm50/i0;"
+internal const val USER_AGENT_INTERCEPTOR = "Ldd/b;"
+internal const val OKHTTP_CHAIN = "Lg80/e;"
+internal const val OKHTTP_REQUEST = "Lb80/i0;"
+internal const val OKHTTP_HEADERS = "Lb80/y;"
+internal const val OKHTTP_RESPONSE = "Lb80/n0;"
 /** The start of the Windows desktop User-Agent that Quest Completer sends Play and Activity heartbeats with. */
 internal const val QUEST_DESKTOP_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) discord/"
 /** Instructions [keepDesktopQuestAgent] adds at index 0, counting the nop its label lands on. */
@@ -1514,7 +1520,7 @@ internal fun materialYouBridge(method: app.morphe.patcher.util.proxy.mutableType
     """)
 }
 
-internal const val COLOR_UTILS = "Lvh/c;"
+internal const val COLOR_UTILS = "Lkk/c;"
 /** Instructions [materialYouNativeColors] adds before Discord's saturation code, counting the nop its label lands on. */
 internal const val MATERIAL_YOU_NATIVE_SIZE = 5
 
@@ -1567,14 +1573,14 @@ internal fun materialYouDirectColors(method: app.morphe.patcher.util.proxy.mutab
 
 /** The native views that read brand colors directly: class, method name, parameter types. */
 internal val MATERIAL_YOU_DIRECT_READS = listOf(
-    Triple("Lq9/k;", "v",
-        listOf("Lcom/discord/core/DCDButton;", "Lk7/c;", "J", "Ljava/lang/String;", "Lea/n;")),
-    Triple("Lq9/z;", "<init>",
+    Triple("Lfc/n;", "v",
+        listOf("Lcom/discord/core/DCDButton;", "Lz9/c;", "J", "Ljava/lang/String;", "Ljj/c;")),
+    Triple("Lfc/e0;", "<init>",
         listOf("Landroid/content/Context;")),
     Triple("Lcom/discord/chat/presentation/message/view/voicemessages/AudioPlayerView;", "h",
-        listOf("Lda/p;")),
-    Triple("Lda/t;", "<init>",
-        listOf("Landroid/content/Context;", "Lq8/c;"))
+        listOf("Lsc/k;")),
+    Triple("Lsc/n;", "<init>",
+        listOf("Landroid/content/Context;", "Lfb/d;"))
 )
 
 /** Loads the saved native Material You colors once, right after Application.onCreate's super call. */
@@ -1641,13 +1647,13 @@ internal val HANDSFREE_CALLS = mapOf(
  * Lh6/k + Lap/j/l run below Android 13 (SCO), Lh6/j + Lh6/i on Android 13 and newer (communication device).
  */
 internal val HANDSFREE_SITES = listOf(
-    Quad4("Lh6/k;", "f", listOf("Z"), 3),
-    Quad4("Lh6/k;", "j", listOf("Lh6/n;"), 1),
-    Quad4("Lap/j;", "onAudioDevicesAdded", listOf("[Landroid/media/AudioDeviceInfo;"), 1),
-    Quad4("Lap/l;", "onReceive", listOf("Landroid/content/Context;", "Landroid/content/Intent;"), 1),
-    Quad4("Lh6/j;", "f", listOf("Z"), 6),
-    Quad4("Lh6/j;", "e", listOf("Lh6/c;"), 1),
-    Quad4("Lh6/i;", "onAudioDevicesAdded", listOf("[Landroid/media/AudioDeviceInfo;"), 2)
+    Quad4("Lz8/l;", "g", listOf("Z"), 3),
+    Quad4("Lz8/l;", "k", listOf("Lz8/o;"), 1),
+    Quad4("Lor/i;", "onAudioDevicesAdded", listOf("[Landroid/media/AudioDeviceInfo;"), 1),
+    Quad4("La6/e0;", "onReceive", listOf("Landroid/content/Context;", "Landroid/content/Intent;"), 1),
+    Quad4("Lz8/k;", "g", listOf("Z"), 2),
+    Quad4("Lz8/k;", "i", listOf("Landroid/media/AudioDeviceInfo;"), 1),
+    Quad4("Lz8/j;", "onAudioDevicesAdded", listOf("[Landroid/media/AudioDeviceInfo;"), 2)
 )
 
 internal data class Quad4(val owner: String, val name: String, val parameters: List<String>, val calls: Int)
@@ -1835,3 +1841,7 @@ val keepBluetoothAudioClear = bytecodePatch(
         ).method)
     }
 }
+
+@Suppress("unused")
+val achievements = bundledPlugin("achievements", "Discord Achievements",
+    "Client-side Discord achievements inspired by ilickft's Revenge Achievements plugin — earn trophies as you chat, react, join calls, and customize Bettercord.")

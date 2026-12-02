@@ -1,6 +1,6 @@
-# Bettercord Patches (`v0.0.5`)
+# Bettercord Patches (`v0.0.6`)
 
-Total patches: **154** — target app: `com.discord` (Discord Android `352.17`).
+Total patches: **155** — target app: `com.discord` (Discord Android `355.10`).
 
 > Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; off by default with in-app confirmation).
 
@@ -53,6 +53,7 @@ Total patches: **154** — target app: `com.discord` (Discord Android `352.17`).
 | `Disable crash reporting` | Safe | On | Stops crash reports, screenshots and system logs from being sent to Sentry. Always on once patched. |
 | `Disable install attribution` | Safe | On | Stops AppsFlyer from tracking how you installed the app. Some invite links that open before install may not work. |
 | `Disable telemetry and touch logging` | Safe | On | Stops performance tracking, per-screen smoothness stats and records of what you tap. Always on once patched. |
+| `Discord Achievements` | Safe | On | Client-side Discord achievements inspired by ilickft's Revenge Achievements plugin — earn trophies as you chat, react, join calls, and customize Bettercord. |
 | `Double-tap to reply` | Safe | On | Double-tap a message to reply, or your own to edit it. Triple-tap your own to delete it. Based on Geastures+ by kmmiio99o. |
 | `Download voice messages` | Safe | On | A Download button under each voice message saves it to your phone. Based on VoiceDownload by puv. |
 | `Edit messages on this phone` | Safe | On | Hold any message and change how it reads to you. Only you see the change. |

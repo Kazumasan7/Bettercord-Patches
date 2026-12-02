@@ -67,9 +67,9 @@ object SystemColors {
         val text = String(java.nio.file.Files.readAllBytes(file.toPath()), java.nio.charset.StandardCharsets.UTF_8)
         @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN", "CAST_NEVER_SUCCEEDS")
         val raw = text as java.lang.String
-        if (raw.indexOf("\"materialYou\":") < 0 && raw.indexOf("\"customThemes\":") < 0) return false
+        if (raw.indexOf("\"materialYou\":") < 0 && raw.indexOf("\"customThemes\":") < 0 && raw.indexOf("\"amoledPreset\":") < 0) return false
         val json = org.json.JSONObject(text)
-        return json.optBoolean("materialYou", false) || json.optBoolean("customThemes", false)
+        return json.optBoolean("materialYou", false) || json.optBoolean("customThemes", false) || json.optBoolean("amoledPreset", false)
     }
 
     /** Discord's color in Material You, keeping its alpha; anything not in the table is returned as it was. */

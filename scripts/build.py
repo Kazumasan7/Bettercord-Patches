@@ -855,7 +855,7 @@ def generate_patches_markdown():
     lines = [
         f"# Bettercord Patches (`v{version}`)",
         "",
-        f"Total patches: **{len(patches)}** — target app: `com.discord` (Discord Android `352.17`).",
+        f"Total patches: **{len(patches)}** — target app: `com.discord` (Discord Android `355.10`).",
         "",
         "> Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; off by default with in-app confirmation).",
         "",
