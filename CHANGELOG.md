@@ -1,3 +1,21 @@
+## [0.0.8](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.7...v0.0.8) (2026-12-02)
+
+### ✨ New Features
+
+* **Discord - Achievements v2:** Upgraded to 43 tiered milestones (Bronze–Platinum) across 6 collapsible categories with secret trophies, daily streaks, per-account progress, a **Share my trophies** card, and offline **Compare with Friends** (`bc1:` codes)
+* **Discord - Presets v2:** Added **Presets & Quick Setup** with 9 built-in setups (including Privacy & Stealth, Voice & Gaming, Battery Saver, Minimal Chat, and Reader Comfort), preview-before-apply, Safe Mode exclusion of Account-Risk patches, one-tap Undo, and **My Custom Presets**
+
+### 🐛 Bug Fixes
+
+* **Discord - Startup & Emoji picker crashes:** Fixed `smoothAnimations` `Animated.spring` config scaling crashes (handling `mass`-only configs, removing unsafe Reanimated 4 worklet mutation, and adding untouched-config fallbacks), preserved Reanimated 4 `SharedValue` identity in `hideUpsellsShowCallback` (`#11`), and wired fatal JS startup errors into `Diagnostics.kt` Safe Mode
+* **Discord - Animation speed, Word Filter & Quick Replies:** Fixed `setSetting()` coercing `smoothAnimationsScale`, `wordFilterWords`, `wordFilterMode`, and `quickRepliesList` to booleans, wired `smoothAnimSync()`, and added a Live Preview test bar
+* **Discord - Complete Quests:** Fixed `Refresh Quests list` not updating the UI, `WATCH_VIDEO` / `WATCH_VIDEO_ON_MOBILE` stalling on clock skew or mobile headers, `Claim reward` / `Copy reward code` export lookups (`#10133`), and missing `QuestSettings` status/row icons
+* **Discord - Keyless exports & UI icons:** Fixed `inspectedExport(id)` returning `undefined` when `key` was omitted (repairing media downloads, Custom RPC visibility, Status presets, Privacy panel, and locale lookups) and fixed 10 stale `352.17` ternary icon IDs
+
+### ⚡ Performance Improvements
+
+* **Discord - Storage & logging:** Debounced `save()` writes (`150 ms`), turned `debugLog` off once for existing upgraded users (re-enableable under About → Troubleshooting), and stopped `migrateSettings()` from force-enabling `debugLog`
+
 ## [0.0.7](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.6...v0.0.7) (2026-12-02)
 
 ### ✨ New Features

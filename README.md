@@ -38,7 +38,7 @@ Built for **[Morphe](https://morphe.software)** (Morphe Manager & Morphe CLI) an
      ```text
      https://github.com/Kevz-ozz/Bettercord-Patches
      ```
-   - **Local `.mpp` File:** Grab `patches-0.0.7.mpp` from [Releases](https://github.com/Kevz-ozz/Bettercord-Patches/releases/latest) and pick it under **Sources → + → Local**.
+   - **Local `.mpp` File:** Grab `patches-0.0.8.mpp` from [Releases](https://github.com/Kevz-ozz/Bettercord-Patches/releases/latest) and pick it under **Sources → + → Local**.
 3. Pick the unmodified **Discord `355.10 - Stable`** (`355010`) `.apkm` from APKMirror in Morphe Manager.
 4. *(Optional)* Enable **Custom branding** to install Bettercord side-by-side next to stock Discord as `com.discord.bettercord` with your own name, icon, fit mode, and notification color.
 5. Patch, install, and open **Discord Settings → Bettercord → Bettercord Hub** to turn on what you want. Every feature starts **off** by default.
@@ -104,7 +104,7 @@ Requires **Python 3.10+**, **Java 21**, and **Node.js 20+**.
 
 ```bash
 python3 scripts/sign_bundle.py --self-test    # verifies MorpheSig1 against Morphe's official Ed25519 vector
-python3 scripts/build.py                      # builds & signs patches/build/libs/patches-0.0.7.mpp + PATCHES.md
+python3 scripts/build.py                      # builds & signs patches/build/libs/patches-0.0.8.mpp + PATCHES.md
 python3 scripts/build.py --check-metadata     # validates patches-bundle.json, public_key & Morphe DEX linkage
 python3 scripts/release_notes.py --check      # validates CHANGELOG.md format for Morphe Manager
 python3 scripts/hbc/signature_audit.py        # audits all runtime module/export contracts against Discord 355.10 HBC98

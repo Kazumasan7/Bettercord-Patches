@@ -3,7 +3,7 @@
     "use strict";
     if (global.__bettercordPatches) return;
     const features = /*__FEATURES__*/{};
-    // Inspected Metro IDs for the SHA-256-pinned 352.17 bundle; never scan or eagerly require modules.
+    // Inspected Metro IDs for the SHA-256-pinned 355.10 bundle; never scan or eagerly require modules.
     // Metro IDs Bettercord wraps, as a dense table: decorateDefine checks it for all ~17.7k modules at startup, and an
     // indexed read is ~3x cheaper than Set.has on Hermes. 120 is RN's initializer.
     // IDs past the end read as undefined, so a module added in a later bundle is simply left alone.
@@ -159,7 +159,8 @@
     if (features.quests) selectModules([572, 8808, 10133, 8857, 16119, 16154]);
     if (features.creationDate) selectModules([5248, 15872, 19068]);
     if (features.customRPC) selectModules([572, 5131, 5177, 5248, 6058]);
-    const revision = "0.0.7";
+    if (features.smoothAnimations) selectModules([17, 1655, 5541, 5930]);
+    const revision = "0.0.8";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "355.10";
     // Module 120 owns setUpDefaltReactNativeEnvironment in this exact asset.
@@ -238,7 +239,8 @@
         unreadJump:false,
         quickReplies:false, quickRepliesList:"On my way!::On my way!\nThanks!::Thanks, appreciate it!\nBusy right now::In a bit, busy right now.", quickRepliesSend:false,
         invitePreview:false,
-        smoothAnimations:false, smoothAnimationsScale:"0.5", smoothAnimationsLayout:true };
+        smoothAnimations:false, smoothAnimationsScale:"0.5", smoothAnimationsLayout:true,
+        customPresets:"" };
     // The settings every feature starts from, for Reset to defaults on the Backup page.
     let DEFAULT_SETTINGS = null;
     function defaultSettings() {
@@ -313,7 +315,8 @@
             unreadJump: false,
             quickReplies: false, quickRepliesList: "On my way!::On my way!\nThanks!::Thanks, appreciate it!\nBusy right now::In a bit, busy right now.", quickRepliesSend: false,
             invitePreview: false,
-            smoothAnimations: false, smoothAnimationsScale: "0.5", smoothAnimationsLayout: true
+            smoothAnimations: false, smoothAnimationsScale: "0.5", smoothAnimationsLayout: true,
+            customPresets: ""
         }));
     }
     // Backup and restore (#68): when you last saved a backup, and whether a restore is being applied right now.
@@ -588,7 +591,9 @@
         extra.lastRevision = revision;
         return JSON.stringify(Object.keys(extra).length ? Object.assign({}, settings, extra) : settings);
     }
-    function save() {
+    let saveTimer = undefined;
+    function saveNow() {
+        if (saveTimer !== undefined && global.clearTimeout) { global.clearTimeout(saveTimer); saveTimer = undefined; }
         if (!files || status.storage === "loading" || (status.storage === "read failed (defaults)" && !dirty.size)) return;
         // Keep only the newest waiting snapshot, not one Promise/string per toggle.
         nextSave = settingsSnapshot();
@@ -611,12 +616,19 @@
         writePromise = Promise.resolve().then(persist);
         return writePromise;
     }
+    function save() {
+        if (!files || status.storage === "loading" || (status.storage === "read failed (defaults)" && !dirty.size)) return;
+        if (typeof global.setTimeout !== "function") return saveNow();
+        if (saveTimer !== undefined && global.clearTimeout) global.clearTimeout(saveTimer);
+        saveTimer = global.setTimeout(() => { saveTimer = undefined; saveNow(); }, 150);
+    }
     function flushSave() {
         if (!files) return Promise.resolve(false);
+        if (saveTimer !== undefined && global.clearTimeout) { global.clearTimeout(saveTimer); saveTimer = undefined; }
         const waitInit = status.storage === "loading" && initFilesPromise ? initFilesPromise.catch(() => {}) : Promise.resolve();
         return waitInit.then(() => {
             if (!files) return false;
-            const p = save();
+            const p = saveNow();
             return (p ? p : Promise.resolve()).then(() => status.storage !== "save failed (session only)");
         });
     }
@@ -629,9 +641,6 @@
     // 1.20.0 folded Spaces in channel names into Clean channel names: someone who only had spaces on keeps exactly that
     // (cleaning on, with only its Spaces option), and someone who had both keeps both.
     function migrateSettings(raw) {
-        // Debug logging became on by default: a settings file from before turns it on once. Turning it off saves
-        // debugLogDefaultOn with the file, so it stays off after that.
-        if (raw && typeof raw === "object" && raw.debugLogDefaultOn !== true) raw.debugLog = true;
         // 1.20.0 folded Hide the gift button, Hide the call button, Hide extra buttons and Hide the Quests banner into Remove
         // anything: whatever they hid stays removed, as Remove anything spots.
         if (raw && typeof raw === "object" && (raw.hideGift === true || raw.hideCall === true || raw.hideButtons === true || raw.hideQuestDock === true)) {
@@ -729,7 +738,8 @@
         if (key === "wordFilterWords") return typeof value === "string" ? value.slice(0, 2000) : undefined;
         if (key === "wordFilterMode") return value === "hide" || value === "spoiler" ? value : undefined;
         if (key === "quickRepliesList") return typeof value === "string" ? value.slice(0, 4000) : undefined;
-        if (key === "smoothAnimationsScale") return value === "0" || value === "0.5" || value === "0.75" || value === "1.25" ? value : undefined;
+        if (key === "smoothAnimationsScale") return value === "0" || value === "0.5" || value === "0.75" || value === "1" || value === "1.25" ? value : undefined;
+        if (key === "customPresets") return typeof value === "string" ? value.slice(0, 8000) : undefined;
         return typeof value === "number" && !Number.isFinite(value) ? undefined : value;
     }
     function setSetting(key, value) {
@@ -925,13 +935,16 @@
             key === "charCounterThreshold" || key === "amoledPresetAccent" ||
             key === "quietHoursStart" || key === "quietHoursEnd" || key === "quietHoursMode" ||
             key === "voiceVolumeBoostMax" || key === "questsPriority" || key === "questsSkippedIds" ||
-            key === "gestureOther" || key === "voiceSleepTimerMinutes" || key === "favoriteChannelsList") {
+            key === "gestureOther" || key === "voiceSleepTimerMinutes" || key === "favoriteChannelsList" ||
+            key === "wordFilterWords" || key === "wordFilterMode" || key === "quickRepliesList" ||
+            key === "smoothAnimationsScale" || key === "customPresets") {
             const clean = acceptedSetting(key, value);
             if (clean === undefined) return false;
             if (settings[key] === clean && status.storage !== "loading" && status.storage !== "waiting") return true;
             settings[key] = clean; dirty.add(key); save(); notify(key);
             if (key === "pinDMsList") pinDMsChanged();
-            if (key === "keywordAlertsWords") refreshOpenChats();
+            if (key === "keywordAlertsWords" || key === "wordFilterWords" || key === "wordFilterMode") refreshOpenChats();
+            if (key === "smoothAnimationsScale") later(smoothAnimSync, 0);
             if (key === "amoledPresetAccent" && features.amoledPreset) customThemesApply();
             if (features.customRPC && featureFor(key) === "customRPC") customRPCQueue(key === "customRPCLargeImg" || key === "customRPCSmallImg" ? 300 : 0);
             return true;
@@ -1005,6 +1018,7 @@
         if (CHAT_REFRESH_FEATURES.has(featureFor(key))) later(refreshOpenChats, 0);
         if (featureFor(key) === "pinDMs") later(pinDMsChanged, 0);
         if (featureFor(key) === "performanceBoost") later(performanceSync, 0);
+        if (featureFor(key) === "smoothAnimations") later(smoothAnimSync, 0);
         if (features.achievements && key === "achievements" && value) later(() => achievementsEvaluate(), 0);
         if (typeof value === "boolean" && features[key] && key === featureFor(key) && !backup.restoring && status.storage !== "loading" && status.storage !== "waiting") {
             const rec = (settings.recentFeatures ? settings.recentFeatures.split(",") : []).filter(k => k && k !== key && features[k]);
@@ -1029,9 +1043,28 @@
         } catch (_) { void _; }
         return false;
     }
+    const bootStartedAt = Date.now();
+    let jsCrashHooked = false;
+    function hookStartupJsCrash() {
+        if (jsCrashHooked) return;
+        jsCrashHooked = true;
+        try {
+            const eu = global.ErrorUtils;
+            if (eu && typeof eu.getGlobalHandler === "function" && typeof eu.setGlobalHandler === "function") {
+                const prev = eu.getGlobalHandler();
+                eu.setGlobalHandler((err, isFatal) => {
+                    if (isFatal && Date.now() - bootStartedAt < 20000) {
+                        try { diagCall("safemode:bootcrash").catch(() => {}); } catch (_) { void _; }
+                    }
+                    if (typeof prev === "function") prev(err, isFatal);
+                });
+            }
+        } catch (_) { void _; }
+    }
     function initFiles(module) {
         if (files) return;
         files = module;
+        hookStartupJsCrash();
         status.storage = "loading";
         // Size metadata does not depend on the preferences directory being available.
         drainSizes();
@@ -1071,6 +1104,7 @@
                 if (loaded.lastRevision && loaded.lastRevision !== revision) {
                     safeModeState.active = false;
                     diagCall("safemode:clear").catch(() => {});
+                    if (loaded.debugLog === true) { loaded.debugLog = false; dirty.add("debugLog"); }
                     dlog("I", "settings", "updated from " + loaded.lastRevision + " to " + revision + "; cleared safe mode");
                 }
                 migrateSettings(loaded);
@@ -1170,6 +1204,7 @@
             if (features.staffTag && enabled("staffTag")) tryInit("staffTag", () => { later(staffTagChanged, 0); patchHit("staffTag"); });
             if (features.messageHighlight && enabled("messageHighlight")) tryInit("messageHighlight", () => { later(messageHighlightRedraw, 0); patchHit("messageHighlight"); });
             if (features.customRPC && enabled("customRPC")) tryInit("customRPC", () => customRPCQueue(1500));
+            if (features.smoothAnimations && enabled("smoothAnimations")) tryInit("smoothAnimations", () => { smoothAnimSync(); patchHit("smoothAnimations"); });
             if (features.quests || features.badges || features.userNotif || features.removedAlerts) tryInit("backgroundSync", backgroundSync);
             // Saved translations are read as soon as Discord starts, so the first chat you open already has them.
             if (enabled("translate")) tryInit("translate", () => { translateRestore(); patchHit("translate"); });
@@ -1952,12 +1987,30 @@
         featureList.category = category;
         featureListChanged();
     }
+    const RISK_FEATURE_KEYS = new Set(["badges", "quests", "platformSpoof", "silentDelete", "silentEdit", "fastDeleteChannels"]);
     const PRESET_PROFILES = {
         essentials:["noDelete", "freeNitro", "platformIndicators", "readAll", "jumpToTop", "validUser", "copyBios", "picker", "cleanLinks", "hideUpsells", "unlockStreamQuality", "youBarSettings"],
-        turbo:["performanceBoost", "reduceAnimations", "hideCosmetics", "disableStickerAutopreview", "hideUpsells"],
+        turbo:["performanceBoost", "reduceAnimations", "smoothAnimations", "hideCosmetics", "disableStickerAutopreview", "hideUpsells"],
         clean:["hideUpsells", "hideCosmetics", "reduceAnimations", "cleanChannels", "cleanLinks", "hideBlocked", "quietReplies", "hideSystemMessages", "disableStickerAutopreview", "cleanComposer"],
-        power:["viewRaw", "localBookmarks", "partialCopy", "messageTimestamps", "roleMembers", "saveMediaAssets", "serverInfo", "expandBar", "voiceDownload", "whoReacted", "alwaysDeveloperMode", "copyEmbeds", "creationDate", "pinDMs", "revealMaskedLinks"]
+        power:["viewRaw", "localBookmarks", "partialCopy", "messageTimestamps", "roleMembers", "saveMediaAssets", "serverInfo", "expandBar", "voiceDownload", "whoReacted", "alwaysDeveloperMode", "copyEmbeds", "creationDate", "pinDMs", "revealMaskedLinks"],
+        privacy:["noDelete", "cleanLinks", "anonFiles", "alwaysTrust", "hideUpsells", "guildLurk", "quietReplies", "silentLeave"],
+        voice:["voiceOptions", "voiceVolumeBoost", "callVibration", "keepScreenAwake", "autoVoiceMute", "voiceSleepTimer", "backgroundMedia"],
+        battery:["performanceBoost", "reduceAnimations", "smoothAnimations", "disableStickerAutopreview", "hideCosmetics"],
+        minimal:["cleanChannels", "cleanComposer", "hideSystemMessages", "hideBlocked", "hideUpsells", "cleanLinks"],
+        reader:["messageTimestamps", "revealMaskedLinks", "expandBios", "localBookmarks", "unreadJump", "wordFilter"]
     };
+    const PRESET_META = [
+        ["essentials", "Essentials", "Everyday QoL: Keep deleted, Free Nitro links, Clean links, and Hub.", 13355, "SparklesIcon"],
+        ["turbo", "Turbo Performance", "Snappy 0.5x animations, freeze idle GIFs, and stop telemetry.", 12990, "SpeedometerIcon"],
+        ["clean", "Clean & Declutter", "Hides Nitro upsells, cosmetics, system clutter, and blocked spam.", 7633, "EyeSlashIcon"],
+        ["power", "Power User", "View raw JSON, bookmarks, timestamps, server info, and developer tools.", 18198, "WrenchIcon"],
+        ["privacy", "Privacy & Stealth", "Clean tracking links, anonymous filenames, lurk servers, silent leave.", 11224, "ShieldIcon"],
+        ["voice", "Voice & Gaming", "Volume boost, call vibration, keep screen awake, and sleep timer.", 10729, "HeadphonesIcon"],
+        ["battery", "Battery Saver", "Cuts background media, animations, and heavy cosmetics.", 12990, "SpeedometerIcon"],
+        ["minimal", "Minimal Chat", "Strips composer buttons, weird fonts/emojis, and extra noise.", 8069, "ChatIcon"],
+        ["reader", "Reader Comfort", "Exact timestamps, expanded bios, bookmarks, unread inbox, word filter.", 11917, "BookmarkIcon"]
+    ];
+    let presetUndoSnapshot = null;
     const RELOAD_REQUIRED_KEYS = new Set(["systemFont", "systemEmoji", "platformSpoof", "experiments", "landscapeFull", "performanceBoost", "appIcons", "iconPacks", "materialYou", "customThemes", "nitroThemes", "noHandsfree", "inAppBranding"]);
     const CHAT_REFRESH_FEATURES = new Set(["hideCosmetics", "bypassGates", "hideSystemMessages", "messageTimestamps", "disableStickerAutopreview", "revealMaskedLinks", "keywordAlerts", "pastelize", "staffTag", "timeoutDuration", "performanceBoost", "showMeYourName", "noteIndicators", "wordFilter"]);
     function refreshOpenChats() {
@@ -2048,13 +2101,60 @@
                     Text ? el(Text, {variant:"text-xs/semibold", color:"always-white", style:{color:"#ffffff"}}, tr("Exit Safe Mode")) :
                         el(RN.Text, {style:{color:"#ffffff", fontSize:12, fontWeight:"700"}}, tr("Exit Safe Mode")))));
     }
-    function applyPresetProfile(name, label) {
-        const list = (PRESET_PROFILES[name] || []).filter(key => features[key]);
-        if (!list.length) return;
+    function customPresetsParse() {
+        try {
+            const arr = settings.customPresets ? JSON.parse(settings.customPresets) : [];
+            return Array.isArray(arr) ? arr.filter(p => p && typeof p.name === "string" && Array.isArray(p.keys)) : [];
+        } catch (_) { return []; }
+    }
+    function customPresetsSave(name) {
+        const clean = String(name || "").trim().slice(0, 32);
+        if (!clean) return false;
+        const active = Object.keys(FEATURE_ICONS).filter(k => features[k] && settings[k] && !RISK_FEATURE_KEYS.has(k));
+        const list = customPresetsParse().filter(p => p.name !== clean);
+        list.unshift({name:clean, keys:active, at:Date.now()});
+        setSetting("customPresets", JSON.stringify(list.slice(0, 12)));
+        return true;
+    }
+    function customPresetsDelete(name) {
+        const list = customPresetsParse().filter(p => p.name !== name);
+        setSetting("customPresets", JSON.stringify(list));
+    }
+    function presetCaptureUndo() {
+        const snap = {};
+        Object.keys(FEATURE_ICONS).forEach(k => { if (features[k]) snap[k] = !!settings[k]; });
+        presetUndoSnapshot = snap;
+    }
+    function undoLastPreset() {
+        if (!presetUndoSnapshot) return false;
+        const snap = presetUndoSnapshot;
+        presetUndoSnapshot = null;
         animateLayout(); haptic("IMPACT_MEDIUM");
-        list.forEach(key => setSetting(key, true));
-        starter.done = true; save(); notify("*");
-        reviewToast(reviewUI(), label, bcIcon(7930, "CircleCheckIcon"));
+        Object.keys(snap).forEach(k => { if (!!settings[k] !== snap[k]) setSetting(k, snap[k]); });
+        save(); notify("*");
+        reviewToast(reviewUI(), "Reverted last preset", bcIcon(7930, "CircleCheckIcon"));
+        return true;
+    }
+    function applyPresetKeys(rawKeys, label, confirmFirst) {
+        const safeKeys = (rawKeys || []).filter(k => features[k] && !RISK_FEATURE_KEYS.has(k));
+        if (!safeKeys.length) return;
+        const toEnable = safeKeys.filter(k => !settings[k]);
+        const alreadyOn = safeKeys.length - toEnable.length;
+        const needsReload = toEnable.filter(k => RELOAD_REQUIRED_KEYS.has(k)).length;
+        const run = () => {
+            presetCaptureUndo();
+            animateLayout(); haptic("IMPACT_MEDIUM");
+            toEnable.forEach(k => setSetting(k, true));
+            starter.done = true; save(); notify("*");
+            reviewToast(reviewUI(), label, bcIcon(7930, "CircleCheckIcon"));
+        };
+        if (!confirmFirst) { run(); return; }
+        const msg = tr("Turns on {on} patches ({already} already on, 0 Account-Risk, {reload} need restart).",
+            {on:toEnable.length, already:alreadyOn, reload:needsReload});
+        confirmAction(tr("Apply {name}?", {name:tr(label)}), msg, tr("Apply preset"), run);
+    }
+    function applyPresetProfile(name, label) {
+        applyPresetKeys(PRESET_PROFILES[name] || [], label, false);
     }
     function disableAllFeatures() {
         const keys = Object.keys(FEATURE_ICONS).filter(key => features[key] && settings[key]);
@@ -2086,6 +2186,7 @@
         openSimpleSheet("BettercordPresetsSheet", tr("Quick presets & actions"), [
             {label:tr("Essentials preset"), IconComponent:bcIcon(13355, "SparklesIcon"), onPress:() => applyPresetProfile("essentials", "Essentials preset enabled")},
             {label:tr("Turbo Performance preset"), IconComponent:bcIcon(12990, "SpeedometerIcon"), onPress:() => applyPresetProfile("turbo", "Turbo Performance preset enabled")},
+            {label:tr("Privacy & Stealth preset"), IconComponent:bcIcon(11224, "ShieldIcon"), onPress:() => applyPresetProfile("privacy", "Privacy & Stealth preset enabled")},
             {label:tr("Clean & Declutter preset"), IconComponent:bcIcon(7633, "EyeSlashIcon"), onPress:() => applyPresetProfile("clean", "Clean & Declutter preset enabled")},
             {label:tr("Power User preset"), IconComponent:bcIcon(18198, "WrenchIcon"), onPress:() => applyPresetProfile("power", "Power User preset enabled")},
             {label:tr("Restart Discord now"), IconComponent:bcIcon(12100, "ArrowsUpDownIcon"), onPress:reopenDiscord},
@@ -2355,7 +2456,7 @@
         if (key === "pinDMs") return pl(pinDMsIds().length, "{n} pinned", "{n} pinned");
         if (key === "favoriteChannels") return pl(favoriteChannelsParse().length, "{n} starred", "{n} starred");
         if (key === "localBookmarks") return pl(localBookmarksMap.size, "{n} saved", "{n} saved");
-        if (key === "achievements") return tr("{done} / {total} unlocked", {done:Object.keys(achievementsState.unlocked).length, total:ACHIEVEMENTS_LIST.length});
+        if (key === "achievements") return tr("{done} / {total} unlocked", {done:Object.keys(achievementsBucket().unlocked).length, total:ACHIEVEMENTS_LIST.length});
         if (key === "performanceBoost") return dlogHeap();
         if (key === "voiceOptions") return settings.voiceOptionsVolume ? tr("Vol {n}%", {n:settings.voiceOptionsVolumeLevel}) : "";
         if (key === "callConfirm") return settings.callConfirmMode === "always" ? tr("Always ask") : tr("Confirm");
@@ -2770,6 +2871,8 @@
         route("BETTERCORD_HEALTH", "Patch Health & Self-Test", [], "BETTERCORD_GENERAL", bcIcon(7930, "CircleCheckIcon", icon));
         next.BETTERCORD_HEALTH.screen.getComponent = () => PatchHealthPage;
         next.BETTERCORD_HEALTH.useDescription = function () { useSettings("health"); return patchHealthSummary(); };
+        route("BETTERCORD_PRESETS", "Presets & Quick Setup", [], "BETTERCORD_GENERAL", bcIcon(13355, "SparklesIcon", icon));
+        next.BETTERCORD_PRESETS.screen.getComponent = () => PresetsSettings;
         next.BETTERCORD_GENERAL.useTitle = () => { useLanguage(); return tr("Patch Health, Backup & About"); };
         next.BETTERCORD_GENERAL.useDescription = function () { useSettings("health"); return patchHealthSummary(); };
         // Language & Backup stay registered for Discord's settings search and sub-navigation from Hub/About.
@@ -6251,7 +6354,7 @@
     // Video progress may run at most ~10 s ahead of the time since accepting; report about every 7 s like the player.
     // Play and Activity heartbeats follow Discord's desktop QuestProgressManager: one a minute, and when less
     // than a minute is left it waits exactly what's left plus one second.
-    const QUEST_VIDEO_LEEWAY = 10, QUEST_VIDEO_POLL_MS = 5000, QUEST_HEARTBEAT_MS = 60000, QUEST_HEARTBEAT_TAIL_MS = 1000;
+    const QUEST_VIDEO_LEEWAY = 10, QUEST_VIDEO_POLL_MS = 1500, QUEST_HEARTBEAT_MS = 60000, QUEST_HEARTBEAT_TAIL_MS = 1000;
     // QuestVariants.MOBILE_ACTIVITY_QUEST: an Activity Quest that Discord's phone app reports itself.
     const QUEST_MOBILE_ACTIVITY = 36;
     // Discord answers 401 when a phone reports play time, so Play and Activity heartbeats are sent as Discord
@@ -6273,7 +6376,7 @@
     const QUEST_REFETCH_MS = 30 * 60 * 1000, QUEST_REFETCH_JITTER_MS = 10 * 60 * 1000, QUEST_RETRY_MS = 30 * 60 * 1000, QUEST_REFUSED_MS = 6 * 60 * 60 * 1000, QUEST_OFFLINE_MS = 5 * 60 * 1000;
     // Heartbeats in a row that Discord answers without counting any more time before Quest Completer gives up for now.
     const QUEST_STALLED_BEATS = 5;
-    const quest = {store:null, dispatcher:null, generation:0, running:null, enrolling:false, skip:new Map(), enrollBlockedUntil:0,
+    const quest = {store:null, dispatcher:null, generation:0, running:null, enrolling:false, fetching:false, skip:new Map(), enrollBlockedUntil:0,
         scanTimer:undefined, refetchTimer:undefined, user:null, completed:0, last:"", error:"", desktop:null, executables:new Map(),
         videoAt:new Map()};
     function questSleep(ms) { return new Promise(resolve => { later(resolve, ms); }); }
@@ -6290,7 +6393,7 @@
         if (typeof store.addChangeListener === "function") store.addChangeListener(questsChanged);
     }
     // Store updates arrive in bursts (fetch, enroll, progress). One scan per burst is enough.
-    function questsChanged() { if (enabled("quests")) questsSchedule(1500); }
+    function questsChanged() { notify("quests"); if (enabled("quests")) questsSchedule(1500); }
     function questsSchedule(ms) {
         if (quest.scanTimer !== undefined || typeof global.setTimeout !== "function") return;
         quest.scanTimer = global.setTimeout(questsScan, ms);
@@ -6615,8 +6718,15 @@
     }
     function questVideoStatus(response) {
         const body = response && response.body;
-        if (body && body.quest_id) questDispatch({type:"QUESTS_USER_STATUS_UPDATE", user_status:body});
-        return !!(body && body.completed_at);
+        if (!body) return false;
+        const converted = questUserStatus(body);
+        if (converted) questDispatch({type:"QUESTS_USER_STATUS_UPDATE", user_status:body});
+        else if (body.quest_id) questDispatch({type:"QUESTS_USER_STATUS_UPDATE", user_status:body});
+        if (body.completed_at) return true;
+        if (body.progress && typeof body.progress === "object") {
+            for (const k of Object.keys(body.progress)) if (body.progress[k] && body.progress[k].completed_at) return true;
+        }
+        return false;
     }
     function questOptimisticProgress(id, taskType, progress) {
         const update = inspectedExport(10133, "updateOptimisticProgress");
@@ -6625,31 +6735,28 @@
     async function questVideo(entry, item) {
         const enrolled = questTime(item.userStatus && item.userStatus.enrolledAt), target = entry.task.target;
         if (!Number.isFinite(enrolled)) throw new Error("no accepted time");
+        const safeEnrolled = Math.min(enrolled, Date.now()), isDesktopVideo = entry.task.type === "WATCH_VIDEO";
         let done = questProgress(item, entry.task.type), completed = false;
-        questProgressed(entry, done);
-        // Like VideoQuestPlayer (15417): playback resumes where Discord last saved it and runs at 1x from now, and a
-        // report goes out once currentTime passes the last one by 6-8 s, carrying currentTime itself. Time since
-        // accepting alone let a Quest accepted long ago report 6-8 s of video every ~1.3 s, about five times 1x.
-        // The player only runs while Discord is on screen, and every phone request carries client_app_state, so
-        // the clock stops while Discord is in the background: a real video report never says "background".
-        // Leaving Discord pauses it and frees the slot for a Play or Activity Quest; it resumes from the last report.
         done = Math.max(done, quest.videoAt.get(entry.id) || 0);
         questProgressed(entry, done);
         let played = 0, tick = Date.now();
         const from = done;
+        let next = Math.min(target, done + 6 + Math.random() * 2);
         while (questActive(entry) && done < target) {
-            const next = Math.min(target, done + 6 + Math.random() * 2), now = Date.now();
+            const now = Date.now();
             if (!isAppActive()) { entry.paused = true; return false; }
-            played += now - tick;
+            played += Math.max(0, now - tick);
             tick = now;
-            const playing = Math.min((now - enrolled) / 1000 + QUEST_VIDEO_LEEWAY, from + played / 1000);
+            const playing = Math.min((now - safeEnrolled) / 1000 + QUEST_VIDEO_LEEWAY, from + played / 1000);
+            questProgressed(entry, Math.min(target, playing));
             if (playing < next) { await questSleep(Math.min(QUEST_VIDEO_POLL_MS, Math.max(250, Math.ceil((next - playing) * 1000)))); continue; }
-            const timestamp = Math.min(target, playing);
+            const timestamp = Math.min(target, Math.floor(playing * 10) / 10);
             questOptimisticProgress(entry.id, entry.task.type, timestamp);
-            const response = await questRequest("/quests/" + entry.id + "/video-progress", {timestamp});
+            const response = await questRequest("/quests/" + entry.id + "/video-progress", {timestamp}, isDesktopVideo);
             if (!questActive(entry)) return false;
             completed = questVideoStatus(response);
             done = timestamp;
+            next = Math.min(target, done + 6 + Math.random() * 2);
             if (quest.videoAt.size >= 64) quest.videoAt.delete(quest.videoAt.keys().next().value);
             quest.videoAt.set(entry.id, done);
             questProgressed(entry, done);
@@ -6659,7 +6766,7 @@
         if (!completed) {
             if (!isAppActive()) { entry.paused = true; return false; }
             questOptimisticProgress(entry.id, entry.task.type, target);
-            completed = questVideoStatus(await questRequest("/quests/" + entry.id + "/video-progress", {timestamp:target}));
+            completed = questVideoStatus(await questRequest("/quests/" + entry.id + "/video-progress", {timestamp:target}, isDesktopVideo));
         }
         return completed;
     }
@@ -6782,15 +6889,31 @@
     }
     // Mobile only loads Quests when you open them; ask for them once in a while, through Discord's own fetch.
     function questsFetch(force) {
-        const store = questStore(), fetch = inspectedExport(10133, "fetchCurrentQuests");
-        if (!store || typeof fetch !== "function") return;
+        const store = questStore(), fetchFn = inspectedExport(10133, "fetchCurrentQuests");
+        if (!force && store) {
+            try {
+                if (questFlag(store, "isFetchingCurrentQuests") === true) return Promise.resolve();
+                const last = questTime(questFlag(store, "lastFetchedCurrentQuests")) || 0;
+                if (last && Date.now() - last < QUEST_REFETCH_MS) return Promise.resolve();
+            } catch (_) { void _; }
+        }
+        if (quest.fetching) return Promise.resolve();
+        quest.fetching = true;
+        notify("quests");
+        const finish = () => { quest.fetching = false; notify("quests"); if (enabled("quests")) questsSchedule(400); };
+        const fallbackFetch = () => questRequest("/quests/@me", undefined, false, "get").then(res => {
+            const list = res && res.body && Array.isArray(res.body.quests) ? res.body.quests : Array.isArray(res && res.body) ? res.body : null;
+            if (list) questDispatch({type:"QUESTS_FETCH_CURRENT_QUESTS_SUCCESS", quests:list});
+        }).catch(() => {});
         try {
-            if (questFlag(store, "isFetchingCurrentQuests") === true) return;
-            const last = questTime(questFlag(store, "lastFetchedCurrentQuests")) || 0;
-            if (!force && last && Date.now() - last < QUEST_REFETCH_MS) return;
-            const result = fetch();
-            if (result && typeof result.catch === "function") result.catch(() => {});
+            if (typeof fetchFn === "function") {
+                return Promise.resolve(fetchFn()).catch(() => fallbackFetch()).then(() => {
+                    const s = questStore();
+                    if (force && (!s || !s.quests || s.quests.size === 0)) return fallbackFetch();
+                }).then(finish, finish);
+            }
         } catch (_) { void _; }
+        return fallbackFetch().then(finish, finish);
     }
     function questsRefetchLoop() {
         quest.refetchTimer = undefined;
@@ -6861,8 +6984,10 @@
         // The card's title already says what's happening, so the first line adds to it instead of repeating it.
         const lines = [];
         if (quest.running) {
-            const share = questShare(), left = share != null ? Math.ceil((quest.running.task.target - quest.running.progress) / 60) : 0;
-            lines.push(tr("Now: {name}.", {name:quest.running.name}) + (share != null && left > 0 ? " " + pl(left, "About {n} minute left.", "About {n} minutes left.") : ""));
+            const cur = quest.running.progress || 0, tgt = quest.running.task.target || 0;
+            const share = questShare(), left = share != null ? Math.ceil((tgt - cur) / 60) : 0;
+            lines.push(tr("Now: {name}.", {name:quest.running.name}) + " (" + questFormatSec(cur) + " / " + questFormatSec(tgt) + ")" +
+                (share != null && left > 0 ? " \u00b7 " + pl(left, "About {n} minute left.", "About {n} minutes left.") : ""));
         } else if (!questTypesOn()) lines.push(tr("Turn on at least one Quest type below."));
         else if (!quest.completed) lines.push(tr(settings.questsEnroll ? "Starts the next Quest by itself as soon as one is available." : "Starts as soon as you accept a Quest."));
         if (quest.completed) lines.push(pl(quest.completed, "Completed {n} Quest since Discord opened.", "Completed {n} Quests since Discord opened."));
@@ -6901,9 +7026,9 @@
     function questClaimRewardAction(item) {
         const ui = reviewUI();
         try {
-            const ac = inspectedExport(10133);
-            if (ac && typeof ac.claimQuestReward === "function") {
-                Promise.resolve(ac.claimQuestReward(item.id, 0, QUEST_HOME_MOBILE)).then(() => {
+            const claim = inspectedExport(10133, "claimQuestReward");
+            if (typeof claim === "function") {
+                Promise.resolve(claim(item.id, 0, QUEST_HOME_MOBILE)).then(() => {
                     reviewToast(ui, tr("Claimed reward for {name}", {name:questName(item)}), bcIcon(7930, "CircleCheckIcon"));
                     notify("quests");
                 }, () => reviewToast(ui, tr("Open Discord Quests tab to finish claiming (CAPTCHA or platform choice needed)"), bcIcon(8160, "WarningIcon")));
@@ -6915,9 +7040,9 @@
     function questCopyCodeAction(item) {
         const ui = reviewUI();
         try {
-            const ac = inspectedExport(10133);
-            if (ac && typeof ac.fetchQuestRewardCode === "function") {
-                Promise.resolve(ac.fetchQuestRewardCode(item.id, 0)).then(res => {
+            const fetchCode = inspectedExport(10133, "fetchQuestRewardCode");
+            if (typeof fetchCode === "function") {
+                Promise.resolve(fetchCode(item.id, 0)).then(res => {
                     const code = res && (res.code || (res.body && res.body.code));
                     if (code) saveMediaCopyUrl("Reward code copied", String(code));
                     else reviewToast(ui, "No reward code returned yet", bcIcon(8160, "WarningIcon"));
@@ -6955,6 +7080,12 @@
         // Every status change (start, finish, error) already notifies "quests"; no 5-second redraw timer.
         useSettings("quests");
         const ui = reviewUI();
+        if (React && typeof React.useEffect === "function") {
+            React.useEffect(() => {
+                const s = questStore();
+                if (!s || !s.quests || s.quests.size === 0) questsFetch(false);
+            }, []);
+        }
         if (!RN) return null;
         const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Row = ui.TableRow, on = enabled("quests");
         const toggle = (key, label, subLabel, icon) => switchRow(Switch, key, label, subLabel, icon);
@@ -6970,9 +7101,11 @@
         }
         const groups = [
             riskCard("risk", "Auto-completes Quests in the background using desktop heartbeats. Discord may pause Quests or restrict accounts that automate them."),
-            on ? statusCard("status", questStatusText(), {title:questStatusTitle(), IconComponent:bcIcon(quest.error ? 13393 : quest.running ? 11338 : 14189,
+            on ? statusCard("status", questStatusText(), {title:questStatusTitle(), IconComponent:bcIcon(quest.error ? 14885 : quest.running ? 12557 : 10562,
                 quest.error ? "ChatWarningIcon" : quest.running ? "TimerIcon" : "QuestsIcon"),
                 footer:questShare() != null ? el(BettercordProgress, {key:"progress:" + quest.running.id, value:questShare()}) : null}) : offCard("status", bcIcon(10562, "QuestsIcon"), "quests"),
+            el(Group, {key:"master"},
+                toggle("quests", "Enable Complete Quests automatically", "Automatically enrolls and completes eligible Quests in the background.", rowIcon(10562, "QuestsIcon"))),
             el(Group, {key:"live", title:tr("Available Quests ({n})", {n:items.length})},
                 Row && items.length ? items.slice(0, 15).map(item => {
                     const task = questTask(item), skipped = skippedSet.has(item.id);
@@ -6983,11 +7116,19 @@
                     const stateTag = claimed ? tr("Claimed") : done ? tr("Ready to claim") : skipped ? tr("Skipped") :
                         task ? (questFormatSec(cur) + " / " + questFormatSec(task.target) + " (" + task.kind + ")") : tr("Stream / unsupported");
                     return el(Row, {key:"q:" + item.id, label:questName(item), subLabel:reward + " \u00b7 " + stateTag,
-                        icon:rowIcon(done ? 7299 : 14189, done ? "CircleCheckIcon" : "QuestsIcon"), arrow:true,
+                        icon:rowIcon(done ? 7930 : 10562, done ? "CircleCheckIcon" : "QuestsIcon"), arrow:true,
                         onPress:() => questItemMenu(item, task, skipped)});
                 }) : (Row ? el(Row, {key:"q-empty", label:tr("No active Quests loaded"), subLabel:tr("Tap Refresh Quests below to fetch Discord's latest Quests."),
                     icon:rowIcon(10562, "QuestsIcon")}) : null),
-                actionRow(ui, "q-ref", "Refresh Quests list", "Fetches active Quests from Discord.", () => { questsFetch(true); reviewToast(ui, "Refreshing Quests...", bcIcon(13310, "RefreshIcon")); }, false)),
+                Row ? el(Row, {key:"q-ref", label:quest.fetching ? tr("Refreshing Quests\u2026") : tr("Refresh Quests list"),
+                    subLabel:tr("Fetches active Quests from Discord."), icon:rowIcon(13310, "RefreshIcon"),
+                    disabled:quest.fetching, onPress:() => {
+                        reviewToast(ui, tr("Refreshing Quests\u2026"), bcIcon(13310, "RefreshIcon"));
+                        questsFetch(true).then(() => {
+                            const s = questStore(), n = s && s.quests ? s.quests.size : 0;
+                            reviewToast(ui, tr("Loaded {n} active Quests", {n}), bcIcon(7930, "CircleCheckIcon"));
+                        });
+                    }}) : null),
             el(Group, {key:"types", title:tr("Quests to complete")},
                 toggle("questsVideo", "Video Quests", "Reported as watched at normal speed, without playing the video.", rowIcon(11046, "VideoIcon")),
                 toggle("questsPlay", "Play Quests", "Play time counts without installing or opening the game.", rowIcon(7438, "GameControllerIcon")),
@@ -7890,7 +8031,7 @@
         const leading = url && RN.Image ? el(RN.Image, {source:{uri:url, width:40, height:40}, style:s.art, accessibilityIgnoresInvertColors:true}) : null;
         const share = badgeVarietyDone() ? null : badgeShare();
         return statusCard("status", lines.join("\n"), {title:entry ? tr("Playing {name}", {name:game.name}) : badgeNeedsGame() ? tr("Getting a game ready") : tr("No games playing"),
-            leading, IconComponent:leading ? null : bcIcon(badges.error ? 13393 : 9648, badges.error ? "ChatWarningIcon" : "GameControllerIcon"),
+            leading, IconComponent:leading ? null : bcIcon(badges.error ? 14885 : 7438, badges.error ? "ChatWarningIcon" : "GameControllerIcon"),
             footer:share != null ? el(BettercordProgress, {key:"cycle:" + game.id, value:share}) : null});
     }
     // The three questions everyone asks first: when a game counts, how fast hours add up, and why the badge lags behind.
@@ -8850,7 +8991,7 @@
             info ? fileLabel : tr("The file is missing. Import it again."), rowIcon(9125, "PaperIcon")]);
         const groups = [
             el(ReloadBanner, {key:"reload"}),
-            on ? null : offCard("status", bcIcon(font ? 18299 : 14089, font ? "LettersIcon" : "ChatSmileIcon"), owner),
+            on ? null : offCard("status", bcIcon(font ? 18299 : 15961, font ? "LettersIcon" : "ChatSmileIcon"), owner),
             // Only a choice once there's a file to choose; before that the phone's look is simply what's used.
             info || settings[k.source] === "file" ? radioGroup(ui, "source", font ? "Font to use" : "Emojis to use", k.source, on, choices, true) : null,
             canPick && Row ? el(Group, {key:"file", title:tr(font ? "Font file" : "Emoji font")},
@@ -9865,10 +10006,10 @@
         // No module scans, remote scripts, or eager initialization of unrelated screens.
         if (typeof global.__r !== "function") return null;
         try {
-            const exports = global.__r(id), value = exports && exports[key];
-            if (value == null && settings.debugLog) dlogMissing(id, key, exports ? "no such export" : "module is empty");
+            const exports = global.__r(id), value = key === undefined ? exports : exports && exports[key];
+            if (value == null && settings.debugLog) dlogMissing(id, key === undefined ? "*" : key, exports ? "no such export" : "module is empty");
             return value;
-        } catch (error) { if (settings.debugLog) dlogMissing(id, key, error); return null; }
+        } catch (error) { if (settings.debugLog) dlogMissing(id, key === undefined ? "*" : key, error); return null; }
     }
     // Once per module and export: after a Discord update moves something, this names exactly what a feature couldn't find.
     function dlogMissing(id, key, why) {
@@ -16994,7 +17135,7 @@
             animateLayout(); setOpen(false); setQuery("");
         };
         const current = all.find(entry => entry.code === value);
-        const Chevron = bcIcon(open ? 11111 : 7337, open ? "ChevronSmallDownIcon" : "ChevronSmallRightIcon");
+        const Chevron = bcIcon(open ? 10560 : 7963, open ? "ChevronSmallDownIcon" : "ChevronSmallRightIcon");
         const subLabel = props.note ? (current && current.sub ? current.sub + " \u00b7 " : "") + props.note : current && current.sub;
         const head = ui.TableRow ? el(ui.TableRow, {key:"current", label:current ? current.label : value, subLabel,
             icon:rowIcon(10505, "LanguageIcon"), trailing:el(Chevron, {size:"sm"}), onPress:toggle, disabled:!on,
@@ -20648,7 +20789,7 @@
                         onPress:() => Promise.resolve(userNotifRequestPermissions(true)).then(() => notify("removedAlerts"))}) : null),
             el(Group, {key:"recent", title:tr("Recent")},
                 removed.history.length && Row ? removed.history.map((entry, i) => el(Row, {key:"h" + i + ":" + entry.t, label:removedLabel(entry), subLabel:removedAgo(entry.t),
-                    icon:rowIcon(entry.k === "guild" ? 9678 : 5708, entry.k === "guild" ? "ServerIcon" : "UserMinusIcon")})) :
+                    icon:rowIcon(entry.k === "guild" ? 10939 : 6017, entry.k === "guild" ? "ServerIcon" : "UserMinusIcon")})) :
                     Row ? el(Row, {key:"none", label:tr("No removals yet"), disabled:true}) : null),
             removed.history.length ? el(Group, {key:"manage", title:tr("Manage")},
                 actionRow(ui, "clear", "Clear recent alerts", "Empties the list above.", () => { removed.history.length = 0; save(); notify("removedAlerts"); }, false, true)) : null,
@@ -22167,14 +22308,15 @@
     function hideUpsellsShowCallback(orig, self, args) {
         const res = orig.apply(self, args);
         if (!enabled("hideUpsells") || !res || typeof res !== "object") return res;
-        let sv = res.shouldShowUpsell;
+        const sv = res.shouldShowUpsell;
         if (sv && typeof sv === "object") {
-            try { sv = Object.create(sv, { value: { get() { return false; }, set() {}, enumerable: true, configurable: true } }); }
-            catch (_) { sv = false; }
-        } else {
-            sv = false;
+            try {
+                const cur = typeof sv.get === "function" ? sv.get() : sv.value;
+                if (cur) { if (typeof sv.set === "function") sv.set(false); else sv.value = false; }
+            } catch (_) { void _; }
+            return Object.assign({}, res, {onShowNitroUpsell:() => {}});
         }
-        return Object.assign({}, res, {shouldShowUpsell:sv, onShowNitroUpsell:() => {}});
+        return Object.assign({}, res, {shouldShowUpsell:false, onShowNitroUpsell:() => {}});
     }
 
     // Local message bookmarks: offline per-device bookmarks up to BOOKMARKS_MAX, stored in bettercord-settings.json.
@@ -22258,7 +22400,7 @@
         if (!channelId) return tree;
         const saved = localBookmarksMap.has(channelId + ":" + message.id);
         return sheetAddRow(tree, props, "bettercord-bookmark", tr(saved ? "Remove local bookmark" : "Bookmark locally"),
-            bcIcon(saved ? 13846 : 14030, saved ? "BookmarkIcon" : "BookmarkOutlineIcon"),
+            bcIcon(saved ? 11917 : 12682, saved ? "BookmarkIcon" : "BookmarkOutlineIcon"),
             () => localBookmarksToggle(channelId, message, props.channel));
     }
     function LocalBookmarksSettings() {
@@ -26579,30 +26721,111 @@
         }]);
     }
 
-    // 73. Discord Achievements (achievements): client-side milestone tracking inspired by ilickft's Revenge Achievements plugin.
-    const ACHIEVEMENTS_LIST = [
-        {id:"first_msg", title:"First Words", desc:"Send your first message with Achievements enabled.", stat:"messages", target:1},
-        {id:"chatterbox", title:"Chatterbox", desc:"Send 100 messages across servers or DMs.", stat:"messages", target:100},
-        {id:"storyteller", title:"Storyteller", desc:"Send 1,000 messages across servers or DMs.", stat:"messages", target:1000},
-        {id:"first_react", title:"Expressive", desc:"Add your first reaction to a message.", stat:"reactions", target:1},
-        {id:"super_reactor", title:"Reaction Enthusiast", desc:"Add 50 reactions to messages.", stat:"reactions", target:50},
-        {id:"reaction_legend", title:"Reaction Legend", desc:"Add 250 reactions to messages.", stat:"reactions", target:250},
-        {id:"voice_hopper", title:"Voice Hopper", desc:"Join a voice channel.", stat:"voiceJoins", target:1},
-        {id:"call_veteran", title:"Call Veteran", desc:"Join voice channels 25 times.", stat:"voiceJoins", target:25},
-        {id:"editor", title:"Second Thoughts", desc:"Edit 10 of your own messages.", stat:"edits", target:10},
-        {id:"cleaner", title:"Clean Slate", desc:"Delete 10 of your own messages.", stat:"deletes", target:10},
-        {id:"night_owl", title:"Night Owl", desc:"Send a message between midnight and 4 AM.", special:"nightOwl", target:1},
-        {id:"early_bird", title:"Early Bird", desc:"Send a message between 5 AM and 8 AM.", special:"earlyBird", target:1},
-        {id:"customizer", title:"Customizer", desc:"Enable 5 or more Bettercord patches at once.", special:"patches5", target:5},
-        {id:"power_user", title:"Power User", desc:"Enable 15 or more Bettercord patches at once.", special:"patches15", target:15},
-        {id:"link_cleaner", title:"Privacy Purist", desc:"Clean 10 tracking links with Clean tracking links.", special:"cleanLinks10", target:10},
-        {id:"dedicated", title:"Dedicated", desc:"Send 500 messages across servers or DMs.", stat:"messages", target:500},
-        {id:"theme_stylist", title:"Theme Stylist", desc:"Enable Pitch-black AMOLED, Custom themes, or Material You.", special:"themeOn", target:1},
-        {id:"bookmark_collector", title:"Bookmark Collector", desc:"Save at least one message with Local message bookmarks.", special:"bookmarks1", target:1},
-        {id:"clean_chat", title:"Declutterer", desc:"Enable Hide Nitro upsells or Clean chat input buttons.", special:"cleanOn", target:1},
-        {id:"completionist", title:"Trophy Hunter", desc:"Unlock 10 other Discord Achievements.", special:"unlocks10", target:10}
+    // 73. Discord Achievements v2 (achievements): per-account milestones, tiers, streaks, categories, and offline friend compare.
+    const ACHIEVEMENT_CATEGORIES = [
+        ["chat", "Chat & Social", 8069, "ChatIcon"],
+        ["voice", "Voice & Calls", 10729, "HeadphonesIcon"],
+        ["customize", "Customize & Themes", 13355, "SparklesIcon"],
+        ["privacy", "Privacy & Safety", 11224, "ShieldIcon"],
+        ["explorer", "Explorer & Power", 18198, "WrenchIcon"],
+        ["quests_badges", "Quests & Badges", 10324, "TrophyIcon"]
     ];
-    const achievementsState = {subscribed:false, filter:"all", lastVoiceChannel:"", saveTimer:null, unlocked:{}, stats:{messages:0, reactions:0, voiceJoins:0, edits:0, deletes:0}};
+    const ACHIEVEMENTS_LIST = [
+        // Chat & Social
+        {id:"first_msg", cat:"chat", tier:"bronze", title:"First Words", desc:"Send your first message with Achievements enabled.", stat:"messages", target:1},
+        {id:"chatterbox", cat:"chat", tier:"silver", title:"Chatterbox", desc:"Send 100 messages across servers or DMs.", stat:"messages", target:100},
+        {id:"dedicated", cat:"chat", tier:"gold", title:"Dedicated", desc:"Send 500 messages across servers or DMs.", stat:"messages", target:500},
+        {id:"storyteller", cat:"chat", tier:"gold", title:"Storyteller", desc:"Send 1,000 messages across servers or DMs.", stat:"messages", target:1000},
+        {id:"marathon_chatter", cat:"chat", tier:"platinum", title:"Marathon Chatter", desc:"Send 10,000 messages across servers or DMs.", stat:"messages", target:10000},
+        {id:"first_react", cat:"chat", tier:"bronze", title:"Expressive", desc:"Add your first reaction to a message.", stat:"reactions", target:1},
+        {id:"super_reactor", cat:"chat", tier:"silver", title:"Reaction Enthusiast", desc:"Add 50 reactions to messages.", stat:"reactions", target:50},
+        {id:"reaction_legend", cat:"chat", tier:"gold", title:"Reaction Legend", desc:"Add 250 reactions to messages.", stat:"reactions", target:250},
+        {id:"reaction_god", cat:"chat", tier:"platinum", title:"Reaction Deity", desc:"Add 1,000 reactions to messages.", stat:"reactions", target:1000},
+        {id:"editor", cat:"chat", tier:"silver", title:"Second Thoughts", desc:"Edit 10 of your own messages.", stat:"edits", target:10},
+        {id:"wordsmith", cat:"chat", tier:"gold", title:"Wordsmith", desc:"Edit 100 of your own messages.", stat:"edits", target:100},
+        {id:"cleaner", cat:"chat", tier:"silver", title:"Clean Slate", desc:"Delete 10 of your own messages.", stat:"deletes", target:10},
+        {id:"daily_3", cat:"chat", tier:"bronze", title:"3-Day Streak", desc:"Chat on Discord 3 days in a row.", special:"streak", target:3},
+        {id:"daily_7", cat:"chat", tier:"silver", title:"Weekly Regular", desc:"Chat on Discord 7 days in a row.", special:"streak", target:7},
+        {id:"daily_30", cat:"chat", tier:"platinum", title:"Monthly Legend", desc:"Chat on Discord 30 days in a row.", special:"streak", target:30},
+        {id:"night_owl", cat:"chat", tier:"silver", secret:true, title:"Night Owl", desc:"Send a message between midnight and 4 AM.", special:"nightOwl", target:1},
+        {id:"early_bird", cat:"chat", tier:"silver", secret:true, title:"Early Bird", desc:"Send a message between 5 AM and 8 AM.", special:"earlyBird", target:1},
+        {id:"century_day", cat:"chat", tier:"gold", secret:true, title:"Busy Day", desc:"Send 100 messages in a single day.", special:"today", target:100},
+        // Voice & Calls
+        {id:"voice_hopper", cat:"voice", tier:"bronze", title:"Voice Hopper", desc:"Join a voice channel.", stat:"voiceJoins", target:1},
+        {id:"call_veteran", cat:"voice", tier:"silver", title:"Call Veteran", desc:"Join voice channels 25 times.", stat:"voiceJoins", target:25},
+        {id:"voice_addict", cat:"voice", tier:"gold", title:"Voice Regular", desc:"Join voice channels 100 times.", stat:"voiceJoins", target:100},
+        {id:"voice_commander", cat:"voice", tier:"bronze", title:"Voice Commander", desc:"Enable Voice volume boost or Voice options.", special:"voiceTools", target:1},
+        {id:"call_zen", cat:"voice", tier:"silver", title:"Call Zen", desc:"Enable Keep screen awake or Voice sleep timer.", special:"voiceComfort", target:1},
+        // Customize & Themes
+        {id:"theme_stylist", cat:"customize", tier:"bronze", title:"Theme Stylist", desc:"Enable Pitch-black AMOLED, Custom themes, or Material You.", special:"themeOn", target:1},
+        {id:"amoled_purist", cat:"customize", tier:"silver", title:"AMOLED Purist", desc:"Enable Pitch-black AMOLED preset.", special:"amoledOn", target:1},
+        {id:"icon_curator", cat:"customize", tier:"silver", title:"Icon & Font Curator", desc:"Enable Icon packs, System font, or System emoji.", special:"visualPackOn", target:1},
+        {id:"snappy_ui", cat:"customize", tier:"bronze", title:"Snappy UI", desc:"Enable Animation speed & smoothness.", special:"smoothOn", target:1},
+        {id:"clean_chat", cat:"customize", tier:"bronze", title:"Declutterer", desc:"Enable Hide Nitro upsells or Clean chat input buttons.", special:"cleanOn", target:1},
+        // Privacy & Safety
+        {id:"link_cleaner", cat:"privacy", tier:"silver", title:"Privacy Purist", desc:"Clean 10 tracking links with Clean tracking links.", special:"cleanLinks10", target:10},
+        {id:"link_guardian", cat:"privacy", tier:"gold", title:"Tracking Bane", desc:"Clean 100 tracking links with Clean tracking links.", special:"cleanLinks100", target:100},
+        {id:"stealth_mode", cat:"privacy", tier:"silver", title:"Ghost Mode", desc:"Enable Don't send typing, Quiet replies, or Lurker mode.", special:"stealthOn", target:1},
+        {id:"word_guard", cat:"privacy", tier:"bronze", title:"Peacekeeper", desc:"Enable Spoiler & spam word filter.", special:"wordFilterOn", target:1},
+        {id:"no_delete_guard", cat:"privacy", tier:"bronze", title:"Archivist", desc:"Enable Keep deleted messages.", special:"noDeleteOn", target:1},
+        // Explorer & Power
+        {id:"customizer", cat:"explorer", tier:"bronze", title:"Customizer", desc:"Enable 5 or more Bettercord patches at once.", special:"patches", target:5},
+        {id:"power_user", cat:"explorer", tier:"silver", title:"Power User", desc:"Enable 15 or more Bettercord patches at once.", special:"patches", target:15},
+        {id:"patch_master", cat:"explorer", tier:"gold", title:"Patch Master", desc:"Enable 30 or more Bettercord patches at once.", special:"patches", target:30},
+        {id:"bookmark_collector", cat:"explorer", tier:"bronze", title:"Bookmark Collector", desc:"Save at least one message with Local message bookmarks.", special:"bookmarks1", target:1},
+        {id:"macro_wizard", cat:"explorer", tier:"silver", title:"Quick Communicator", desc:"Enable Quick replies or Text macros.", special:"macrosOn", target:1},
+        {id:"turbo_tuner", cat:"explorer", tier:"silver", title:"Performance Tuner", desc:"Enable Performance & Speed Booster.", special:"perfOn", target:1},
+        // Quests & Badges
+        {id:"quest_hunter", cat:"quests_badges", tier:"bronze", title:"Quest Hunter", desc:"Enable Complete Quests automatically.", special:"questsOn", target:1},
+        {id:"badge_collector", cat:"quests_badges", tier:"bronze", title:"Badge Collector", desc:"Enable Complete badges automatically.", special:"badgesOn", target:1},
+        {id:"completionist", cat:"quests_badges", tier:"gold", title:"Trophy Hunter", desc:"Unlock 10 other Discord Achievements.", special:"unlocks", target:10},
+        {id:"grand_champion", cat:"quests_badges", tier:"platinum", secret:true, title:"Grand Champion", desc:"Unlock 25 other Discord Achievements.", special:"unlocks", target:25}
+    ];
+    const ACH_TIER_LABELS = {bronze:"Bronze", silver:"Silver", gold:"Gold", platinum:"Platinum"};
+    const achievementsState = {subscribed:false, filter:"all", openCats:new Set(["chat"]), lastVoiceChannel:"", saveTimer:null,
+        seenEdited:new Map(), accounts:{}, legacy:null, compareInput:"", compareData:null, compareErr:""};
+    function achievementsNewBucket() {
+        return {unlocked:{}, stats:{messages:0, reactions:0, voiceJoins:0, edits:0, deletes:0}, streak:0, bestStreak:0, lastDay:"", todayDate:"", todayCount:0};
+    }
+    function achievementsBucket() {
+        const key = currentId() || "default";
+        if (!achievementsState.accounts[key]) {
+            const b = achievementsNewBucket();
+            if (achievementsState.legacy && key !== "default") {
+                Object.assign(b.unlocked, achievementsState.legacy.unlocked || {});
+                Object.assign(b.stats, achievementsState.legacy.stats || {});
+                achievementsState.legacy = null;
+            } else if (achievementsState.accounts.default && key !== "default" && Object.keys(achievementsState.accounts.default.unlocked).length) {
+                Object.assign(b.unlocked, achievementsState.accounts.default.unlocked);
+                Object.assign(b.stats, achievementsState.accounts.default.stats);
+                delete achievementsState.accounts.default;
+            }
+            achievementsState.accounts[key] = b;
+        }
+        return achievementsState.accounts[key];
+    }
+    function achievementsDayKey(d) {
+        const dt = d || new Date();
+        const m = dt.getMonth() + 1, day = dt.getDate();
+        return dt.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+    }
+    function achievementsBumpDay(b) {
+        const today = achievementsDayKey(new Date());
+        if (b.todayDate !== today) {
+            if (b.lastDay) {
+                const prev = Date.parse(b.lastDay + "T00:00:00Z"), cur = Date.parse(today + "T00:00:00Z");
+                const diffDays = Math.round((cur - prev) / 86400000);
+                b.streak = diffDays === 1 ? (b.streak || 0) + 1 : diffDays === 0 ? (b.streak || 1) : 1;
+            } else {
+                b.streak = 1;
+            }
+            if (b.streak > (b.bestStreak || 0)) b.bestStreak = b.streak;
+            b.lastDay = today;
+            b.todayDate = today;
+            b.todayCount = 0;
+        }
+        b.todayCount = (b.todayCount || 0) + 1;
+    }
     function achievementsSaveSoon() {
         if (achievementsState.saveTimer) return;
         achievementsState.saveTimer = later(() => {
@@ -26611,41 +26834,78 @@
         }, 10000);
     }
     function achievementsHasData() {
-        return Object.keys(achievementsState.unlocked).length > 0 || Object.keys(achievementsState.stats).some(k => achievementsState.stats[k] > 0);
+        return Object.keys(achievementsState.accounts).some(k => {
+            const b = achievementsState.accounts[k];
+            return b && (Object.keys(b.unlocked).length > 0 || Object.keys(b.stats).some(sk => b.stats[sk] > 0));
+        });
     }
     function achievementsExport() {
-        return {unlocked:Object.assign({}, achievementsState.unlocked), stats:Object.assign({}, achievementsState.stats)};
+        return {v:2, accounts:achievementsState.accounts};
     }
-    function achievementsLoad(raw) {
-        if (!raw || typeof raw !== "object") return;
+    function achievementsSanitizeBucket(raw) {
+        const b = achievementsNewBucket();
+        if (!raw || typeof raw !== "object") return b;
         if (raw.unlocked && typeof raw.unlocked === "object") {
-            const out = {};
             ACHIEVEMENTS_LIST.forEach(a => {
                 const ts = raw.unlocked[a.id];
-                if (typeof ts === "number" && Number.isFinite(ts) && ts > 0) out[a.id] = ts;
+                if (typeof ts === "number" && Number.isFinite(ts) && ts > 0) b.unlocked[a.id] = ts;
             });
-            achievementsState.unlocked = out;
         }
         if (raw.stats && typeof raw.stats === "object") {
             ["messages", "reactions", "voiceJoins", "edits", "deletes"].forEach(k => {
                 const v = Number(raw.stats[k]);
-                if (Number.isFinite(v) && v >= 0) achievementsState.stats[k] = Math.floor(v);
+                if (Number.isFinite(v) && v >= 0) b.stats[k] = Math.floor(v);
             });
         }
+        if (typeof raw.streak === "number" && raw.streak >= 0) b.streak = Math.floor(raw.streak);
+        if (typeof raw.bestStreak === "number" && raw.bestStreak >= 0) b.bestStreak = Math.floor(raw.bestStreak);
+        if (typeof raw.lastDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.lastDay)) b.lastDay = raw.lastDay;
+        if (typeof raw.todayDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.todayDate)) b.todayDate = raw.todayDate;
+        if (typeof raw.todayCount === "number" && raw.todayCount >= 0) b.todayCount = Math.floor(raw.todayCount);
+        return b;
     }
-    function achievementsValueFor(a, activePatches) {
-        if (a.stat) return achievementsState.stats[a.stat] || 0;
-        if (a.special === "patches5" || a.special === "patches15") return activePatches !== undefined ? activePatches : Object.keys(features).filter(k => features[k] && settings[k]).length;
-        if (a.special === "cleanLinks10") return cleanLinksState.count || 0;
+    function achievementsLoad(raw) {
+        if (!raw || typeof raw !== "object") return;
+        if (raw.v === 2 && raw.accounts && typeof raw.accounts === "object") {
+            const out = {};
+            Object.keys(raw.accounts).slice(0, 20).forEach(uid => {
+                if (/^(?:\d{15,21}|default)$/.test(uid)) out[uid] = achievementsSanitizeBucket(raw.accounts[uid]);
+            });
+            achievementsState.accounts = out;
+        } else {
+            achievementsState.legacy = achievementsSanitizeBucket(raw);
+            achievementsBucket();
+        }
+    }
+    function achievementsValueFor(a, activePatches, b) {
+        const bucket = b || achievementsBucket();
+        if (a.stat) return bucket.stats[a.stat] || 0;
+        if (a.special === "patches") return activePatches !== undefined ? activePatches : Object.keys(features).filter(k => features[k] && settings[k]).length;
+        if (a.special === "streak") return bucket.streak || 0;
+        if (a.special === "today") return bucket.todayDate === achievementsDayKey(new Date()) ? (bucket.todayCount || 0) : 0;
+        if (a.special === "cleanLinks10" || a.special === "cleanLinks100") return cleanLinksState.count || 0;
         if (a.special === "themeOn") return (settings.amoledPreset || settings.customThemes || settings.materialYou) ? 1 : 0;
-        if (a.special === "bookmarks1") return localBookmarksMap ? localBookmarksMap.size : 0;
+        if (a.special === "amoledOn") return settings.amoledPreset ? 1 : 0;
+        if (a.special === "visualPackOn") return (settings.iconPacks || settings.systemFont || settings.systemEmoji) ? 1 : 0;
+        if (a.special === "smoothOn") return settings.smoothAnimations ? 1 : 0;
         if (a.special === "cleanOn") return (settings.hideUpsells || settings.cleanComposer) ? 1 : 0;
-        if (a.special === "unlocks10") return Object.keys(achievementsState.unlocked).filter(id => id !== "completionist").length;
-        return achievementsState.unlocked[a.id] ? 1 : 0;
+        if (a.special === "voiceTools") return (settings.voiceVolumeBoost || settings.voiceOptions) ? 1 : 0;
+        if (a.special === "voiceComfort") return (settings.keepScreenAwake || settings.voiceSleepTimer) ? 1 : 0;
+        if (a.special === "stealthOn") return (settings.noTyping || settings.quietReplies || settings.guildLurk) ? 1 : 0;
+        if (a.special === "wordFilterOn") return settings.wordFilter ? 1 : 0;
+        if (a.special === "noDeleteOn") return settings.noDelete ? 1 : 0;
+        if (a.special === "macrosOn") return (settings.quickReplies || settings.textMacros) ? 1 : 0;
+        if (a.special === "perfOn") return settings.performanceBoost ? 1 : 0;
+        if (a.special === "questsOn") return settings.quests ? 1 : 0;
+        if (a.special === "badgesOn") return settings.badges ? 1 : 0;
+        if (a.special === "bookmarks1") return localBookmarksMap ? localBookmarksMap.size : 0;
+        if (a.special === "unlocks") return Object.keys(bucket.unlocked).filter(id => id !== "completionist" && id !== "grand_champion").length;
+        return bucket.unlocked[a.id] ? 1 : 0;
     }
-    function achievementsUnlock(a) {
-        if (achievementsState.unlocked[a.id]) return false;
-        achievementsState.unlocked[a.id] = Date.now();
+    function achievementsUnlock(a, bucket) {
+        const b = bucket || achievementsBucket();
+        if (b.unlocked[a.id]) return false;
+        b.unlocked[a.id] = Date.now();
         patchHit("achievements");
         haptic("NOTIFICATION_SUCCESS");
         reviewToast(reviewUI(), tr("Achievement unlocked: {name}", {name:tr(a.title)}), bcIcon(10324, "TrophyIcon"));
@@ -26653,14 +26913,15 @@
     }
     function achievementsEvaluate(extra) {
         if (!enabled("achievements")) return;
+        const b = achievementsBucket();
         let changed = false, activePatches = null;
         const getActive = () => activePatches === null ? (activePatches = Object.keys(features).filter(k => features[k] && settings[k]).length) : activePatches;
         ACHIEVEMENTS_LIST.forEach(a => {
-            if (achievementsState.unlocked[a.id]) return;
-            if (a.special === "nightOwl") { if (extra === "message" && new Date().getHours() < 4) changed = achievementsUnlock(a) || changed; return; }
-            if (a.special === "earlyBird") { const hr = new Date().getHours(); if (extra === "message" && hr >= 5 && hr < 8) changed = achievementsUnlock(a) || changed; return; }
-            const val = (a.special === "patches5" || a.special === "patches15") ? achievementsValueFor(a, getActive()) : achievementsValueFor(a);
-            if (val >= a.target) changed = achievementsUnlock(a) || changed;
+            if (b.unlocked[a.id]) return;
+            if (a.special === "nightOwl") { if (extra === "message" && new Date().getHours() < 4) changed = achievementsUnlock(a, b) || changed; return; }
+            if (a.special === "earlyBird") { const hr = new Date().getHours(); if (extra === "message" && hr >= 5 && hr < 8) changed = achievementsUnlock(a, b) || changed; return; }
+            const val = a.special === "patches" ? achievementsValueFor(a, getActive(), b) : achievementsValueFor(a, undefined, b);
+            if (val >= a.target) changed = achievementsUnlock(a, b) || changed;
         });
         if (changed) { save(); notify("achievements"); }
     }
@@ -26672,25 +26933,33 @@
                 if (!enabled("achievements") || !ev || !ev.message) return;
                 const me = currentId();
                 if (me && ev.message.author && String(ev.message.author.id) === me) {
-                    achievementsState.stats.messages++;
+                    const b = achievementsBucket();
+                    b.stats.messages++;
+                    achievementsBumpDay(b);
                     achievementsEvaluate("message");
                     achievementsSaveSoon();
                 }
             });
             d.subscribe("MESSAGE_UPDATE", ev => {
-                if (!enabled("achievements") || !ev || !ev.message) return;
+                if (!enabled("achievements") || !ev || !ev.message || !ev.message.edited_timestamp) return;
                 const me = currentId();
                 if (me && ev.message.author && String(ev.message.author.id) === me) {
-                    achievementsState.stats.edits++;
+                    const mid = String(ev.message.id || ""), ed = String(ev.message.edited_timestamp);
+                    if (mid && achievementsState.seenEdited.get(mid) === ed) return;
+                    if (mid) {
+                        if (achievementsState.seenEdited.size >= 200) achievementsState.seenEdited.delete(achievementsState.seenEdited.keys().next().value);
+                        achievementsState.seenEdited.set(mid, ed);
+                    }
+                    achievementsBucket().stats.edits++;
                     achievementsEvaluate("edit");
                     achievementsSaveSoon();
                 }
             });
             d.subscribe("MESSAGE_DELETE", ev => {
-                if (!enabled("achievements") || !ev) return;
+                if (!enabled("achievements") || !ev || !ev.authorId) return;
                 const me = currentId();
-                if (me && ev.authorId && String(ev.authorId) !== me) return;
-                achievementsState.stats.deletes++;
+                if (!me || String(ev.authorId) !== me) return;
+                achievementsBucket().stats.deletes++;
                 achievementsEvaluate("delete");
                 achievementsSaveSoon();
             });
@@ -26698,7 +26967,7 @@
                 if (!enabled("achievements") || !ev) return;
                 const me = currentId();
                 if (me && String(ev.userId || "") === me) {
-                    achievementsState.stats.reactions++;
+                    achievementsBucket().stats.reactions++;
                     achievementsEvaluate("reaction");
                     achievementsSaveSoon();
                 }
@@ -26710,7 +26979,7 @@
                 const ch = ev.channelId ? String(ev.channelId) : "";
                 if (ch && ch !== achievementsState.lastVoiceChannel) {
                     achievementsState.lastVoiceChannel = ch;
-                    achievementsState.stats.voiceJoins++;
+                    achievementsBucket().stats.voiceJoins++;
                     achievementsEvaluate("voice");
                     achievementsSaveSoon();
                 } else if (!ch) {
@@ -26718,6 +26987,46 @@
                 }
             });
         } catch (e) { dlog("W", "achievements", e); }
+    }
+    const ACH_B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    function achievementsDecodeB64(str) {
+        const clean = String(str || "").replace(/\s+/g, "").replace(/=+$/, "");
+        const bytes = [];
+        for (let i = 0; i < clean.length; i += 4) {
+            const c0 = ACH_B64.indexOf(clean[i]), c1 = ACH_B64.indexOf(clean[i + 1]);
+            const c2 = i + 2 < clean.length ? ACH_B64.indexOf(clean[i + 2]) : -1;
+            const c3 = i + 3 < clean.length ? ACH_B64.indexOf(clean[i + 3]) : -1;
+            if (c0 < 0 || c1 < 0) return null;
+            bytes.push((c0 << 2) | (c1 >> 4));
+            if (c2 >= 0) bytes.push(((c1 & 15) << 4) | (c2 >> 2));
+            if (c3 >= 0) bytes.push(((c2 & 3) << 6) | c3);
+        }
+        let pct = "";
+        for (let i = 0; i < bytes.length; i++) pct += "%" + ("0" + bytes[i].toString(16)).slice(-2);
+        try { return decodeURIComponent(pct); } catch (_) { return null; }
+    }
+    function achievementsSharePayload() {
+        const b = achievementsBucket();
+        const u = currentId() ? (userStore && typeof userStore.getCurrentUser === "function" ? userStore.getCurrentUser() : null) : null;
+        const name = (u && (u.globalName || u.username)) || "Bettercord User";
+        return {v:1, name:String(name).slice(0, 32), unlocked:Object.keys(b.unlocked), stats:b.stats, streak:b.streak || 0, total:ACHIEVEMENTS_LIST.length};
+    }
+    function achievementsParseCompare(raw) {
+        const trimmed = String(raw || "").trim();
+        if (!trimmed.startsWith("bc1:")) return null;
+        const json = achievementsDecodeB64(trimmed.slice(4));
+        if (!json) return null;
+        try {
+            const obj = JSON.parse(json);
+            if (!obj || typeof obj !== "object" || !Array.isArray(obj.unlocked)) return null;
+            return {
+                name: typeof obj.name === "string" && obj.name ? obj.name.slice(0, 32) : "Friend",
+                unlocked: obj.unlocked.filter(id => typeof id === "string"),
+                stats: obj.stats && typeof obj.stats === "object" ? obj.stats : {},
+                streak: Number(obj.streak) || 0,
+                total: Number(obj.total) || ACHIEVEMENTS_LIST.length
+            };
+        } catch (_) { return null; }
     }
     function AchievementsSettings() {
         useSettings("achievements");
@@ -26727,47 +27036,95 @@
             {wrap:{height:8, borderRadius:999, backgroundColor:"#2b2d31", overflow:"hidden"}, fill:{height:8, borderRadius:999, backgroundColor:"#5865f2"}});
         const on = enabled("achievements");
         React.useEffect(() => { if (on) achievementsEvaluate(); }, [on]);
+        const [, rerender] = React.useState(0);
+        const [cmpDraft, setCmpDraft] = React.useState(achievementsState.compareInput || "");
         if (!React || !RN) return null;
         const Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow;
-        const [, rerender] = React.useState(0);
-        const unlockedCount = Object.keys(achievementsState.unlocked).length;
+        const b = achievementsBucket();
+        const unlockedCount = Object.keys(b.unlocked).length;
         const total = ACHIEVEMENTS_LIST.length;
         const pct = Math.round((unlockedCount / total) * 100);
         const activePatches = Object.keys(features).filter(k => features[k] && settings[k]).length;
-        const list = ACHIEVEMENTS_LIST.filter(a => {
-            const done = !!achievementsState.unlocked[a.id];
-            if (achievementsState.filter === "unlocked") return done;
-            if (achievementsState.filter === "locked") return !done;
-            return true;
-        });
-        return settingsBody(ui, [
+        const todayHits = b.todayDate === achievementsDayKey(new Date()) ? (b.todayCount || 0) : 0;
+        const toggleCat = id => {
+            haptic("SELECTION");
+            if (achievementsState.openCats.has(id)) achievementsState.openCats.delete(id);
+            else achievementsState.openCats.add(id);
+            rerender(n => n + 1);
+        };
+        const shareTrophies = () => {
+            const p = achievementsSharePayload();
+            const txt = "Bettercord Trophies (" + p.name + "): " + p.unlocked.length + "/" + p.total +
+                " unlocked | " + (p.stats.messages || 0) + " msgs | " + (p.streak || 0) + "d streak\nbc1:" + questBase64(JSON.stringify(p));
+            if (RN.Share && typeof RN.Share.share === "function") {
+                Promise.resolve(RN.Share.share({message:txt})).catch(() => saveMediaCopyUrl("Trophy card copied", txt));
+            } else saveMediaCopyUrl("Trophy card copied", txt);
+        };
+        const copyCode = () => saveMediaCopyUrl("Compare code copied", "bc1:" + questBase64(JSON.stringify(achievementsSharePayload())));
+        const cmp = achievementsState.compareData;
+        const sections = [
             el(Group, {key:"toggle"},
                 switchRow(Switch, "achievements", "Enable Discord Achievements", "Track local milestones and show unlock toasts.", rowIcon(10324, "TrophyIcon"))),
-            statusCard("progress", tr("{done} of {total} unlocked ({pct}%)", {done:unlockedCount, total, pct}),
+            statusCard("progress", tr("{done} of {total} unlocked ({pct}%) \u00b7 {streak}d streak", {done:unlockedCount, total, pct, streak:b.streak || 0}),
                 {title:tr("Achievement Progress"), IconComponent:bcIcon(10324, "TrophyIcon"), accent:on && unlockedCount > 0}),
             el(RN.View, {key:"barWrap", style:barStyle.wrap},
                 el(RN.View, {style:Object.assign({}, barStyle.fill, {width:pct + "%"})})),
+            el(Group, {key:"stats", title:tr("Activity & Streaks")},
+                Row ? el(Row, {key:"st-msgs", label:tr("Messages"), subLabel:tr("{today} today \u00b7 {all} total", {today:todayHits, all:b.stats.messages || 0}), icon:rowIcon(8069, "ChatIcon")}) : null,
+                Row ? el(Row, {key:"st-streak", label:tr("Daily Streak"), subLabel:tr("Current: {cur}d \u00b7 Best: {best}d", {cur:b.streak || 0, best:b.bestStreak || 0}), icon:rowIcon(13355, "SparklesIcon")}) : null,
+                Row ? el(Row, {key:"st-act", label:tr("Reactions, Voice & Edits"), subLabel:tr("{r} reactions \u00b7 {v} voice \u00b7 {e} edits \u00b7 {d} deletes", {r:b.stats.reactions || 0, v:b.stats.voiceJoins || 0, e:b.stats.edits || 0, d:b.stats.deletes || 0}), icon:rowIcon(10729, "HeadphonesIcon")}) : null),
             bettercordSegmented({key:"filter", value:achievementsState.filter, disabled:false, onChange:v => { achievementsState.filter = v; rerender(n => n + 1); },
                 items:[{value:"all", label:tr("All ({n})", {n:total})}, {value:"unlocked", label:tr("Unlocked ({n})", {n:unlockedCount})}, {value:"locked", label:tr("Locked ({n})", {n:total - unlockedCount})}]}),
-            el(Group, {key:"list", title:tr("Milestones")},
-                list.length ? list.map(a => {
-                    const ts = achievementsState.unlocked[a.id];
-                    const cur = Math.min(a.target, achievementsValueFor(a, activePatches));
-                    const sub = ts ? tr(a.desc) + " \u00b7 " + tr("Unlocked {date}", {date:new Date(ts).toLocaleDateString()}) :
-                        tr(a.desc) + " (" + cur + "/" + a.target + ")";
-                    return Row ? el(Row, {key:a.id, label:tr(a.title), subLabel:sub,
+        ];
+        ACHIEVEMENT_CATEGORIES.forEach(([catId, catTitle, catIconId, catIconName]) => {
+            const catItems = ACHIEVEMENTS_LIST.filter(a => a.cat === catId && (achievementsState.filter === "all" || (achievementsState.filter === "unlocked" ? !!b.unlocked[a.id] : !b.unlocked[a.id])));
+            if (!catItems.length) return;
+            const catDone = catItems.filter(a => !!b.unlocked[a.id]).length;
+            const open = achievementsState.openCats.has(catId) || achievementsState.filter !== "all";
+            sections.push(el(Group, {key:"cat:" + catId},
+                Row ? el(Row, {key:"hdr:" + catId, label:tr(catTitle) + " (" + catDone + "/" + catItems.length + ")",
+                    icon:rowIcon(catIconId, catIconName),
+                    trailing:el(bcIcon(open ? 10560 : 7963, open ? "ChevronSmallDownIcon" : "ChevronSmallRightIcon"), {size:"sm"}),
+                    onPress:() => toggleCat(catId)}) : null,
+                open ? catItems.map(a => {
+                    const ts = b.unlocked[a.id], cur = Math.min(a.target, achievementsValueFor(a, activePatches, b));
+                    const hidden = a.secret && !ts;
+                    const tierTag = tr(ACH_TIER_LABELS[a.tier || "bronze"]);
+                    const sub = hidden ? tr("Secret achievement — keep exploring to unlock!") :
+                        ts ? tierTag + " \u00b7 " + tr(a.desc) + " \u00b7 " + tr("Unlocked {date}", {date:new Date(ts).toLocaleDateString()}) :
+                        tierTag + " \u00b7 " + tr(a.desc) + " (" + cur + "/" + a.target + ")";
+                    return Row ? el(Row, {key:a.id, label:hidden ? "???" : tr(a.title), subLabel:sub,
                         icon:rowIcon(ts ? 7930 : 10324, ts ? "CircleCheckIcon" : "TrophyIcon")}) : null;
-                }) : (Row ? el(Row, {key:"empty", label:tr("No achievements in this filter")}) : null)),
+                }) : null));
+        });
+        sections.push(
+            el(Group, {key:"compare", title:tr("Compare with Friends (Offline)")},
+                Row ? el(Row, {key:"copy-code", label:tr("Copy my compare code"), subLabel:tr("Share your bc1: code so friends can compare trophies side-by-side."), icon:rowIcon(6023, "CopyIcon"), onPress:copyCode}) : null,
+                Row ? el(Row, {key:"share-card", label:tr("Share my trophies"), subLabel:tr("Post a formatted trophy summary to any chat or app."), icon:rowIcon(13355, "SparklesIcon"), onPress:shareTrophies}) : null,
+                el(RN.View, {style:{paddingHorizontal:12, paddingVertical:8}},
+                    inputWithButton(ui, "ach-cmp", {value:cmpDraft, label:tr("Paste friend's bc1: code"), placeholder:"bc1:eyJ..."}, text => setCmpDraft(String(text || "")), tr("Compare"), () => {
+                        const parsed = achievementsParseCompare(cmpDraft);
+                        achievementsState.compareInput = cmpDraft;
+                        if (parsed) { achievementsState.compareData = parsed; achievementsState.compareErr = ""; }
+                        else { achievementsState.compareData = null; achievementsState.compareErr = tr("Invalid compare code (must start with bc1:)"); }
+                        rerender(n => n + 1);
+                    })),
+                achievementsState.compareErr ? footnote("cmp-err", achievementsState.compareErr) : null,
+                cmp ? el(Row, {key:"cmp-res", label:tr("You vs {name}", {name:cmp.name}),
+                    subLabel:tr("Trophies: {a}/{ta} vs {b}/{tb} \u00b7 Messages: {ma} vs {mb} \u00b7 Streak: {sa}d vs {sb}d", {
+                        a:unlockedCount, ta:total, b:cmp.unlocked.length, tb:cmp.total,
+                        ma:b.stats.messages || 0, mb:cmp.stats.messages || 0, sa:b.streak || 0, sb:cmp.streak || 0}),
+                    icon:rowIcon(10553, "UserIcon")}) : null),
             el(Group, {key:"credits", title:tr("Credits & Manage")},
                 Row ? el(Row, {key:"credit", label:tr("Inspired by ilickft (Revenge)"), subLabel:tr("Client-side achievements concept adapted from ilickft's Revenge Achievements plugin."),
                     icon:rowIcon(13355, "SparklesIcon")}) : null,
-                actionRow(ui, "reset-ach", "Reset achievement progress", "Clears all unlocked trophies and local counters.", () => {
-                    achievementsState.unlocked = {};
-                    achievementsState.stats = {messages:0, reactions:0, voiceJoins:0, edits:0, deletes:0};
+                actionRow(ui, "reset-ach", "Reset achievement progress", "Clears all unlocked trophies and local counters for this account.", () => {
+                    const fresh = achievementsNewBucket();
+                    achievementsState.accounts[currentId() || "default"] = fresh;
                     save(); notify("achievements"); rerender(n => n + 1);
                     reviewToast(ui, "Achievements reset", bcIcon(7930, "CircleCheckIcon"));
-                }, false))
-        ].filter(Boolean));
+                }, false)));
+        return settingsBody(ui, sections.filter(Boolean));
     }
 
     // 74. Spoiler & Spam Word Filter (wordFilter): composes with #14561 hideBlockedChannelStream.
@@ -26962,23 +27319,57 @@
         });
     }
 
-    // 78. Animation Speed & Smoothness (smoothAnimations): hooks RN.Animated & RN.LayoutAnimation on #17.
-    const smoothAnimState = {hooked:false};
+    // 78. Animation Speed & Smoothness (smoothAnimations): hooks RN.Animated, LayoutAnimation, Reanimated & presets.
+    const smoothAnimState = {hookedRN:false, timingOrig:new Map(), springOrig:new Map()};
+    function smoothAnimMult() {
+        if (!features.smoothAnimations || !enabled("smoothAnimations")) return 1;
+        const m = Number(settings.smoothAnimationsScale);
+        return Number.isFinite(m) && m >= 0 ? m : 1;
+    }
+    function smoothAnimScaleSpringConfig(config, mult) {
+        if (!config || typeof config !== "object" || mult === 1) return config;
+        if (config.stiffness != null || config.damping != null || config.mass != null) {
+            const inv = 1 / mult;
+            const out = Object.assign({}, config);
+            if (typeof out.stiffness === "number") out.stiffness = Math.max(1, out.stiffness * inv * inv);
+            if (typeof out.damping === "number") out.damping = Math.max(1, out.damping * inv);
+            return out;
+        }
+        if (config.tension != null || config.friction != null) {
+            const inv = 1 / mult;
+            const out = Object.assign({}, config);
+            if (typeof out.tension === "number") out.tension = Math.max(1, out.tension * inv * inv);
+            if (typeof out.friction === "number") out.friction = Math.max(1, out.friction * inv);
+            return out;
+        }
+        const speed = typeof config.speed === "number" ? config.speed : 12;
+        return Object.assign({}, config, {speed:Math.max(1, speed / mult)});
+    }
+    function smoothAnimScaleLayoutPart(part, mult) {
+        if (!part || typeof part !== "object" || typeof part.duration !== "number") return part;
+        return Object.assign({}, part, {duration:Math.max(0, Math.round(part.duration * mult))});
+    }
+    function smoothMod(id) {
+        try {
+            return typeof global.__r === "function" ? global.__r(id) : null;
+        } catch (_) { return null; }
+    }
     function instrumentSmoothAnimations(rn) {
-        if (!features.smoothAnimations || smoothAnimState.hooked || !rn) return;
-        smoothAnimState.hooked = true;
+        if (!features.smoothAnimations || !rn || smoothAnimState.hookedRN) return;
+        smoothAnimState.hookedRN = true;
         try {
             const A = rn.Animated;
             if (A && typeof A.timing === "function") {
                 const origTiming = A.timing;
                 A.timing = function (value, config) {
-                    if (enabled("smoothAnimations") && config && typeof config === "object") {
-                        const mult = Number(settings.smoothAnimationsScale);
-                        if (Number.isFinite(mult) && mult !== 1) {
+                    const mult = smoothAnimMult();
+                    if (mult !== 1 && config && typeof config === "object") {
+                        try {
                             patchHit("smoothAnimations");
                             const dur = typeof config.duration === "number" ? config.duration : 250;
-                            config = Object.assign({}, config, {duration:Math.max(0, Math.round(dur * mult))});
-                        }
+                            const scaled = Object.assign({}, config, {duration:Math.max(0, Math.round(dur * mult))});
+                            return origTiming.call(this, value, scaled);
+                        } catch (e) { dlog("W", "smoothAnimations.timing", e); }
                     }
                     return origTiming.call(this, value, config);
                 };
@@ -26986,14 +27377,16 @@
             if (A && typeof A.spring === "function") {
                 const origSpring = A.spring;
                 A.spring = function (value, config) {
-                    if (enabled("smoothAnimations") && config && typeof config === "object") {
-                        const mult = Number(settings.smoothAnimationsScale);
-                        if (Number.isFinite(mult) && mult !== 1) {
+                    const mult = smoothAnimMult();
+                    if (mult !== 1 && config && typeof config === "object") {
+                        try {
                             patchHit("smoothAnimations");
-                            if (mult === 0) return A.timing(value, {toValue:config.toValue, duration:0, useNativeDriver:!!config.useNativeDriver});
-                            const speed = typeof config.speed === "number" ? config.speed : 12;
-                            config = Object.assign({}, config, {speed:Math.max(1, speed / mult)});
-                        }
+                            if (mult === 0 && typeof A.timing === "function") {
+                                return A.timing(value, {toValue:config.toValue, duration:0, useNativeDriver:!!config.useNativeDriver});
+                            }
+                            const scaled = smoothAnimScaleSpringConfig(config, mult);
+                            return origSpring.call(this, value, scaled);
+                        } catch (e) { dlog("W", "smoothAnimations.spring", e); }
                     }
                     return origSpring.call(this, value, config);
                 };
@@ -27002,37 +27395,169 @@
             if (LA && typeof LA.configureNext === "function") {
                 const origNext = LA.configureNext;
                 LA.configureNext = function (config, onAnimEnd, onAnimErr) {
-                    if (enabled("smoothAnimations") && settings.smoothAnimationsLayout && config && typeof config === "object") {
-                        const mult = Number(settings.smoothAnimationsScale);
-                        if (Number.isFinite(mult) && mult !== 1) {
+                    const mult = smoothAnimMult();
+                    if (mult !== 1 && settings.smoothAnimationsLayout && config && typeof config === "object") {
+                        try {
                             patchHit("smoothAnimations");
-                            const dur = typeof config.duration === "number" ? config.duration : 220;
-                            config = Object.assign({}, config, {duration:Math.max(0, Math.round(dur * mult))});
-                        }
+                            if (mult === 0) {
+                                if (typeof onAnimEnd === "function") try { onAnimEnd(); } catch (_) { void _; }
+                                return;
+                            }
+                            const next = Object.assign({}, config);
+                            if (typeof next.duration === "number") next.duration = Math.max(0, Math.round(next.duration * mult));
+                            if (next.create) next.create = smoothAnimScaleLayoutPart(next.create, mult);
+                            if (next.update) next.update = smoothAnimScaleLayoutPart(next.update, mult);
+                            if (next.delete) next.delete = smoothAnimScaleLayoutPart(next.delete, mult);
+                            return origNext.call(this, next, onAnimEnd, onAnimErr);
+                        } catch (e) { dlog("W", "smoothAnimations.layout", e); }
                     }
                     return origNext.call(this, config, onAnimEnd, onAnimErr);
                 };
             }
         } catch (e) { dlog("W", "smoothAnimations", e); }
     }
+    function smoothAnimSyncPresets() {
+        const mult = smoothAnimMult();
+        try {
+            const tp = smoothMod(5541);
+            if (tp && typeof tp === "object") {
+                for (const key of ["timingFast", "timingStandard", "timingSlow"]) {
+                    const obj = tp[key];
+                    if (obj && typeof obj === "object" && typeof obj.duration === "number") {
+                        if (!smoothAnimState.timingOrig.has(key)) smoothAnimState.timingOrig.set(key, obj.duration);
+                        const base = smoothAnimState.timingOrig.get(key);
+                        try { obj.duration = Math.max(0, Math.round(base * mult)); } catch (_) { void _; }
+                    }
+                }
+            }
+            const sp = smoothMod(5930);
+            if (sp && typeof sp === "object") {
+                for (const key of ["springStandard", "springSlow"]) {
+                    const obj = sp[key];
+                    if (obj && typeof obj === "object") {
+                        if (!smoothAnimState.springOrig.has(key)) {
+                            smoothAnimState.springOrig.set(key, {stiffness:obj.stiffness, damping:obj.damping, duration:obj.duration});
+                        }
+                        const base = smoothAnimState.springOrig.get(key);
+                        const inv = mult > 0 ? 1 / mult : 100;
+                        try {
+                            if (typeof base.stiffness === "number") obj.stiffness = Math.max(1, Math.round(base.stiffness * inv * inv));
+                            if (typeof base.damping === "number") obj.damping = Math.max(1, Math.round(base.damping * inv));
+                            if (typeof base.duration === "number") obj.duration = Math.max(0, Math.round(base.duration * mult));
+                        } catch (_) { void _; }
+                    }
+                }
+            }
+        } catch (e) { dlog("W", "smoothAnimations.presets", e); }
+    }
+    function smoothAnimSync() {
+        instrumentSmoothAnimations(RN || smoothMod(17));
+        smoothAnimSyncPresets();
+    }
+    const SMOOTH_ANIM_PRESETS = [
+        ["0", "Instant (0x)", "Zero-delay transitions for maximum responsiveness.", 12990, "SpeedometerIcon"],
+        ["0.5", "Snappy (0.5x)", "Twice as fast while keeping smooth visual feedback.", 13355, "SparklesIcon"],
+        ["0.75", "Balanced (0.75x)", "Slightly faster and crisper than stock Discord.", 17581, "FullscreenEnterIcon"],
+        ["1", "Normal (1x)", "Stock Discord animation speed.", 6027, "CircleInformationIcon"],
+        ["1.25", "Silky (1.25x)", "Gentle, slightly slower fluid transitions.", 10735, "ImagesIcon"]
+    ];
     function SmoothAnimationsSettings() {
         useSettings("smoothAnimations");
         useLanguage();
+        const animVal = React && React.useRef && RN && RN.Animated && RN.Animated.Value ? React.useRef(new RN.Animated.Value(0)).current : null;
+        const [animState, setAnimState] = React.useState(false);
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("smoothAnimations"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        smoothAnimSync();
+        const on = enabled("smoothAnimations"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Row = ui.TableRow;
+        const curScale = settings.smoothAnimationsScale || "0.5";
+        const curPreset = SMOOTH_ANIM_PRESETS.find(p => p[0] === curScale) || SMOOTH_ANIM_PRESETS[1];
+        const pickPreset = val => {
+            haptic("SELECTION");
+            if (!enabled("smoothAnimations") && val !== "1") setSetting("smoothAnimations", true);
+            setSetting("smoothAnimationsScale", val);
+            smoothAnimSync();
+        };
+        const runPreview = () => {
+            if (!animVal || !RN.Animated || typeof RN.Animated.timing !== "function") return;
+            haptic("SELECTION");
+            const next = !animState;
+            setAnimState(next);
+            RN.Animated.timing(animVal, {toValue:next ? 1 : 0, duration:450, useNativeDriver:false}).start();
+        };
+        const barWidth = animVal && typeof animVal.interpolate === "function"
+            ? animVal.interpolate({inputRange:[0, 1], outputRange:["12%", "100%"]})
+            : "12%";
         return settingsBody(ui, [
+            statusCard("hero",
+                on ? tr("{label} active across sheets, drawers, and lists", {label:tr(curPreset[1])}) : tr("Off — tap any speed preset below or enable the switch"),
+                {title:on ? tr("Animation speed & smoothness") : tr("Animation speed (Off)"), IconComponent:bcIcon(13355, "SparklesIcon"), accent:on}),
             el(Group, {key:"toggle"},
                 switchRow(Switch, "smoothAnimations", "Enable Animation speed & smoothness", "Scale Discord UI transition durations globally.", rowIcon(13355, "SparklesIcon"))),
-            radioGroup(ui, "speed", "Animation speed", "smoothAnimationsScale", on, [
-                ["0", "Instant (0x)", "Zero-delay transitions for maximum responsiveness."],
-                ["0.5", "Snappy (0.5x)", "Twice as fast while keeping smooth visual feedback."],
-                ["0.75", "Balanced (0.75x)", "Slightly faster and crisper than stock Discord."],
-                ["1.25", "Silky (1.25x)", "Gentle, slightly slower fluid transitions."]
-            ]),
+            el(Group, {key:"speed", title:tr("Animation speed")},
+                SMOOTH_ANIM_PRESETS.map(([val, label, desc, iconId, iconName]) => {
+                    const selected = curScale === val;
+                    return Row ? el(Row, {
+                        key:val,
+                        label:(selected ? "\u2713 " : "") + tr(label),
+                        subLabel:tr(desc),
+                        icon:rowIcon(iconId, iconName),
+                        onPress:() => pickPreset(val)
+                    }) : null;
+                })),
+            el(Group, {key:"preview", title:tr("Live Preview")},
+                Row ? el(Row, {key:"test", label:tr("Test animation speed"),
+                    subLabel:tr("Tap to animate the bar below at {speed} speed.", {speed:on ? curScale + "x" : "1x"}),
+                    icon:rowIcon(12990, "SpeedometerIcon"), onPress:runPreview}) : null,
+                animVal && RN.Animated && RN.Animated.View ? el(RN.View, {key:"track", style:{paddingHorizontal:16, paddingBottom:14, paddingTop:4}},
+                    el(RN.View, {style:{height:8, borderRadius:4, backgroundColor:"#4e50584d", overflow:"hidden"}},
+                        el(RN.Animated.View, {style:{height:8, borderRadius:4, backgroundColor:"#5865f2", width:barWidth}}))) : null),
             el(Group, {key:"opts", title:tr("Options")},
                 switchRow(Switch, "smoothAnimationsLayout", "Scale layout & list animations", "Applies speed scaling to expanding cards, lists, and sheets.", rowIcon(17581, "FullscreenEnterIcon"))),
-            footnote("note", "Works immediately across React Native sheets, modals, and lists with no restart required.")
+            footnote("note", "Works immediately across React Native & Reanimated sheets, modals, and lists with no restart required.")
+        ].filter(Boolean));
+    }
+
+    function PresetsSettings() {
+        useSettings();
+        useLanguage();
+        const [presetName, setPresetName] = React.useState("");
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const custom = customPresetsParse();
+        return settingsBody(ui, [
+            el(ReloadBanner, {key:"reload"}),
+            statusCard("hero", tr("One-tap setups for performance, privacy, voice, or clean chat. Account-Risk patches are never enabled automatically."),
+                {title:tr("Presets & Quick Setup"), IconComponent:bcIcon(13355, "SparklesIcon"), accent:true}),
+            presetUndoSnapshot && Row ? el(Group, {key:"undo"},
+                el(Row, {key:"undo-btn", label:tr("Undo last preset"), subLabel:tr("Restores your previous patch toggles."),
+                    icon:rowIcon(13310, "RefreshIcon"), onPress:undoLastPreset})) : null,
+            el(Group, {key:"builtin", title:tr("Built-in Presets")},
+                PRESET_META.map(([key, title, desc, iconId, iconName]) => {
+                    const list = (PRESET_PROFILES[key] || []).filter(k => features[k] && !RISK_FEATURE_KEYS.has(k));
+                    const active = list.filter(k => settings[k]).length;
+                    return Row ? el(Row, {key:"pre:" + key, label:tr(title) + " (" + active + "/" + list.length + ")",
+                        subLabel:tr(desc), icon:rowIcon(iconId, iconName),
+                        onPress:() => applyPresetKeys(list, tr(title), true)}) : null;
+                })),
+            el(Group, {key:"save", title:tr("My Custom Presets")},
+                el(RN.View, {style:{paddingHorizontal:12, paddingVertical:8}},
+                    inputWithButton(ui, "pre-in", {value:presetName, label:tr("Save current setup as\u2026"), placeholder:"My Gaming Setup"}, text => setPresetName(String(text || "")), tr("Save"), () => {
+                        if (customPresetsSave(presetName)) {
+                            reviewToast(ui, tr("Saved preset: {name}", {name:presetName.trim()}), bcIcon(7930, "CircleCheckIcon"));
+                            setPresetName("");
+                        }
+                    })),
+                custom.length ? custom.map(p => Row ? el(Row, {key:"cp:" + p.name, label:p.name,
+                    subLabel:pl(p.keys.length, "{n} patch", "{n} patches") + " \u00b7 " + tr("Tap to apply or delete"),
+                    icon:rowIcon(13355, "SparklesIcon"),
+                    onPress:() => openSimpleSheet("BettercordCustomPreset", p.name, [
+                        {label:tr("Preview & apply preset"), IconComponent:bcIcon(7930, "CircleCheckIcon"), onPress:() => applyPresetKeys(p.keys, p.name, true)},
+                        {label:tr("Delete preset"), isDestructive:true, IconComponent:bcIcon(6030, "TrashIcon"), onPress:() => { customPresetsDelete(p.name); reviewToast(ui, "Preset deleted", bcIcon(6030, "TrashIcon")); }}
+                    ])}) : null) : (Row ? el(Row, {key:"cp-empty", label:tr("No custom presets saved yet"),
+                    subLabel:tr("Turn on the patches you like and save them above."), icon:rowIcon(13355, "SparklesIcon")}) : null)),
+            footnote("note", "Account-Risk patches (Quests, Badges, Platform spoof, Silent delete/edit) are always excluded from presets for your safety.")
         ].filter(Boolean));
     }
 
@@ -27107,7 +27632,8 @@
                     }))),
             el(Group, {key:"quick", title:tr("Configure")},
                 Row ? el(Row, {key:"feat", label:tr("Features & Patches"), subLabel:tr("{on} of {total} turned on", {on:activeCount, total:keys.length}), icon:rowIcon(19684, "PuzzlePieceIcon"), arrow:true, onPress:go("BETTERCORD_PLUGINS")}) : null,
-                features.achievements && Row ? el(Row, {key:"ach", label:tr("Discord Achievements"), subLabel:tr("{done} / {total} unlocked", {done:Object.keys(achievementsState.unlocked).length, total:ACHIEVEMENTS_LIST.length}), icon:rowIcon(10324, "TrophyIcon"), arrow:true, onPress:go("BETTERCORD_ACHIEVEMENTS")}) : null,
+                Row ? el(Row, {key:"pre", label:tr("Presets & Quick Setup"), subLabel:tr("9 built-in setups, preview, undo & custom presets"), icon:rowIcon(13355, "SparklesIcon"), arrow:true, onPress:go("BETTERCORD_PRESETS")}) : null,
+                features.achievements && Row ? el(Row, {key:"ach", label:tr("Discord Achievements"), subLabel:tr("{done} / {total} unlocked", {done:Object.keys(achievementsBucket().unlocked).length, total:ACHIEVEMENTS_LIST.length}), icon:rowIcon(10324, "TrophyIcon"), arrow:true, onPress:go("BETTERCORD_ACHIEVEMENTS")}) : null,
                 hasExtensionsFeatures() && Row ? el(Row, {key:"ext", label:tr("Extensions & Styling"), subLabel:extensionsSummary(), icon:rowIcon(17885, "PaintPaletteIcon"), arrow:true, onPress:go("BETTERCORD_EXTENSIONS")}) : null,
                 features.quests && Row ? el(Row, {key:"qst", label:tr("Quest Studio"), subLabel:quest.running ? tr("Running: {name}", {name:quest.running.name}) : tr("Live Quest queue, priority & 1-tap reward claim"), icon:rowIcon(10562, "QuestsIcon"), arrow:true, onPress:go("BETTERCORD_QUESTS")}) : null,
                 features.customRPC && Row ? el(Row, {key:"rpc", label:tr("Rich Presence Studio"), subLabel:enabled("customRPC") ? customRPCTypeTitle(Number(settings.customRPCType)) + " " + ((settings.customRPCName || "").trim() || "Bettercord") : tr("Configure images, buttons, timers & saved profiles"), icon:rowIcon(7438, "GameControllerIcon"), arrow:true, onPress:go("BETTERCORD_CUSTOMRPC")}) : null),
@@ -27181,15 +27707,15 @@
     const PATCH_CONTRACTS = {
         // Core & Messages
         noDelete:[[572, "default"], [6362, "default"], [9159, "default"], [8660, "default"]],
-        bulkDelete:[[572, "default"], [9159, "default"], [12633, "default"], [12461, "default"]],
+        bulkDelete:[[572, "default"], [9159, "default"], [12633, "default"], [12461, "MessagesHandlers"]],
         hideBlocked:[[572, "default"], [5248, "default"], [14561, "default"]],
         messageHighlight:[[9159, "default"], [572, "default"]],
         translate:[[572, "default"], [9159, "default"], [12633, "default"]],
-        gestures:[[9196, "handleAddDefaultDoubleTapReaction"], [12461, "default"]],
-        fullImages:[[1414, "default"], [1495, "getMobileOptimizedSrc"], [8633, "default"]],
+        gestures:[[9196, "handleAddDefaultDoubleTapReaction"], [12461, "MessagesHandlers"]],
+        fullImages:[[1414, "default"], [1495, "getMobileOptimizedSrc"], [8633, "isValidImageAttachment"]],
         quickDelete:[[6259, "default"], [1113, "intl"]],
         noConfirmPin:[[6259, "default"], [1113, "intl"]],
-        voiceDownload:[[9159, "default"], [12461, "default"]],
+        voiceDownload:[[9159, "default"], [12461, "MessagesHandlers"]],
         dndBanners:[[11018, "shouldNotify"], [11031, "playInAppMessageSound"]],
         alwaysTrust:[[7655, "default"], [12511, "isSuspiciousDownload"]],
         jumpToTop:[[14675, "default"], [14676, "default"]],
@@ -27215,7 +27741,7 @@
         anonFiles:[[8660, "default"]],
         clickableMentions:[[13808, "default"]],
         expandBar:[[13808, "default"], [13809, "default"], [14641, "default"], [14570, "default"]],
-        compressUploads:[[8889, "default"], [9025, "getPreCompressionFileSize"]],
+        compressUploads:[[8889, "targetResolution"], [9025, "getPreCompressionFileSize"]],
         quietReplies:[[12643, "createPendingReply"], [12643, "createShallowPendingReply"]],
         silentEdit:[[8660, "default"]],
         silentDelete:[[8660, "default"]],
@@ -27226,7 +27752,7 @@
         noVoiceCancel:[[14572, "setVoiceMessageAnimationState"], [14573, "VoiceMessageAnimationState"], [14664, "endAudioRecording"]],
         cleanComposer:[[14646, "default"], [14650, "default"], [14654, "default"], [14662, "default"]],
         // People & Profiles
-        pastelize:[[9159, "default"], [5218, "default"], [1251, "default"]],
+        pastelize:[[9159, "default"], [5218, "default"], [1251, "v3"]],
         platformIndicators:[[6058, "default"], [6063, "default"], [15469, "DisplayName"], [15643, "default"]],
         staffTag:[[9159, "default"], [5177, "default"], [5238, "default"]],
         removedAlerts:[[572, "default"], [8137, "default"], [8404, "default"]],
@@ -27236,11 +27762,11 @@
         timeoutDuration:[[9159, "default"], [5218, "default"]],
         reviewDB:[[15774, "default"], [16481, "ContextMenuPopout"], [16428, "default"]],
         userNotif:[[572, "default"], [6058, "default"], [5248, "default"]],
-        accountSwitcher:[[14835, "default"], [19155, "default"]],
+        accountSwitcher:[[14835, "switchAccount"], [19155, "default"]],
         listenAlong:[[15751, "PlayOnSpotifyButton"]],
-        customIdle:[[1072, "default"]],
+        customIdle:[[1072, "NONE"]],
         mutualGroupDMs:[[15872, "default"]],
-        platformSpoof:[[16119, "default"]],
+        platformSpoof:[[16119, "handleIdentify"]],
         typingNames:[[14576, "useTypingUserIdsForDisplay"], [14580, "default"]],
         quickBlockIgnore:[[12055, "default"], [12056, "default"]],
         pinDMs:[[7240, "default"], [10895, "default"]],
@@ -27278,7 +27804,7 @@
         // Quests, Voice, Streams & Advanced
         quests:[[572, "default"], [8808, "default"]],
         badges:[[572, "default"], [8547, "default"], [7316, "default"]],
-        experiments:[[572, "default"], [1404, "default"]],
+        experiments:[[572, "default"], [1404, "isStaffEnv"]],
         voiceOptions:[[572, "default"], [6925, "default"], [11033, "playSound"]],
         fakeDeafen:[[16161, "default"], [20117, "DeafenSwitch"]],
         viewRaw:[[12633, "default"], [10895, "default"], [19068, "default"], [15675, "default"], [7940, "default"], [7948, "showSimpleActionSheet"]],
@@ -27299,12 +27825,12 @@
         voiceLogger:[[572, "default"], [5971, "default"], [5209, "default"], [1388, "default"]],
         forceKrisp:[[16569, "default"]],
         // Previously uncovered runtime features -> 100% contract coverage
-        appIcons:[[2174, "canUsePremiumAppIcons"], [10082, "canUserUse"], [11179, "getIcons"], [15316, "getAvailableIcons"], [20182, "validateAndResetIfNeeded"]],
+        appIcons:[[2174, "canUsePremiumAppIcons"], [10082, "canUserUse"], [11179, "getIcons"], [15316, "useAppIcons"], [20182, "validateAndResetIfNeeded"]],
         backgroundMedia:[[8857, "default"]],
-        customThemes:[[577, "default"], [1192, "default"]],
+        customThemes:[[577, "_private"], [1192, "default"]],
         hypeSquad:[[1285, "HTTP"]],
-        iconPacks:[[6009, "BaseIconImage"], [1192, "default"], [84, "getAssetByID"], [13114, "default"]],
-        materialYou:[[577, "default"], [1192, "default"]],
+        iconPacks:[[6009, "BaseIconImage"], [1192, "default"], [84, "getAssetByID"], [13114, "RootThemeContextProvider"]],
+        materialYou:[[577, "_private"], [1192, "default"]],
         noHandsfree:[[572, "default"]],
         picker:[[414, "default"]],
         systemFont:[[1149, "default"]],
@@ -27326,7 +27852,7 @@
         charCounter:[[572, "default"], [8725, "default"], [13808, "default"], [14570, "default"]],
         persistentDrafts:[[572, "default"], [8725, "default"], [9004, "default"]],
         privacyQuickPanel:[[5131, "ShowCurrentGame"], [5131, "StatusSetting"], [14603, "default"]],
-        amoledPreset:[[577, "default"], [579, "default"], [1192, "default"]],
+        amoledPreset:[[577, "_private"], [579, "_private"], [1192, "default"]],
         quietHours:[[11018, "shouldNotify"], [11031, "playInAppMessageSound"]],
         shareAsQuote:[[12633, "default"]],
         voiceVolumeBoost:[[13019, "default"]],
@@ -27353,7 +27879,11 @@
                 if (debugLog.hookFailed.has(mid)) { failed.push("#" + mid + " error"); continue; }
                 const loaded = debugLog.hooked.has(mid);
                 if (!loaded) { lazy++; continue; }
-                const val = inspectedExport(mid, exp);
+                let val = inspectedExport(mid, exp);
+                if (val == null && exp !== "default") {
+                    const def = inspectedExport(mid, "default");
+                    if (def && def[exp] != null) val = def[exp];
+                }
                 if (val == null) failed.push("#" + mid + "." + exp + " missing");
                 else ok++;
             }
@@ -27407,7 +27937,7 @@
             el(ReloadBanner, {key:"reload"}),
             statusCard("summary", patchHealthSummary(), {
                 title:failCount > 0 ? tr("{n} issue(s) found", {n:failCount}) : tr("{loaded} contracts loaded \u00b7 {fired} hooks fired", {loaded:loadedCount, fired:firedCount}),
-                IconComponent:bcIcon(failCount > 0 ? 7989 : 7299, failCount > 0 ? "WarningIcon" : "CircleCheckIcon"),
+                IconComponent:bcIcon(failCount > 0 ? 8160 : 7930, failCount > 0 ? "WarningIcon" : "CircleCheckIcon"),
                 accent:failCount === 0
             }),
             el(Group, {key:"guard", title:tr("Runtime Hook Guard")},
@@ -27415,7 +27945,7 @@
                     subLabel:tr("Safe Mode: {sm} \u00b7 {errs} runtime hook errors \u00b7 {tripped} circuit breakers tripped", {
                         sm:safeModeState.active ? tr("Active") : tr("Standby"), errs:runtimeEntries.length, tripped:trippedCount
                     }),
-                    icon:rowIcon(trippedCount > 0 ? 7989 : 10985, trippedCount > 0 ? "WarningIcon" : "ShieldIcon")}) : null,
+                    icon:rowIcon(trippedCount > 0 ? 8160 : 11224, trippedCount > 0 ? "WarningIcon" : "ShieldIcon")}) : null,
                 Row && runtimeEntries.length > 0 ? runtimeEntries.map(([tag, info]) => el(Row, {
                     key:"err-" + tag,
                     label:tag + (info.tripped ? " \u00b7 TRIPPED" : " \u00b7 x" + info.count),
@@ -27441,7 +27971,7 @@
                         r.ok > 0 ? tr("{cap} \u00b7 Contracts {ok}/{total} \u00b7 {hits} fired", {cap:capLabel, ok:r.ok, total:r.total, hits:r.hits}) :
                         tr("{cap} \u00b7 Standby (module not loaded yet) \u00b7 {hits} fired", {cap:capLabel, hits:r.hits});
                     return el(Row, {key:r.key, label:featureDisplayName(r.key) + (r.on ? " \u00b7 ON" : " \u00b7 OFF"), subLabel:state,
-                        icon:rowIcon(r.failed.length ? 7050 : r.hits > 0 ? 7299 : 5718, r.failed.length ? "CircleXIcon" : r.hits > 0 ? "CircleCheckIcon" : "CircleInformationIcon")});
+                        icon:rowIcon(r.failed.length ? 7629 : r.hits > 0 ? 7930 : 6027, r.failed.length ? "CircleXIcon" : r.hits > 0 ? "CircleCheckIcon" : "CircleInformationIcon")});
                 }) : null),
             footnote("note", "All statuses and trigger counts are measured directly from live Metro module hooks with zero hardcoded badges.")
         ].filter(Boolean));
@@ -30019,39 +30549,58 @@
             case 8137: return features.removedAlerts ? hookRemovedMine(exports, ["removeFriend", "removeRelationship"]) : exports;
             case 6907: return features.removedAlerts ? hookRemovedMine(exports, ["deleteGuild"]) : exports;
             case 8404: return features.removedAlerts ? hookRemovedMine(exports, ["leaveGuild", "deleteGuild"]) : exports;
-            case 572:
-                if (features.userNotif && exports && exports.default) userNotifInit(exports.default);
-                if (features.removedAlerts && exports && exports.default) removedInit(exports.default);
-                if (features.hideBlocked && exports && exports.default) hideBlockedInit(exports.default);
-                if (features.translate && exports && exports.default) translateInit(exports.default);
-                if (features.validUser && exports && exports.default) validInit(exports.default);
-                if (features.quests) questsInit(exports.default);
-                if (features.badges && exports && exports.default) badgesInit(exports.default);
-                if ((features.nitroThemes || features.accountSwitcher) && exports && exports.default) nitroThemeAttach(exports.default);
-                if (features.bulkDelete && exports && exports.default) bulkDeleteInit(exports.default);
-                if (features.expandBar && exports && exports.default) expandBarInit(exports.default);
-                if (features.experiments && exports && exports.default) experimentsInit(exports.default);
-                if (features.voiceOptions && exports && exports.default) voiceOptionsInit(exports.default);
-                if (features.keywordAlerts && exports && exports.default) keywordAlertsInit(exports.default);
-                if (features.callTimer && exports && exports.default) callTimerInit(exports.default);
-                if (features.customRPC && exports && exports.default) customRPCInit(exports.default);
-                if (features.autoVoiceMute && exports && exports.default) autoVoiceMuteInit(exports.default);
-                if (features.voiceLogger && exports && exports.default) voiceLoggerInit(exports.default);
-                if (features.keepScreenAwake && exports && exports.default) keepScreenAwakeInit(exports.default);
-                if (features.autoMuteNewGuilds && exports && exports.default) autoMuteNewGuildsInit(exports.default);
-                if (features.recentChannels && exports && exports.default) recentChannelsInit(exports.default);
-                if (features.callVibration && exports && exports.default) callVibrationInit(exports.default);
-                if (features.charCounter && exports && exports.default) charCounterInit(exports.default);
-                if (features.persistentDrafts && exports && exports.default) persistentDraftsInit(exports.default);
-                if (features.voiceSleepTimer && exports && exports.default) voiceSleepInit(exports.default);
-                if (features.achievements && exports && exports.default) achievementsInit(exports.default);
-                if ((features.messageHighlight || features.bulkDelete || features.localEdit) && exports && exports.default && !dispatcher)
-                    dispatcher = exports.default.dispatch.bind(exports.default);
-                if ((features.noDelete || features.reviewDB || features.hiddenChannels) && id === 572) {
-                    dispatcher = exports.default.dispatch.bind(exports.default);
-                    return replaceValue(exports, "default", hookExport(exports.default, "dispatch", dispatchEvent));
+            case 572: {
+                const rawD = exports && exports.default;
+                if (rawD) {
+                    const safeD = (typeof rawD.subscribe === "function") ? Object.create(rawD, {
+                        subscribe: {
+                            value: function (event, fn) {
+                                if (typeof fn !== "function") return rawD.subscribe(event, fn);
+                                const tag = "flux:" + String(event) + ":" + (fn.name || "sub");
+                                return rawD.subscribe(event, function (ev) {
+                                    const ent = debugLog.runtimeErrors.get(tag);
+                                    if (ent && ent.tripped) return;
+                                    try { return fn.call(this, ev); }
+                                    catch (err) { recordRuntimeError(tag, err); }
+                                });
+                            }
+                        }
+                    }) : rawD;
+                    const initFlux = (on, fn) => { if (on) try { fn(safeD); } catch (err) { recordRuntimeError("init:" + (fn.name || "flux"), err); } };
+                    initFlux(features.userNotif, userNotifInit);
+                    initFlux(features.removedAlerts, removedInit);
+                    initFlux(features.hideBlocked, hideBlockedInit);
+                    initFlux(features.translate, translateInit);
+                    initFlux(features.validUser, validInit);
+                    initFlux(features.quests, questsInit);
+                    initFlux(features.badges, badgesInit);
+                    initFlux(features.nitroThemes || features.accountSwitcher, nitroThemeAttach);
+                    initFlux(features.bulkDelete, bulkDeleteInit);
+                    initFlux(features.expandBar, expandBarInit);
+                    initFlux(features.experiments, experimentsInit);
+                    initFlux(features.voiceOptions, voiceOptionsInit);
+                    initFlux(features.keywordAlerts, keywordAlertsInit);
+                    initFlux(features.callTimer, callTimerInit);
+                    initFlux(features.customRPC, customRPCInit);
+                    initFlux(features.autoVoiceMute, autoVoiceMuteInit);
+                    initFlux(features.voiceLogger, voiceLoggerInit);
+                    initFlux(features.keepScreenAwake, keepScreenAwakeInit);
+                    initFlux(features.autoMuteNewGuilds, autoMuteNewGuildsInit);
+                    initFlux(features.recentChannels, recentChannelsInit);
+                    initFlux(features.callVibration, callVibrationInit);
+                    initFlux(features.charCounter, charCounterInit);
+                    initFlux(features.persistentDrafts, persistentDraftsInit);
+                    initFlux(features.voiceSleepTimer, voiceSleepInit);
+                    initFlux(features.achievements, achievementsInit);
+                }
+                if ((features.messageHighlight || features.bulkDelete || features.localEdit) && rawD && !dispatcher)
+                    dispatcher = rawD.dispatch.bind(rawD);
+                if ((features.noDelete || features.reviewDB || features.hiddenChannels) && id === 572 && rawD) {
+                    dispatcher = rawD.dispatch.bind(rawD);
+                    return replaceValue(exports, "default", hookExport(rawD, "dispatch", dispatchEvent));
                 }
                 return exports;
+            }
             case 1072: case 1083:
                 if (id === 1072 && features.customIdle) exports = customIdleApply(exports);
                 if (features.hiddenChannels && exports.Permissions) viewPermission = exports.Permissions.VIEW_CHANNEL;

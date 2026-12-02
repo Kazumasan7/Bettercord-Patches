@@ -271,7 +271,7 @@ object SystemColors {
                     try {
                         adapter.javaClass.getMethod("notifyDataSetChanged").invoke(adapter)
                     } catch (_: NoSuchMethodException) {
-                        // Discord 352.17 R8-minifies RecyclerView$Adapter.notifyDataSetChanged() to Lk3/m0;->e()V.
+                        // Discord R8-minifies RecyclerView$Adapter.notifyDataSetChanged() to Lk3/m0;->e()V (352.17) / current fingerprint.
                         val fallback = adapter.javaClass.getMethod("e")
                         if (fallback.returnType == Void.TYPE) fallback.invoke(adapter)
                     }

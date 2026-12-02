@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static HBC98 contract & signature auditor for Bettercord bootstrap.js against Discord 352.17."""
+"""Static HBC98 contract & signature auditor for Bettercord bootstrap.js against Discord 355.10."""
 import os
 import re
 import sys

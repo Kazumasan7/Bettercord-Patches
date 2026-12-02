@@ -764,6 +764,49 @@ def audit_bootstrap_exports(B):
         exps = B.exports(mid)
         if exps and exp not in exps:
             errs.append(f"#{mid}.{exp} not in exports {exps[:8]}")
+    # Also audit ternary inspectedExport/bcIcon/rowIcon calls: fn(cond ? idA : idB, cond ? "NameA" : "NameB")
+    for m in re.finditer(r'(?<![\w.])(?:inspectedExport|bcIcon|rowIcon)\(([^)]+\?[^)]+)\)', src):
+        args = m.group(1)
+        nums = [int(x) for x in re.findall(r'\b(\d{4,5})\b', args)]
+        names = re.findall(r'"([A-Za-z0-9_]+)"', args)
+        if not nums or not names:
+            continue
+        for mid in nums:
+            if mid not in B.modules:
+                errs.append(f"ternary export/icon #{mid}: module not in bundle")
+                continue
+            exps = B.exports(mid)
+            if exps and not any(nm in exps for nm in names):
+                errs.append(f"ternary export/icon #{mid} missing any of {names} in {exps[:5]}")
+    # Also audit keyless inspectedExport(id) and global.__r(id) property accesses
+    lines = src.splitlines()
+    for i, line in enumerate(lines):
+        for m in re.finditer(r'(?:const|let|var)\s+(\w+)\s*=\s*(?:[^;\n]*\|\|\s*)?(?:inspectedExport|global\.__r)\((\d{2,5})\)', line):
+            var, mid = m.group(1), int(m.group(2))
+            if mid not in B.modules:
+                errs.append(f"keyless #{mid} ({var}): module not in bundle")
+                continue
+            exps = B.exports(mid)
+            if not exps or set(exps) <= {'default', 'exports'}:
+                continue
+            window = '\n'.join(lines[i:i + 4])
+            for pm in re.finditer(rf'\b{re.escape(var)}\.([A-Za-z_]\w*)\b', window):
+                prop = pm.group(1)
+                if prop not in exps and prop not in ('default', 'prototype', '__esModule', 'length', 'call', 'apply', 'bind', 'toString'):
+                    errs.append(f"keyless #{mid}.{prop} ({var}) not in exports {exps[:8]}")
+    # Also audit PATCH_CONTRACTS pairs against B.exports(mid)
+    cm = re.search(r'const PATCH_CONTRACTS\s*=\s*\{([\s\S]*?)\n    \};', src)
+    if cm:
+        for pm in re.finditer(r'\[(\d{2,5}),\s*"([^"]+)"\]', cm.group(1)):
+            mid, exp = int(pm.group(1)), pm.group(2)
+            if mid not in B.modules:
+                errs.append(f"PATCH_CONTRACTS #{mid}.{exp}: module not in bundle")
+                continue
+            exps = B.exports(mid)
+            if not exps or set(exps) <= {'exports'}:
+                continue
+            if exp not in exps and not (exp != 'default' and 'default' in exps):
+                errs.append(f"PATCH_CONTRACTS #{mid}.{exp} not in exports {exps[:8]}")
     return errs
 
 
