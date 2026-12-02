@@ -1051,6 +1051,8 @@ def check_metadata(metadata):
     for key in ("created_at", "description", "download_url", "version"):
         if not isinstance(metadata.get(key), str) or not metadata[key]:
             raise SystemExit(f"patches-bundle.json: missing {key}")
+    if metadata["version"] != VERSION:
+        raise SystemExit(f"patches-bundle.json: version {metadata['version']} != gradle.properties {VERSION} (run build.py --metadata-only)")
     # Morphe Manager parses created_at as a kotlinx LocalDateTime: no UTC offset or "Z".
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?", metadata["created_at"]):
         raise SystemExit("patches-bundle.json: created_at must be a LocalDateTime without a UTC offset")
