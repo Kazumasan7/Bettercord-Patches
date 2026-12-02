@@ -143,6 +143,10 @@
     if (features.persistentDrafts) selectModules([572, 5209, 8725, 9004]);
     if (features.privacyQuickPanel) selectModules([5131, 14603]);
     if (features.achievements) selectModules([572]);
+    if (features.wordFilter) selectModules([14561]);
+    if (features.unreadJump) selectModules([1099, 5155, 5177, 7015]);
+    if (features.quickReplies) selectModules([8660, 9004, 12633]);
+    if (features.invitePreview) selectModules([12633]);
     if (features.amoledPreset) selectModules([577, 578, 579, 1192, 5323, 5324, 13114]);
     if (features.quietHours) selectModules([11018, 11031]);
     if (features.shareAsQuote) selectModules([12633]);
@@ -155,9 +159,9 @@
     if (features.quests) selectModules([572, 8808, 10133, 8857, 16119, 16154]);
     if (features.creationDate) selectModules([5248, 15872, 19068]);
     if (features.customRPC) selectModules([572, 5131, 5177, 5248, 6058]);
-    const revision = "0.0.6";
+    const revision = "0.0.7";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
-    const DISCORD_VERSION = "352.17";
+    const DISCORD_VERSION = "355.10";
     // Module 120 owns setUpDefaltReactNativeEnvironment in this exact asset.
     // Defer every feature hook until that initializer returns successfully.
     let environmentReady = false;
@@ -184,7 +188,7 @@
         hideCosmetics:false, hideCosmeticsDecorations:true, hideCosmeticsEffects:true, hideCosmeticsNameplates:true, hideCosmeticsTags:true,
         saveMediaAssets:false, roleMembers:false,
         reduceAnimations:false, reduceAnimationsBurst:true, reduceAnimationsTyping:true, externalBrowser:false,
-        pinnedFeatures:"",
+        pinnedFeatures:"", recentFeatures:"",
         unlockStreamQuality:false, unlockStreamQualityPreset:"1080p60", unlockSpotifyFree:false, noVoiceCancel:false, unlockSoundboard:false,
         whoReacted:false, bypassSlowmode:false, bypassSlowmodeQueue:true, typingNames:false,
         hideSystemMessages:false, hideSystemMessagesJoin:true, hideSystemMessagesBoost:true, hideSystemMessagesPin:true, hideSystemMessagesThread:false, hideSystemMessagesPoll:false,
@@ -229,7 +233,12 @@
         copyCodeBlocks:false,
         messageLinkPreview:false,
         favoriteChannels:false, favoriteChannelsList:"",
-        serverEmojiBrowser:false, achievements:false };
+        serverEmojiBrowser:false, achievements:false,
+        wordFilter:false, wordFilterWords:"", wordFilterMode:"spoiler",
+        unreadJump:false,
+        quickReplies:false, quickRepliesList:"On my way!::On my way!\nThanks!::Thanks, appreciate it!\nBusy right now::In a bit, busy right now.", quickRepliesSend:false,
+        invitePreview:false,
+        smoothAnimations:false, smoothAnimationsScale:"0.5", smoothAnimationsLayout:true };
     // The settings every feature starts from, for Reset to defaults on the Backup page.
     let DEFAULT_SETTINGS = null;
     function defaultSettings() {
@@ -254,7 +263,7 @@
             hideCosmetics: false, hideCosmeticsDecorations: true, hideCosmeticsEffects: true, hideCosmeticsNameplates: true, hideCosmeticsTags: true,
             saveMediaAssets: false, roleMembers: false,
             reduceAnimations: false, reduceAnimationsBurst: true, reduceAnimationsTyping: true, externalBrowser: false,
-            pinnedFeatures: "",
+            pinnedFeatures: "", recentFeatures: "",
             unlockStreamQuality: false, unlockStreamQualityPreset: "1080p60", unlockSpotifyFree: false, noVoiceCancel: false, unlockSoundboard: false,
             whoReacted: false, bypassSlowmode: false, bypassSlowmodeQueue: true, typingNames: false,
             hideSystemMessages: false, hideSystemMessagesJoin: true, hideSystemMessagesBoost: true, hideSystemMessagesPin: true, hideSystemMessagesThread: false, hideSystemMessagesPoll: false,
@@ -299,7 +308,12 @@
             copyCodeBlocks: false,
             messageLinkPreview: false,
             favoriteChannels: false, favoriteChannelsList: "",
-            serverEmojiBrowser: false, achievements: false
+            serverEmojiBrowser: false, achievements: false,
+            wordFilter: false, wordFilterWords: "", wordFilterMode: "spoiler",
+            unreadJump: false,
+            quickReplies: false, quickRepliesList: "On my way!::On my way!\nThanks!::Thanks, appreciate it!\nBusy right now::In a bit, busy right now.", quickRepliesSend: false,
+            invitePreview: false,
+            smoothAnimations: false, smoothAnimationsScale: "0.5", smoothAnimationsLayout: true
         }));
     }
     // Backup and restore (#68): when you last saved a backup, and whether a restore is being applied right now.
@@ -312,7 +326,8 @@
     // Editing the Features list: edit shows every feature with an eye to hide or show it and a star to pin it;
     // open is whether the Hidden features row at the bottom is expanded; status ("all"|"on"|"pinned"|"off") and
     // category ("all"|groupKey) filter the Features list live.
-    const featureList = {edit:false, open:false, status:"all", category:"all"};
+    const NEW_FEATURES = new Set(["achievements", "wordFilter", "unreadJump", "quickReplies", "invitePreview", "smoothAnimations", "amoledPreset", "autoMuteNewGuilds", "favoriteChannels", "serverEmojiBrowser"]);
+    const featureList = {edit:false, open:false, status:"all", category:"all", expanded:new Set()};
     const status = { picker: false, attachment: false, request: false, menu: false, conversion: false, audioError: "", storage: "waiting" };
     // Live hook invocation counters & pending reload tracker inside $core scope (zero hardcoded status).
     const patchHits = Object.create(null);
@@ -341,6 +356,7 @@
     const activeJobs = new Map();
     let jobCounter = 0;
     const PREFS = "bettercord-settings.json";
+    const PREFS_BAK = "bettercord-settings.bak.json";
     // Keep up to takes any number up to MAX_DELETED, or 0 for No limit; the saved file keeps the newest ARCHIVE_BYTES of it.
     const MAX_DELETED = 999999, ARCHIVE_BYTES = 64 * 1024 * 1024;
     // What the Read all button clears: servers, DMs, or both.
@@ -569,10 +585,11 @@
         if (features.localBookmarks && localBookmarksMap.size) extra.localBookmarks = localBookmarksData();
         if (features.achievements && achievementsHasData()) extra.achievementsData = achievementsExport();
         if ((features.nitroThemes || features.accountSwitcher) && nitroThemeHasAny()) extra.nitroThemes = nitroThemeData();
+        extra.lastRevision = revision;
         return JSON.stringify(Object.keys(extra).length ? Object.assign({}, settings, extra) : settings);
     }
     function save() {
-        if (!files || status.storage === "loading") return;
+        if (!files || status.storage === "loading" || (status.storage === "read failed (defaults)" && !dirty.size)) return;
         // Keep only the newest waiting snapshot, not one Promise/string per toggle.
         nextSave = settingsSnapshot();
         if (writePending) return writePromise;
@@ -582,6 +599,7 @@
             nextSave = undefined;
             return Promise.resolve().then(() => files.writeFile("documents", PREFS, snapshot, "utf8")).then(() => {
                 status.storage = "saved";
+                try { Promise.resolve(files.writeFile("documents", PREFS_BAK, snapshot, "utf8")).catch(() => {}); } catch (_) { void _; }
             }, error => { status.storage = "save failed (session only)"; dlog("E", "settings", "couldn't save the settings file: " + dlogText(error)); }).then(() => {
                 notify();
                 if (nextSave !== undefined && nextSave !== snapshot) return persist();
@@ -672,7 +690,7 @@
         if (key === "customIdleMinutes") return customIdleValue(value);
         if (key === "platformSpoofDevice") return SPOOF_DEVICES.includes(value) ? value : undefined;
         if (key === "backgroundMediaSkip") return [5, 10, 15, 30].includes(value) ? value : undefined;
-        if (key === "hiddenFeatures" || key === "pinnedFeatures") return hiddenFeaturesText(value);
+        if (key === "hiddenFeatures" || key === "pinnedFeatures" || key === "recentFeatures") return hiddenFeaturesText(value);
         if (key === "hideAnythingSpots") return hideSpotsText(value);
         if (key === "materialYouColor") return myIsColor(value) ? value.toLowerCase() : undefined;
         if (key === "materialYouTint") return MY_TINTS.includes(value) ? value : undefined;
@@ -708,6 +726,10 @@
         if (key === "gestureOther") return ["reply", "quote", "bookmark", "copy"].includes(value) ? value : undefined;
         if (key === "voiceSleepTimerMinutes") return [15, 30, 45, 60, 90, 120].includes(Number(value)) ? Number(value) : undefined;
         if (key === "favoriteChannelsList") return typeof value === "string" ? value.split(",").map(s => s.trim()).filter(s => /^\d{15,21}$/.test(s)).slice(0, 50).join(",") : undefined;
+        if (key === "wordFilterWords") return typeof value === "string" ? value.slice(0, 2000) : undefined;
+        if (key === "wordFilterMode") return value === "hide" || value === "spoiler" ? value : undefined;
+        if (key === "quickRepliesList") return typeof value === "string" ? value.slice(0, 4000) : undefined;
+        if (key === "smoothAnimationsScale") return value === "0" || value === "0.5" || value === "0.75" || value === "1.25" ? value : undefined;
         return typeof value === "number" && !Number.isFinite(value) ? undefined : value;
     }
     function setSetting(key, value) {
@@ -719,7 +741,7 @@
             settings.language = value; dirty.add(key); save(); loadLanguage(uiLanguage()); languageChanged(); return true;
         }
         // Which features the Features list hides. Like the language, it's about Bettercord's own list, not a feature.
-        if (key === "hiddenFeatures" || key === "pinnedFeatures") {
+        if (key === "hiddenFeatures" || key === "pinnedFeatures" || key === "recentFeatures") {
             const clean = hiddenFeaturesText(value);
             if (clean === undefined) return false;
             if (settings[key] === clean && status.storage !== "loading" && status.storage !== "waiting") return true;
@@ -983,13 +1005,29 @@
         if (CHAT_REFRESH_FEATURES.has(featureFor(key))) later(refreshOpenChats, 0);
         if (featureFor(key) === "pinDMs") later(pinDMsChanged, 0);
         if (featureFor(key) === "performanceBoost") later(performanceSync, 0);
-        if (RELOAD_REQUIRED_KEYS.has(key) && !backup.restoring && status.storage !== "loading" && status.storage !== "waiting") {
+        if (features.achievements && key === "achievements" && value) later(() => achievementsEvaluate(), 0);
+        if (typeof value === "boolean" && features[key] && key === featureFor(key) && !backup.restoring && status.storage !== "loading" && status.storage !== "waiting") {
+            const rec = (settings.recentFeatures ? settings.recentFeatures.split(",") : []).filter(k => k && k !== key && features[k]);
+            rec.unshift(key);
+            settings.recentFeatures = rec.slice(0, 10).join(",");
+            dirty.add("recentFeatures");
+            save();
+        }
+        if (RELOAD_REQUIRED_KEYS.has(featureFor(key)) && !backup.restoring && status.storage !== "loading" && status.storage !== "waiting") {
             pendingReload.needed = true;
             pendingReload.reasons.add(featureFor(key));
             notify("reload");
-            if (key !== "systemFont" && key !== "systemEmoji" && key !== "platformSpoof" && key !== "experiments") later(() => askReloadGeneral(key), 0);
+            if (key !== "systemFont" && key !== "systemEmoji" && key !== "experiments") later(() => askReloadGeneral(key), 0);
         }
         return true;
+    }
+    function ensureFiles() {
+        if (files) return true;
+        try {
+            const nf = inspectedExport(1149, "default");
+            if (nf && typeof nf.readFile === "function" && typeof nf.writeFile === "function") { initFiles(nf); return true; }
+        } catch (_) { void _; }
+        return false;
     }
     function initFiles(module) {
         if (files) return;
@@ -1016,13 +1054,25 @@
         const directory = constants && constants.DocumentsDirPath;
         if (typeof directory !== "string") { status.storage = "unavailable (session only)"; notify(); return; }
         const path = directory.replace(/\/$/, "") + "/" + PREFS;
-        initFilesPromise = Promise.resolve().then(() => files.fileExists(path)).then(exists =>
-            exists ? files.readFile(path, "utf8") : null
-        ).then(text => {
-            if (!text) dlog("I", "settings", "no settings file yet (first launch, or it was cleared): using defaults");
-            if (text) {
-                const loaded = JSON.parse(text);
-                if (!loaded || typeof loaded !== "object" || Array.isArray(loaded)) throw new Error("Invalid preferences");
+        const bakPath = directory.replace(/\/$/, "") + "/" + PREFS_BAK;
+        const readJson = p => Promise.resolve().then(() => files.fileExists(p)).then(ex => ex ? files.readFile(p, "utf8") : null).then(txt => {
+            if (!txt) return null;
+            const obj = JSON.parse(txt);
+            if (!obj || typeof obj !== "object" || Array.isArray(obj)) throw new Error("Invalid preferences");
+            return {text:txt, loaded:obj};
+        });
+        initFilesPromise = readJson(path).catch(err => {
+            dlog("W", "settings", "primary settings unreadable, trying backup: " + dlogText(err));
+            return null;
+        }).then(res => res || readJson(bakPath).catch(() => null)).then(res => {
+            if (!res) dlog("I", "settings", "no settings file yet (first launch, or it was cleared): using defaults");
+            if (res) {
+                const text = res.text, loaded = res.loaded;
+                if (loaded.lastRevision && loaded.lastRevision !== revision) {
+                    safeModeState.active = false;
+                    diagCall("safemode:clear").catch(() => {});
+                    dlog("I", "settings", "updated from " + loaded.lastRevision + " to " + revision + "; cleared safe mode");
+                }
                 migrateSettings(loaded);
                 for (const key of Object.keys(settings)) {
                     const value = dirty.has(key) ? undefined : acceptedSetting(key, loaded[key]);
@@ -1094,34 +1144,35 @@
             if (!enabled("picker")) clearSizes();
             // Persist edits made while the asynchronous restore was in flight.
             if (dirty.size || features.userNotif && userNotif.dirty) save();
-            restoreDeleted();
-            if (features.quests) { if (!enabled("quests")) questsStop(); else { questsLoaded(); patchHit("quests"); } }
-            if (features.badges) { badgeSetUser(badges.user || currentId() || null); if (!enabled("badges")) badgesStop(); else { badgesLoaded(); patchHit("badges"); } }
-            if (features.userNotif) {
+            const tryInit = (label, fn) => { try { fn(); } catch (e) { dlog("W", "init:" + label, e); } };
+            tryInit("deleted", restoreDeleted);
+            if (features.quests) tryInit("quests", () => { if (!enabled("quests")) questsStop(); else { questsLoaded(); patchHit("quests"); } });
+            if (features.badges) tryInit("badges", () => { badgeSetUser(badges.user || currentId() || null); if (!enabled("badges")) badgesStop(); else { badgesLoaded(); patchHit("badges"); } });
+            if (features.userNotif) tryInit("userNotif", () => {
                 userNotifSync();
                 if (enabled("userNotif")) { patchHit("userNotif"); if (settings.userNotifPush) userNotifCheckPermissions(); }
-            }
-            if (features.removedAlerts) {
+            });
+            if (features.removedAlerts) tryInit("removedAlerts", () => {
                 removedSync();
                 if (enabled("removedAlerts")) { patchHit("removedAlerts"); if (settings.removedAlertsPush) userNotifCheckPermissions(); }
-            }
-            if (features.accountSwitcher) { accountSwitcherSync(); if (enabled("accountSwitcher")) { patchHit("accountSwitcher"); later(accountSwitcherPushResync, 0); } }
-            if (features.customThemes && enabled("customThemes")) { customThemesRestore(); patchHit("customThemes"); }
-            if (features.amoledPreset && enabled("amoledPreset")) { customThemesApply(); patchHit("amoledPreset"); }
-            if (features.materialYou && enabled("materialYou")) { myStart(); customThemesApply(); patchHit("materialYou"); }
-            if (features.iconPacks && enabled("iconPacks")) { iconPacksRestore(); iconPacksApply(); patchHit("iconPacks"); }
-            if (features.hideBlocked && enabled("hideBlocked")) { hideBlockedChanged(); patchHit("hideBlocked"); }
-            if (features.experiments && enabled("experiments")) { experimentsEnable(); patchHit("experiments"); }
-            if (features.performanceBoost && enabled("performanceBoost")) { performanceSync(); patchHit("performanceBoost"); }
-            if (features.persistentDrafts && enabled("persistentDrafts")) { persistentDraftsLoad(); patchHit("persistentDrafts"); }
-            if (features.keepScreenAwake && enabled("keepScreenAwake")) { keepScreenAwakeSync(); patchHit("keepScreenAwake"); }
-            if (features.pinDMs && enabled("pinDMs")) { pinDMsChanged(); patchHit("pinDMs"); }
-            if (features.staffTag && enabled("staffTag")) { later(staffTagChanged, 0); patchHit("staffTag"); }
-            if (features.messageHighlight && enabled("messageHighlight")) { later(messageHighlightRedraw, 0); patchHit("messageHighlight"); }
-            if (features.customRPC && enabled("customRPC")) customRPCQueue(1500);
-            if (features.quests || features.badges || features.userNotif || features.removedAlerts) backgroundSync();
+            });
+            if (features.accountSwitcher) tryInit("accountSwitcher", () => { accountSwitcherSync(); if (enabled("accountSwitcher")) { patchHit("accountSwitcher"); later(accountSwitcherPushResync, 0); } });
+            if (features.customThemes && enabled("customThemes")) tryInit("customThemes", () => { customThemesRestore(); patchHit("customThemes"); });
+            if (features.amoledPreset && enabled("amoledPreset")) tryInit("amoledPreset", () => { customThemesApply(); patchHit("amoledPreset"); });
+            if (features.materialYou && enabled("materialYou")) tryInit("materialYou", () => { myStart(); customThemesApply(); patchHit("materialYou"); });
+            if (features.iconPacks && enabled("iconPacks")) tryInit("iconPacks", () => { iconPacksRestore(); iconPacksApply(); patchHit("iconPacks"); });
+            if (features.hideBlocked && enabled("hideBlocked")) tryInit("hideBlocked", () => { hideBlockedChanged(); patchHit("hideBlocked"); });
+            if (features.experiments && enabled("experiments")) tryInit("experiments", () => { experimentsEnable(); patchHit("experiments"); });
+            if (features.performanceBoost && enabled("performanceBoost")) tryInit("performanceBoost", () => { performanceSync(); patchHit("performanceBoost"); });
+            if (features.persistentDrafts && enabled("persistentDrafts")) tryInit("persistentDrafts", () => { persistentDraftsLoad(); patchHit("persistentDrafts"); });
+            if (features.keepScreenAwake && enabled("keepScreenAwake")) tryInit("keepScreenAwake", () => { keepScreenAwakeSync(); patchHit("keepScreenAwake"); });
+            if (features.pinDMs && enabled("pinDMs")) tryInit("pinDMs", () => { pinDMsChanged(); patchHit("pinDMs"); });
+            if (features.staffTag && enabled("staffTag")) tryInit("staffTag", () => { later(staffTagChanged, 0); patchHit("staffTag"); });
+            if (features.messageHighlight && enabled("messageHighlight")) tryInit("messageHighlight", () => { later(messageHighlightRedraw, 0); patchHit("messageHighlight"); });
+            if (features.customRPC && enabled("customRPC")) tryInit("customRPC", () => customRPCQueue(1500));
+            if (features.quests || features.badges || features.userNotif || features.removedAlerts) tryInit("backgroundSync", backgroundSync);
             // Saved translations are read as soon as Discord starts, so the first chat you open already has them.
-            if (enabled("translate")) { translateRestore(); patchHit("translate"); }
+            if (enabled("translate")) tryInit("translate", () => { translateRestore(); patchHit("translate"); });
             i18n.shownIn = uiLanguage(); loadLanguage(i18n.shownIn);
             notify("*");
         }).catch(error => {
@@ -1492,7 +1543,7 @@
     const featureFor = key => {
         const cached = featureTable[key];
         if (cached !== undefined) return cached;
-        return featureTable[key] = key === "reviewWarning" ? "reviewDB" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translateOutgoing(?:[A-Z]|$)/.test(key) ? "translateOutgoing" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^silentDelete[A-Z]/.test(key) ? "silentDelete" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^localBookmarks[A-Z]/.test(key) ? "localBookmarks" : /^cleanLinks[A-Z]/.test(key) ? "cleanLinks" : /^callConfirm[A-Z]/.test(key) ? "callConfirm" : /^messageTimestamps[A-Z0-9]/.test(key) ? "messageTimestamps" : /^bypassGates[A-Z]/.test(key) ? "bypassGates" : /^textTransforms[A-Z]/.test(key) ? "textTransforms" : /^hideCosmetics[A-Z]/.test(key) ? "hideCosmetics" : /^reduceAnimations[A-Z]/.test(key) ? "reduceAnimations" : /^hideSystemMessages[A-Z]/.test(key) ? "hideSystemMessages" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : /^unlockStreamQuality[A-Z]/.test(key) ? "unlockStreamQuality" : /^bypassSlowmode[A-Z]/.test(key) ? "bypassSlowmode" : /^perf[A-Z]/.test(key) ? "performanceBoost" : /^pinDMs[A-Z]/.test(key) ? "pinDMs" : /^creationDate[A-Z]/.test(key) ? "creationDate" : /^confirmReactions[A-Z]/.test(key) ? "confirmReactions" : /^keywordAlerts[A-Z]/.test(key) ? "keywordAlerts" : /^cleanComposer[A-Z]/.test(key) ? "cleanComposer" : /^friendConfirm[A-Z]/.test(key) ? "friendConfirm" : /^showMeYourName[A-Z]/.test(key) ? "showMeYourName" : /^reverseImage[A-Z]/.test(key) ? "reverseImageSearch" : /^customRPC[A-Z]/.test(key) ? "customRPC" : /^textMacros[A-Z]/.test(key) ? "textMacros" : /^autoVoiceMute[A-Z]/.test(key) ? "autoVoiceMute" : /^voiceLogger[A-Z]/.test(key) ? "voiceLogger" : /^inAppBranding[A-Z]/.test(key) ? "inAppBranding" : /^statusPresets[A-Z]/.test(key) ? "statusPresets" : /^keepScreenAwake[A-Z]/.test(key) ? "keepScreenAwake" : /^autoMuteNewGuilds[A-Z]/.test(key) ? "autoMuteNewGuilds" : /^autoSpoilerUploads[A-Z]/.test(key) ? "autoSpoilerUploads" : /^noteIndicators[A-Z]/.test(key) ? "noteIndicators" : /^recentChannels[A-Z]/.test(key) ? "recentChannels" : /^callVibration[A-Z]/.test(key) ? "callVibration" : /^charCounter[A-Z]/.test(key) ? "charCounter" : /^persistentDrafts[A-Z]/.test(key) ? "persistentDrafts" : /^privacyQuickPanel[A-Z]/.test(key) ? "privacyQuickPanel" : /^amoledPreset[A-Z]/.test(key) ? "amoledPreset" : /^quietHours[A-Z]/.test(key) ? "quietHours" : /^shareAsQuote[A-Z]/.test(key) ? "shareAsQuote" : /^voiceVolumeBoost[A-Z]/.test(key) ? "voiceVolumeBoost" : /^voiceSleepTimer[A-Z]/.test(key) ? "voiceSleepTimer" : /^favoriteChannels[A-Z]/.test(key) ? "favoriteChannels" : key;
+        return featureTable[key] = key === "reviewWarning" ? "reviewDB" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translateOutgoing(?:[A-Z]|$)/.test(key) ? "translateOutgoing" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^silentDelete[A-Z]/.test(key) ? "silentDelete" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^localBookmarks[A-Z]/.test(key) ? "localBookmarks" : /^cleanLinks[A-Z]/.test(key) ? "cleanLinks" : /^callConfirm[A-Z]/.test(key) ? "callConfirm" : /^messageTimestamps[A-Z0-9]/.test(key) ? "messageTimestamps" : /^bypassGates[A-Z]/.test(key) ? "bypassGates" : /^textTransforms[A-Z]/.test(key) ? "textTransforms" : /^hideCosmetics[A-Z]/.test(key) ? "hideCosmetics" : /^reduceAnimations[A-Z]/.test(key) ? "reduceAnimations" : /^hideSystemMessages[A-Z]/.test(key) ? "hideSystemMessages" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : /^unlockStreamQuality[A-Z]/.test(key) ? "unlockStreamQuality" : /^bypassSlowmode[A-Z]/.test(key) ? "bypassSlowmode" : /^perf[A-Z]/.test(key) ? "performanceBoost" : /^pinDMs[A-Z]/.test(key) ? "pinDMs" : /^creationDate[A-Z]/.test(key) ? "creationDate" : /^confirmReactions[A-Z]/.test(key) ? "confirmReactions" : /^keywordAlerts[A-Z]/.test(key) ? "keywordAlerts" : /^cleanComposer[A-Z]/.test(key) ? "cleanComposer" : /^friendConfirm[A-Z]/.test(key) ? "friendConfirm" : /^showMeYourName[A-Z]/.test(key) ? "showMeYourName" : /^reverseImage[A-Z]/.test(key) ? "reverseImageSearch" : /^customRPC[A-Z]/.test(key) ? "customRPC" : /^textMacros[A-Z]/.test(key) ? "textMacros" : /^autoVoiceMute[A-Z]/.test(key) ? "autoVoiceMute" : /^voiceLogger[A-Z]/.test(key) ? "voiceLogger" : /^inAppBranding[A-Z]/.test(key) ? "inAppBranding" : /^statusPresets[A-Z]/.test(key) ? "statusPresets" : /^keepScreenAwake[A-Z]/.test(key) ? "keepScreenAwake" : /^autoMuteNewGuilds[A-Z]/.test(key) ? "autoMuteNewGuilds" : /^autoSpoilerUploads[A-Z]/.test(key) ? "autoSpoilerUploads" : /^noteIndicators[A-Z]/.test(key) ? "noteIndicators" : /^recentChannels[A-Z]/.test(key) ? "recentChannels" : /^callVibration[A-Z]/.test(key) ? "callVibration" : /^charCounter[A-Z]/.test(key) ? "charCounter" : /^persistentDrafts[A-Z]/.test(key) ? "persistentDrafts" : /^privacyQuickPanel[A-Z]/.test(key) ? "privacyQuickPanel" : /^amoledPreset[A-Z]/.test(key) ? "amoledPreset" : /^quietHours[A-Z]/.test(key) ? "quietHours" : /^shareAsQuote[A-Z]/.test(key) ? "shareAsQuote" : /^voiceVolumeBoost[A-Z]/.test(key) ? "voiceVolumeBoost" : /^voiceSleepTimer[A-Z]/.test(key) ? "voiceSleepTimer" : /^favoriteChannels[A-Z]/.test(key) ? "favoriteChannels" : /^wordFilter[A-Z]/.test(key) ? "wordFilter" : /^quickReplies[A-Z]/.test(key) ? "quickReplies" : /^smoothAnimations[A-Z]/.test(key) ? "smoothAnimations" : key;
     };
     // Section titles are read whenever Discord draws the list, so they follow the language too. "Bettercord" is a name.
     function section(label, keys) {
@@ -1552,7 +1603,8 @@
         amoledPreset:[17976, "EyeDropperIcon"], quietHours:[11928, "BellZIcon"], shareAsQuote:[12116, "QuoteIcon"],
         voiceVolumeBoost:[7432, "VoiceNormalIcon"],
         voiceSleepTimer:[6032, "ClockIcon"], copyCodeBlocks:[11073, "FileIcon"],
-        messageLinkPreview:[6019, "LinkIcon"], favoriteChannels:[10183, "StarIcon"], serverEmojiBrowser:[15961, "ChatSmileIcon"], achievements:[10324, "TrophyIcon"]};
+        messageLinkPreview:[6019, "LinkIcon"], favoriteChannels:[10183, "StarIcon"], serverEmojiBrowser:[15961, "ChatSmileIcon"], achievements:[10324, "TrophyIcon"],
+        wordFilter:[11224, "ShieldIcon"], unreadJump:[10996, "BellIcon"], quickReplies:[8069, "ChatIcon"], invitePreview:[6027, "CircleInformationIcon"], smoothAnimations:[13355, "SparklesIcon"]};
     const bcIcons = new Map();
     function bcIcon(id, name, fallback) {
         const slot = id + ":" + name;
@@ -1693,7 +1745,12 @@
         copyCodeBlocks:["Code block", "Snippet", "Markdown", "Copy code", "Syntax"],
         messageLinkPreview:["Message link", "Jump link", "Link preview", "Channel link", "Quoted link"],
         favoriteChannels:["Favorite channels", "Star channel", "Quick channel", "Bookmarks", "Jump"],
-        achievements:["Achievements", "Trophy", "Stats", "Milestones", "Revenge", "ilickft"],
+        achievements:["Achievements", "Achivement", "Achivements", "Trophy", "Stats", "Milestones", "Revenge", "ilickft", "Badges"],
+        wordFilter:["Word filter", "Spoiler", "Spam", "Block words", "Regex", "Mute words", "Filter"],
+        unreadJump:["Unread", "Mentions", "Inbox", "Notifications", "Jump", "Pings"],
+        quickReplies:["Quick reply", "Snippets", "Templates", "Macros", "Reply", "Saved replies"],
+        invitePreview:["Invite", "Inspect invite", "discord.gg", "Server preview", "Member count"],
+        smoothAnimations:["Animations", "Smooth", "Snappy", "Speed", "FPS", "Transitions", "Spring", "Duration"],
         serverEmojiBrowser:["Server emojis", "Server stickers", "Emoji browser", "Save all emojis", "Guild emojis"]};
     function searchFold(text) {
         let out = String(text || "").toLowerCase();
@@ -1706,7 +1763,7 @@
         if (cached && cached.key === key) return cached.ids;
         const words = searchFold(query).split(/\s+/).filter(Boolean), ids = new Set();
         featureSearch.rows.forEach(row => {
-            const texts = [row.title, row.hint, row.page, row.group].concat(FEATURE_KEYWORDS[row.key] || []).filter(Boolean);
+            const texts = [row.key, row.title, row.hint, row.page, row.group].concat(FEATURE_KEYWORDS[row.key] || []).filter(Boolean);
             const haystack = searchFold(texts.map(text => tr(text) + " " + text).join(" "));
             if (words.every(word => haystack.indexOf(word) >= 0)) ids.add(row.id);
         });
@@ -1740,13 +1797,21 @@
         const props = {placeholder:label, accessibilityLabel:label, value:query, onChange:setFeatureSearch, autoCorrect:false, autoCapitalize:"none", returnKeyType:"search"};
         const field = SearchField ? el(SearchField, props) : ui.TextInput ? el(ui.TextInput, props) :
             el(RN.TextInput, Object.assign({}, props, {onChangeText:setFeatureSearch, style:{fontSize:16, padding:12}}));
-        const none = !!query.trim() && !featureMatches(query).size;
+        const matches = query.trim() ? featureMatches(query) : null;
+        const none = !!matches && !matches.size;
         const text = (value, variant, color, fallback) => Text ? el(Text, {variant, color, style:{textAlign:"center"}}, value) : el(RN.Text, {style:[fallback, {textAlign:"center"}]}, value);
         // Called directly (not as its own component), so the header keeps the same hooks whether the card shows or not.
         const setup = starterCard();
+        const Press = RN.Pressable || RN.TouchableOpacity || RN.View;
         return el(RN.View, {style:{paddingTop:12, paddingBottom:4}},
             query.trim() ? null : setup,
             field,
+            matches && matches.size ? el(RN.View, {key:"matchbar", style:{flexDirection:"row", alignItems:"center", justifyContent:"space-between", paddingHorizontal:6, paddingTop:8}},
+                Text ? el(Text, {variant:"text-xs/semibold", color:"text-muted"}, pl(matches.size, "{n} match found", "{n} matches found")) :
+                    el(RN.Text, {style:{color:"#949ba4", fontSize:12, fontWeight:"600"}}, pl(matches.size, "{n} match found", "{n} matches found")),
+                el(Press, {onPress:() => setFeatureSearch(""), accessibilityRole:"button"},
+                    Text ? el(Text, {variant:"text-xs/semibold", color:"text-brand"}, tr("Clear")) :
+                        el(RN.Text, {style:{color:"#5865f2", fontSize:12, fontWeight:"600"}}, tr("Clear")))) : null,
             none ? el(RN.View, {key:"none", style:{alignItems:"center", gap:6, paddingTop:40, paddingBottom:24}, accessibilityLiveRegion:"polite"},
                 popIn("none", el(RN.View, {style:[s.badge, {marginBottom:6}]}, el(bcIcon(7826, "MagnifyingGlassIcon"), {size:"md"}))),
                 text(tr("No features found"), "text-md/semibold", "text-strong", {color:"#f2f3f5", fontSize:16, fontWeight:"600"}),
@@ -1858,6 +1923,23 @@
         setSetting("pinnedFeatures", keys.join(","));
         featureListChanged();
     }
+    function recentFeatureKeys() {
+        const text = settings.recentFeatures || "";
+        return text ? text.split(",").filter(k => features[k] && owns(FEATURE_ICONS, k)) : [];
+    }
+    function toggleFeatureCategoryExpand(group) {
+        animateLayout(); haptic("SELECTION");
+        if (featureList.expanded.has(group)) featureList.expanded.delete(group);
+        else featureList.expanded.add(group);
+        featureListChanged();
+    }
+    function toggleAllFeatureCategories() {
+        animateLayout(); haptic("SELECTION");
+        const allOpen = FEATURE_GROUPS.every(([g]) => featureList.expanded.has(g));
+        if (allOpen) featureList.expanded.clear();
+        else FEATURE_GROUPS.forEach(([g]) => featureList.expanded.add(g));
+        featureListChanged();
+    }
     function setFeatureFilterStatus(status) {
         if (featureList.status === status) return;
         animateLayout(); haptic("SELECTION");
@@ -1876,8 +1958,8 @@
         clean:["hideUpsells", "hideCosmetics", "reduceAnimations", "cleanChannels", "cleanLinks", "hideBlocked", "quietReplies", "hideSystemMessages", "disableStickerAutopreview", "cleanComposer"],
         power:["viewRaw", "localBookmarks", "partialCopy", "messageTimestamps", "roleMembers", "saveMediaAssets", "serverInfo", "expandBar", "voiceDownload", "whoReacted", "alwaysDeveloperMode", "copyEmbeds", "creationDate", "pinDMs", "revealMaskedLinks"]
     };
-    const RELOAD_REQUIRED_KEYS = new Set(["systemFont", "systemEmoji", "platformSpoof", "experiments", "landscapeFull", "performanceBoost", "appIcons", "iconPacks", "materialYou", "customThemes", "nitroThemes"]);
-    const CHAT_REFRESH_FEATURES = new Set(["hideCosmetics", "bypassGates", "hideSystemMessages", "messageTimestamps", "disableStickerAutopreview", "revealMaskedLinks", "keywordAlerts", "pastelize", "staffTag", "timeoutDuration", "performanceBoost", "showMeYourName", "noteIndicators"]);
+    const RELOAD_REQUIRED_KEYS = new Set(["systemFont", "systemEmoji", "platformSpoof", "experiments", "landscapeFull", "performanceBoost", "appIcons", "iconPacks", "materialYou", "customThemes", "nitroThemes", "noHandsfree", "inAppBranding"]);
+    const CHAT_REFRESH_FEATURES = new Set(["hideCosmetics", "bypassGates", "hideSystemMessages", "messageTimestamps", "disableStickerAutopreview", "revealMaskedLinks", "keywordAlerts", "pastelize", "staffTag", "timeoutDuration", "performanceBoost", "showMeYourName", "noteIndicators", "wordFilter"]);
     function refreshOpenChats() {
         chatStreamVersion++;
         try {
@@ -2045,26 +2127,7 @@
             starOn:FEATURE_BAR_DARK.starOn,
             eyeIcon:{color:c.ICON_BRAND || c.TEXT_BRAND}, eyeOffIcon:{color:c.ICON_MUTED || c.TEXT_MUTED}, starIcon:FEATURE_BAR_DARK.starIcon}), FEATURE_BAR_DARK);
     }
-    function openCategorySheet() {
-        const ui = reviewUI();
-        const opts = [{label:tr("All categories") + (featureList.category === "all" ? " \u2713" : ""), IconComponent:bcIcon(19684, "PuzzlePieceIcon"),
-            onPress:() => setFeatureFilterCategory("all")}];
-        FEATURE_GROUPS.forEach(([group, label, iconId, iconName]) => {
-            const list = featureGroups && featureGroups[group] || [];
-            if (!list.length) return;
-            const cOn = list.filter(k => settings[k]).length;
-            const active = featureList.category === group;
-            opts.push({
-                label:tr(label) + " (" + cOn + "/" + list.length + ")" + (active ? " \u2713" : ""),
-                IconComponent:bcIcon(iconId, iconName),
-                onPress:() => setFeatureFilterCategory(active ? "all" : group)
-            });
-        });
-        if (!openSimpleSheet("BettercordCategorySheet", tr("Filter by category"), opts)) {
-            setFeatureFilterCategory("all");
-        }
-    }
-    // Single-row compact toolbar directly under the search bar: status pills + Category picker + Edit button.
+    // Two-row compact toolbar directly under the search bar: status/utility pills + direct 1-tap category pills.
     function FeatureFilterBar() {
         useFeatureSearch(); useSettings();
         const s = useFeatureBarStyles();
@@ -2074,8 +2137,10 @@
         const keys = Object.keys(FEATURE_ICONS).filter(key => features[key]);
         const onCount = keys.filter(key => settings[key]).length;
         const pinCount = pinnedFeatureKeys().length;
+        const recentCount = recentFeatureKeys().length;
+        const newCount = keys.filter(key => NEW_FEATURES.has(key)).length;
         const riskyCount = keys.filter(key => !!RISKY_FEATURES[key]).length;
-        const catEntry = featureList.category !== "all" ? FEATURE_GROUPS.find(g => g[0] === featureList.category) : null;
+        const allExpanded = FEATURE_GROUPS.every(([g]) => featureList.expanded.has(g));
         const chip = (key, label, active, onPress, Icon) => el(Press, {key, onPress, accessibilityRole:"button", accessibilityState:{selected:active}, style:active ? s.filterActive : s.filterChip},
             Icon ? el(Icon, {size:"xxs", color:active ? "#ffffff" : undefined}) : null,
             Text ? el(Text, {variant:"text-xs/semibold", color:active ? "always-white" : "text-strong", style:active ? {color:"#ffffff"} : undefined}, label) :
@@ -2083,13 +2148,24 @@
         const pills = [
             chip("st-all", tr("All ({n})", {n:keys.length}), featureList.status === "all" && featureList.category === "all", () => { featureList.category = "all"; setFeatureFilterStatus("all"); }),
             chip("st-on", tr("On ({n})", {n:onCount}), featureList.status === "on", () => setFeatureFilterStatus(featureList.status === "on" ? "all" : "on"), bcIcon(7897, "CheckmarkSmallIcon")),
+            recentCount > 0 ? chip("st-rec", tr("Recent ({n})", {n:recentCount}), featureList.status === "recent", () => setFeatureFilterStatus(featureList.status === "recent" ? "all" : "recent"), bcIcon(6032, "ClockIcon")) : null,
+            newCount > 0 ? chip("st-new", tr("New ({n})", {n:newCount}), featureList.status === "new", () => setFeatureFilterStatus(featureList.status === "new" ? "all" : "new"), bcIcon(13355, "SparklesIcon")) : null,
             pinCount > 0 ? chip("st-pin", tr("Starred ({n})", {n:pinCount}), featureList.status === "pinned", () => setFeatureFilterStatus(featureList.status === "pinned" ? "all" : "pinned"), bcIcon(10183, "StarIcon")) : null,
             riskyCount > 0 ? chip("st-risk", tr("Account Risk ({n})", {n:riskyCount}), featureList.status === "risky", () => setFeatureFilterStatus(featureList.status === "risky" ? "all" : "risky"), bcIcon(8160, "WarningIcon")) : null,
-            chip("cat-pick", catEntry ? tr(catEntry[1]) + " \u25be" : tr("Category") + " \u25be", !!catEntry, openCategorySheet, catEntry ? bcIcon(catEntry[2], catEntry[3]) : undefined),
+            featureList.status === "all" && featureList.category === "all" && !featureSearch.query.trim() ?
+                chip("act-exp", tr(allExpanded ? "Collapse all" : "Expand all"), allExpanded, toggleAllFeatureCategories, bcIcon(10560, "ChevronSmallDownIcon")) : null,
             chip("act-edit", tr(edit ? "Done" : "Edit"), edit, () => setFeatureEdit(!edit), edit ? bcIcon(7897, "CheckmarkSmallIcon") : bcIcon(10901, "PencilIcon"))
         ];
+        const catPills = FEATURE_GROUPS.map(([group, label, iconId, iconName]) => {
+            const list = featureGroups && featureGroups[group] || [];
+            if (!list.length) return null;
+            const cOn = list.filter(k => settings[k]).length;
+            const active = featureList.category === group;
+            return chip("cat-" + group, cOn ? tr(label) + " (" + cOn + ")" : tr(label), active, () => setFeatureFilterCategory(active ? "all" : group), bcIcon(iconId, iconName));
+        });
         return el(RN.View, {key:"filters"},
-            el(Scroll, {horizontal:true, showsHorizontalScrollIndicator:false, contentContainerStyle:[s.chipRow, {paddingBottom:6}]}, pills.filter(Boolean)));
+            el(Scroll, {horizontal:true, showsHorizontalScrollIndicator:false, contentContainerStyle:[s.chipRow, {paddingBottom:2}]}, pills.filter(Boolean)),
+            el(Scroll, {horizontal:true, showsHorizontalScrollIndicator:false, contentContainerStyle:[s.chipRow, {paddingTop:6, paddingBottom:6}]}, catPills.filter(Boolean)));
     }
     function FeatureListBar() { return null; }
     // A row's star (pin) and eye (hide) controls while editing.
@@ -2123,16 +2199,19 @@
             if (!React || !List) return null;
             if (!header) header = el(RN.View, {key:"bettercord-header"}, el(SafeModeBanner, {key:"safemode"}), el(ReloadBanner, {key:"reload"}), el(FeatureSearchBar, {key:"search"}), el(FeatureFilterBar, {key:"filters"}), el(FeatureListBar, {key:"bar"}));
             const query = featureSearch.query.trim(), ids = query ? featureMatches(query) : null, edit = featureList.edit;
-            const hidden = hiddenFeatureKeys(), pinned = pinnedFeatureKeys(), open = featureList.open;
+            const hidden = hiddenFeatureKeys(), pinned = pinnedFeatureKeys(), recent = recentFeatureKeys(), open = featureList.open;
             const st = featureList.status, cat = featureList.category;
-            const onSig = st === "on" || st === "off" ? Object.keys(FEATURE_ICONS).filter(k => settings[k]).join(",") : "";
-            const signature = (edit ? "e" : "v") + "|" + (query ? "q" : "") + "|" + st + "|" + cat + "|" + hidden.join(",") + "|" + pinned.join(",") + "|" + (open ? 1 : 0) + "|" + onSig;
+            const expSig = !edit && !ids && st === "all" && cat === "all" ? Array.from(featureList.expanded).sort().join(",") : "*";
+            const onSig = st === "on" || st === "off" || (useAccordion && featureList.expanded.size > 0) ? Object.keys(FEATURE_ICONS).filter(k => settings[k]).join(",") : "";
+            const signature = (edit ? "e" : "v") + "|" + (query ? "q" : "") + "|" + st + "|" + cat + "|" + expSig + "|" + hidden.join(",") + "|" + pinned.join(",") + "|" + (st === "recent" ? recent.join(",") : "") + "|" + (open ? 1 : 0) + "|" + onSig;
             if (built && built.signature === signature && built.ids === ids) return el(List, {node:built.node});
             const matchesFilter = id => {
                 const k = keyOf[id];
                 if (ids && !ids.has(id)) return false;
                 if (st === "on" && !settings[k]) return false;
                 if (st === "off" && settings[k]) return false;
+                if (st === "recent" && recent.indexOf(k) < 0) return false;
+                if (st === "new" && !NEW_FEATURES.has(k)) return false;
                 if (st === "pinned" && pinned.indexOf(k) < 0) return false;
                 if (st === "risky" && !RISKY_FEATURES[k]) return false;
                 return true;
@@ -2144,13 +2223,28 @@
                 if (pinIds.length) sections.push(section("Favorites", pinIds));
             }
             const groupKeyByLabel = {Messages:"messages", Sending:"sending", People:"people", Servers:"servers", Appearance:"appearance", Quests:"quests", Advanced:"advanced"};
-            groups.forEach(([label, list]) => {
-                if (cat !== "all" && groupKeyByLabel[label] !== cat) return;
-                let shown = list.filter(matchesFilter);
-                if (edit) shown = shown.map(id => "BETTERCORD_EDIT_" + keyOf[id]);
-                else if (!ids && st === "all" && cat === "all" && hidden.length) shown = shown.filter(id => hidden.indexOf(keyOf[id]) < 0);
-                if (shown.length) sections.push(section(label, shown));
-            });
+            const useAccordion = !edit && !ids && st === "all" && cat === "all";
+            if (useAccordion) {
+                const catRows = [];
+                groups.forEach(([label, list]) => {
+                    const gKey = groupKeyByLabel[label];
+                    const visible = hidden.length ? list.filter(id => hidden.indexOf(keyOf[id]) < 0) : list;
+                    if (!visible.length) return;
+                    if (featureList.expanded.has(gKey)) {
+                        sections.push(section(label, ["BETTERCORD_CAT_" + gKey].concat(visible)));
+                    } else {
+                        catRows.push("BETTERCORD_CAT_" + gKey);
+                    }
+                });
+                if (catRows.length) sections.push(section("Categories", catRows));
+            } else {
+                groups.forEach(([label, list]) => {
+                    if (cat !== "all" && groupKeyByLabel[label] !== cat) return;
+                    let shown = list.filter(matchesFilter);
+                    if (edit) shown = shown.map(id => "BETTERCORD_EDIT_" + keyOf[id]);
+                    if (shown.length) sections.push(section(label, shown));
+                });
+            }
             if (!edit && !ids && st === "all" && cat === "all" && hidden.length) {
                 const rows = ["BETTERCORD_HIDDEN_TOGGLE"];
                 if (open) {
@@ -2566,6 +2660,11 @@
         toggle("messages", "messageLinkPreview", "Preview Discord message links", "Hold messages with discord.com/channels/... links to read the linked message or jump to it.");
         withOptions("servers", "favoriteChannels", "BETTERCORD_FAVORITECHANNELS", "Pinned favorite channels", "Star any channel from its hold menu into a 1-tap Favorite Channels list.", "Favorite channels", FavoriteChannelsSettings);
         withOptions("servers", "achievements", "BETTERCORD_ACHIEVEMENTS", "Discord Achievements", "Client-side milestones and unlock toasts as you chat, react, and use Bettercord. Inspired by ilickft (Revenge).", "Achievements", AchievementsSettings);
+        withOptions("messages", "wordFilter", "BETTERCORD_WORDFILTER", "Spoiler & spam word filter", "Automatically hides or spoiler-blurs incoming messages matching your filter words.", "Word filter", WordFilterSettings);
+        withOptions("servers", "unreadJump", "BETTERCORD_UNREADJUMP", "Unread & mentions inbox", "Browse all channels and DMs with unread mentions or messages and jump in one tap.", "Unread inbox", UnreadJumpSettings);
+        withOptions("messages", "quickReplies", "BETTERCORD_QUICKREPLIES", "Quick reply snippets", "Save reusable reply templates and send or insert them from any message hold menu.", "Quick replies", QuickRepliesSettings);
+        toggle("servers", "invitePreview", "Invite link inspector", "Hold any message with a discord.gg invite link to inspect server details before joining.");
+        withOptions("appearance", "smoothAnimations", "BETTERCORD_SMOOTHANIMATIONS", "Animation speed & smoothness", "Scale Discord's UI transition speeds from instant to snappy or silky smooth.", "Animation speed", SmoothAnimationsSettings);
         toggle("servers", "serverEmojiBrowser", "Browse & save server emojis", "Adds Browse emojis & stickers to any server hold menu with search and download.");
         withOptions("appearance", "inAppBranding", "BETTERCORD_INAPPBRANDING", "Custom in-app branding", "Customize Bettercord's Settings title, Hub wordmark, and optional chat input placeholder.", "In-app branding", InAppBrandingSettings);
         withOptions("people", "reviewDB", "BETTERCORD_REVIEWDB", "User and server reviews", "Read and write ReviewDB reviews on profiles and servers.", "Reviews", ReviewSettings);
@@ -2609,6 +2708,22 @@
         route(P, "Features", sections, undefined, bcIcon(19684, "PuzzlePieceIcon", icon));
         // Edit list: each feature again, with an eye instead of its switch; tapping the row hides or shows it too.
         const keyOf = {};
+        FEATURE_GROUPS.forEach(([gKey, gLabel, gIconId, gIconName]) => {
+            next["BETTERCORD_CAT_" + gKey] = { type: "pressable", parent: P, unsearchable: true, IconComponent: bcIcon(gIconId, gIconName, icon),
+                useTitle: () => { useLanguage(); return tr(gLabel); },
+                useDescription: () => {
+                    useSettings();
+                    const gList = featureGroups && featureGroups[gKey] || [];
+                    const gOn = gList.filter(k => settings[k]).length;
+                    return tr("{on} of {total} turned on", {on:gOn, total:gList.length});
+                },
+                onPress: () => toggleFeatureCategoryExpand(gKey),
+                useTrailing: () => {
+                    useFeatureSearch();
+                    const Chevron = bcIcon(10560, "ChevronSmallDownIcon");
+                    return el(RN.View, {style:{transform:[{rotate:featureList.expanded.has(gKey) ? "180deg" : "0deg"}]}}, el(Chevron, {size:"sm"}));
+                } };
+        });
         featureSearch.rows.forEach(row => {
             keyOf[row.id] = row.key;
             const key = row.key, title = row.title, hint = row.hint;
@@ -8734,6 +8849,7 @@
         if (info || settings[k.source] === "file") choices.push(["file", font ? tr("Imported font") : tr("Imported emoji font"),
             info ? fileLabel : tr("The file is missing. Import it again."), rowIcon(9125, "PaperIcon")]);
         const groups = [
+            el(ReloadBanner, {key:"reload"}),
             on ? null : offCard("status", bcIcon(font ? 18299 : 14089, font ? "LettersIcon" : "ChatSmileIcon"), owner),
             // Only a choice once there's a file to choose; before that the phone's look is simply what's used.
             info || settings[k.source] === "file" ? radioGroup(ui, "source", font ? "Font to use" : "Emojis to use", k.source, on, choices, true) : null,
@@ -14082,6 +14198,7 @@
     // given, and every settings route node, BETTERCORD_PLUGINS too, is one of that navigator's screens (15736
     // getSettingScreens), so Back goes to Discord's settings like when you open Bettercord from there.
     function openSettings(target) {
+        ensureFiles();
         // Ensure SettingsRendererConfig (15602) and SettingListRenderer (15733) are initialized before
         // opening SettingsNavigator so BETTERCORD_PLUGINS is registered even on first tap after app restart
         // and SettingsList is non-null so the page never renders a blank black screen (#58).
@@ -18378,6 +18495,7 @@
             text(tr("Couldn't install the theme"), "text-sm/semibold", "text-feedback-critical", {color:"#f23f43", fontSize:14, fontWeight:"600"}),
             text(customThemes.error, "text-xs/medium", "text-muted", {color:"#949ba4", fontSize:12})) : null;
         const groups = [
+            el(ReloadBanner, {key:"reload"}),
             on ? null : offCard("status", bcIcon(17976, "EyeDropperIcon"), "customThemes"),
             gallery,
             el(Group, {key:"install", title:tr("Add from link"), description:tr("Downloads the theme once and keeps it on this phone.")},
@@ -18816,6 +18934,7 @@
             bettercordSegmented({key:"tintSeg", value:settings.materialYouTint, disabled:!on, onChange:value => setSetting("materialYouTint", value),
                 items:[{value:"subtle", label:tr("Subtle")}, {value:"balanced", label:tr("Balanced")}, {value:"vivid", label:tr("Vivid")}]}));
         const groups = [
+            el(ReloadBanner, {key:"reload"}),
             on ? null : offCard("status", bcIcon(17885, "PaintPaletteIcon"), "materialYou"),
             overridden ? statusCard("override", "Your custom theme's colors show instead. Pick Discord's colors in Custom themes to see these.",
                 {title:tr("A custom theme is in use"), IconComponent:bcIcon(17976, "EyeDropperIcon")}) : null,
@@ -19632,6 +19751,7 @@
         const RetryButton = stuck ? inspectedExport(5926, "Button") : null;
         const retry = () => { haptic("SELECTION"); iconPacks.treeTries.delete(active.id); iconPacksFetchTree(active); notify("iconPacks"); };
         const groups = [
+            el(ReloadBanner, {key:"reload"}),
             on ? null : offCard("status", bcIcon(12992, "ImageSparkleIcon"), "iconPacks"),
             stuck ? statusCard("status", "Can't reach the internet right now. Try again in a moment.", {title:active.name, IconComponent:bcIcon(12992, "ImageSparkleIcon"),
                 trailing:RetryButton ? el(RetryButton, {text:tr("Retry"), size:"sm", variant:"secondary", onPress:retry}) : null}) : null,
@@ -19964,8 +20084,10 @@
         if (!params || typeof params !== "object") return orig.call(self, params);
         const blockedActive = features.hideBlocked && enabled("hideBlocked") && (settings.hideBlockedBlocked || settings.hideBlockedIgnored || settings.hideBlockedReplies);
         const sysActive = features.hideSystemMessages && enabled("hideSystemMessages") && (settings.hideSystemMessagesJoin || settings.hideSystemMessagesBoost || settings.hideSystemMessagesPin || settings.hideSystemMessagesThread || settings.hideSystemMessagesPoll);
+        const wordActive = features.wordFilter && enabled("wordFilter") && !!wordFilterTerms().length;
         const ver = (blockedActive ? "b" + hideBlocked.version + ":" + (settings.hideBlockedBlocked ? 1 : 0) + (settings.hideBlockedIgnored ? 1 : 0) + (settings.hideBlockedReplies ? 1 : 0) : "") +
             "|s" + (sysActive ? (settings.hideSystemMessagesJoin ? 1 : 0) + "" + (settings.hideSystemMessagesBoost ? 1 : 0) + (settings.hideSystemMessagesPin ? 1 : 0) + (settings.hideSystemMessagesThread ? 1 : 0) + (settings.hideSystemMessagesPoll ? 1 : 0) : "") +
+            "|w" + (wordActive ? settings.wordFilterMode + ":" + wordFilterTerms().length : "") +
             "|c" + chatStreamVersion;
         const mgr = params.chatManager;
         let force = false;
@@ -19974,7 +20096,7 @@
             mgr.__bettercordHideBlockedVer = ver;
         }
         const messages = params.messages;
-        if ((!blockedActive && !sysActive) || !messages || typeof messages.forEach !== "function") {
+        if ((!blockedActive && !sysActive && !wordActive) || !messages || typeof messages.forEach !== "function") {
             if (!force) return orig.call(self, params);
             return orig.call(self, Object.assign({}, params, {forceRender:true}));
         }
@@ -19983,6 +20105,12 @@
             return messages.forEach(function (msg, index, collection) {
                 if (blockedActive && hideBlockedShouldHide(msg)) return;
                 if (sysActive && hideSystemMessageShouldDropMsg(msg)) return;
+                if (wordActive && msg && typeof msg.content === "string" && wordFilterMatch(msg.content)) {
+                    wordFilterState.count++;
+                    patchHit("wordFilter");
+                    if (settings.wordFilterMode === "hide") return;
+                    msg = Object.assign({}, msg, {content:"||" + msg.content + "||"});
+                }
                 fn.call(thisArg, msg, index, collection);
             });
         };
@@ -26468,9 +26596,20 @@
         {id:"customizer", title:"Customizer", desc:"Enable 5 or more Bettercord patches at once.", special:"patches5", target:5},
         {id:"power_user", title:"Power User", desc:"Enable 15 or more Bettercord patches at once.", special:"patches15", target:15},
         {id:"link_cleaner", title:"Privacy Purist", desc:"Clean 10 tracking links with Clean tracking links.", special:"cleanLinks10", target:10},
+        {id:"dedicated", title:"Dedicated", desc:"Send 500 messages across servers or DMs.", stat:"messages", target:500},
+        {id:"theme_stylist", title:"Theme Stylist", desc:"Enable Pitch-black AMOLED, Custom themes, or Material You.", special:"themeOn", target:1},
+        {id:"bookmark_collector", title:"Bookmark Collector", desc:"Save at least one message with Local message bookmarks.", special:"bookmarks1", target:1},
+        {id:"clean_chat", title:"Declutterer", desc:"Enable Hide Nitro upsells or Clean chat input buttons.", special:"cleanOn", target:1},
         {id:"completionist", title:"Trophy Hunter", desc:"Unlock 10 other Discord Achievements.", special:"unlocks10", target:10}
     ];
-    const achievementsState = {subscribed:false, filter:"all", lastVoiceChannel:"", unlocked:{}, stats:{messages:0, reactions:0, voiceJoins:0, edits:0, deletes:0}};
+    const achievementsState = {subscribed:false, filter:"all", lastVoiceChannel:"", saveTimer:null, unlocked:{}, stats:{messages:0, reactions:0, voiceJoins:0, edits:0, deletes:0}};
+    function achievementsSaveSoon() {
+        if (achievementsState.saveTimer) return;
+        achievementsState.saveTimer = later(() => {
+            achievementsState.saveTimer = null;
+            save();
+        }, 10000);
+    }
     function achievementsHasData() {
         return Object.keys(achievementsState.unlocked).length > 0 || Object.keys(achievementsState.stats).some(k => achievementsState.stats[k] > 0);
     }
@@ -26494,10 +26633,13 @@
             });
         }
     }
-    function achievementsValueFor(a) {
+    function achievementsValueFor(a, activePatches) {
         if (a.stat) return achievementsState.stats[a.stat] || 0;
-        if (a.special === "patches5" || a.special === "patches15") return Object.keys(features).filter(k => features[k] && settings[k]).length;
+        if (a.special === "patches5" || a.special === "patches15") return activePatches !== undefined ? activePatches : Object.keys(features).filter(k => features[k] && settings[k]).length;
         if (a.special === "cleanLinks10") return cleanLinksState.count || 0;
+        if (a.special === "themeOn") return (settings.amoledPreset || settings.customThemes || settings.materialYou) ? 1 : 0;
+        if (a.special === "bookmarks1") return localBookmarksMap ? localBookmarksMap.size : 0;
+        if (a.special === "cleanOn") return (settings.hideUpsells || settings.cleanComposer) ? 1 : 0;
         if (a.special === "unlocks10") return Object.keys(achievementsState.unlocked).filter(id => id !== "completionist").length;
         return achievementsState.unlocked[a.id] ? 1 : 0;
     }
@@ -26511,12 +26653,14 @@
     }
     function achievementsEvaluate(extra) {
         if (!enabled("achievements")) return;
-        let changed = false;
+        let changed = false, activePatches = null;
+        const getActive = () => activePatches === null ? (activePatches = Object.keys(features).filter(k => features[k] && settings[k]).length) : activePatches;
         ACHIEVEMENTS_LIST.forEach(a => {
             if (achievementsState.unlocked[a.id]) return;
             if (a.special === "nightOwl") { if (extra === "message" && new Date().getHours() < 4) changed = achievementsUnlock(a) || changed; return; }
             if (a.special === "earlyBird") { const hr = new Date().getHours(); if (extra === "message" && hr >= 5 && hr < 8) changed = achievementsUnlock(a) || changed; return; }
-            if (achievementsValueFor(a) >= a.target) changed = achievementsUnlock(a) || changed;
+            const val = (a.special === "patches5" || a.special === "patches15") ? achievementsValueFor(a, getActive()) : achievementsValueFor(a);
+            if (val >= a.target) changed = achievementsUnlock(a) || changed;
         });
         if (changed) { save(); notify("achievements"); }
     }
@@ -26530,7 +26674,7 @@
                 if (me && ev.message.author && String(ev.message.author.id) === me) {
                     achievementsState.stats.messages++;
                     achievementsEvaluate("message");
-                    save(); notify("achievements");
+                    achievementsSaveSoon();
                 }
             });
             d.subscribe("MESSAGE_UPDATE", ev => {
@@ -26539,14 +26683,16 @@
                 if (me && ev.message.author && String(ev.message.author.id) === me) {
                     achievementsState.stats.edits++;
                     achievementsEvaluate("edit");
-                    save(); notify("achievements");
+                    achievementsSaveSoon();
                 }
             });
             d.subscribe("MESSAGE_DELETE", ev => {
                 if (!enabled("achievements") || !ev) return;
+                const me = currentId();
+                if (me && ev.authorId && String(ev.authorId) !== me) return;
                 achievementsState.stats.deletes++;
                 achievementsEvaluate("delete");
-                save(); notify("achievements");
+                achievementsSaveSoon();
             });
             d.subscribe("MESSAGE_REACTION_ADD", ev => {
                 if (!enabled("achievements") || !ev) return;
@@ -26554,7 +26700,7 @@
                 if (me && String(ev.userId || "") === me) {
                     achievementsState.stats.reactions++;
                     achievementsEvaluate("reaction");
-                    save(); notify("achievements");
+                    achievementsSaveSoon();
                 }
             });
             d.subscribe("VOICE_STATE_UPDATE", ev => {
@@ -26566,7 +26712,7 @@
                     achievementsState.lastVoiceChannel = ch;
                     achievementsState.stats.voiceJoins++;
                     achievementsEvaluate("voice");
-                    save(); notify("achievements");
+                    achievementsSaveSoon();
                 } else if (!ch) {
                     achievementsState.lastVoiceChannel = "";
                 }
@@ -26577,15 +26723,17 @@
         useSettings("achievements");
         useLanguage();
         const ui = reviewUI();
-        const barStyle = useThemed("achBar", c => ({wrap:{height:8, borderRadius:999, backgroundColor:c.line, overflow:"hidden"}, fill:{height:8, borderRadius:999, backgroundColor:c.accent}}),
+        const barStyle = useThemed("achBar", c => ({wrap:{height:8, borderRadius:999, backgroundColor:c.BACKGROUND_MOD_SUBTLE || "#2b2d31", overflow:"hidden"}, fill:{height:8, borderRadius:999, backgroundColor:c.BACKGROUND_BRAND || "#5865f2"}}),
             {wrap:{height:8, borderRadius:999, backgroundColor:"#2b2d31", overflow:"hidden"}, fill:{height:8, borderRadius:999, backgroundColor:"#5865f2"}});
+        const on = enabled("achievements");
+        React.useEffect(() => { if (on) achievementsEvaluate(); }, [on]);
         if (!React || !RN) return null;
-        const on = enabled("achievements"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow;
         const [, rerender] = React.useState(0);
-        if (on) achievementsEvaluate();
         const unlockedCount = Object.keys(achievementsState.unlocked).length;
         const total = ACHIEVEMENTS_LIST.length;
         const pct = Math.round((unlockedCount / total) * 100);
+        const activePatches = Object.keys(features).filter(k => features[k] && settings[k]).length;
         const list = ACHIEVEMENTS_LIST.filter(a => {
             const done = !!achievementsState.unlocked[a.id];
             if (achievementsState.filter === "unlocked") return done;
@@ -26593,7 +26741,8 @@
             return true;
         });
         return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(10324, "TrophyIcon"), "achievements"),
+            el(Group, {key:"toggle"},
+                switchRow(Switch, "achievements", "Enable Discord Achievements", "Track local milestones and show unlock toasts.", rowIcon(10324, "TrophyIcon"))),
             statusCard("progress", tr("{done} of {total} unlocked ({pct}%)", {done:unlockedCount, total, pct}),
                 {title:tr("Achievement Progress"), IconComponent:bcIcon(10324, "TrophyIcon"), accent:on && unlockedCount > 0}),
             el(RN.View, {key:"barWrap", style:barStyle.wrap},
@@ -26603,7 +26752,7 @@
             el(Group, {key:"list", title:tr("Milestones")},
                 list.length ? list.map(a => {
                     const ts = achievementsState.unlocked[a.id];
-                    const cur = Math.min(a.target, achievementsValueFor(a));
+                    const cur = Math.min(a.target, achievementsValueFor(a, activePatches));
                     const sub = ts ? tr(a.desc) + " \u00b7 " + tr("Unlocked {date}", {date:new Date(ts).toLocaleDateString()}) :
                         tr(a.desc) + " (" + cur + "/" + a.target + ")";
                     return Row ? el(Row, {key:a.id, label:tr(a.title), subLabel:sub,
@@ -26621,11 +26770,278 @@
         ].filter(Boolean));
     }
 
+    // 74. Spoiler & Spam Word Filter (wordFilter): composes with #14561 hideBlockedChannelStream.
+    const wordFilterState = {count:0, cacheRaw:null, cacheTerms:[]};
+    function wordFilterTerms() {
+        const raw = String(settings.wordFilterWords || "");
+        if (wordFilterState.cacheRaw !== raw) {
+            wordFilterState.cacheRaw = raw;
+            wordFilterState.cacheTerms = raw.split(/[\n,]+/).map(s => s.trim().toLowerCase()).filter(s => s.length >= 2).slice(0, 100);
+        }
+        return wordFilterState.cacheTerms;
+    }
+    function wordFilterMatch(text) {
+        const terms = wordFilterTerms();
+        if (!terms.length || typeof text !== "string") return false;
+        const low = text.toLowerCase();
+        return terms.some(t => low.indexOf(t) >= 0);
+    }
+    function WordFilterSettings() {
+        useSettings("wordFilter");
+        useLanguage();
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("wordFilter"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        const [draft, setDraft] = React.useState(settings.wordFilterWords || "");
+        const terms = wordFilterTerms();
+        return settingsBody(ui, [
+            el(Group, {key:"toggle"},
+                switchRow(Switch, "wordFilter", "Enable Spoiler & spam word filter", "Filter matching messages locally in chat.", rowIcon(11224, "ShieldIcon"))),
+            statusCard("wf-stat", tr("{terms} terms active \u00b7 {hits} filtered this session", {terms:terms.length, hits:wordFilterState.count}),
+                {title:tr("Filter Status"), IconComponent:bcIcon(11224, "ShieldIcon"), accent:on && terms.length > 0}),
+            radioGroup(ui, "mode", "When a message matches", "wordFilterMode", on, [
+                ["spoiler", "Spoiler-blur message", "Wraps matching messages in ||spoilers|| so you can tap to reveal."],
+                ["hide", "Hide message completely", "Drops matching messages from chat without deleting them on Discord."]
+            ]),
+            el(Group, {key:"words", title:tr("Filtered words & phrases")},
+                el(RN.View, {style:{paddingHorizontal:12, paddingVertical:8}},
+                    inputWithButton(ui, "wf-in", {value:draft, label:tr("Comma or newline separated words"), multiline:true, editable:on, isDisabled:!on,
+                        placeholder:"spoilers, nitro free, @airdrop"}, text => setDraft(String(text || "")), "Save", () => {
+                        setSetting("wordFilterWords", draft);
+                        reviewToast(ui, "Word filter saved", bcIcon(7930, "CircleCheckIcon"));
+                    }, !on))),
+            footnote("note", "Matches are case-insensitive and checked locally on your phone.")
+        ].filter(Boolean));
+    }
+
+    // 75. Unread & Mentions Inbox (unreadJump): #7015 ReadStateStore + #5155 ChannelStore + #5177 GuildStore + #1099 transitionTo.
+    function unreadJumpCollect() {
+        const items = [];
+        try {
+            const rs = inspectedExport(7015, "default");
+            const cs = inspectedExport(5155, "default");
+            const gs = inspectedExport(5177, "default");
+            if (!rs || !cs) return items;
+            const seen = new Set();
+            const addChannel = ch => {
+                if (!ch || !ch.id || seen.has(ch.id)) return;
+                seen.add(ch.id);
+                const mentions = typeof rs.getMentionCount === "function" ? (rs.getMentionCount(ch.id) || 0) : 0;
+                const unread = typeof rs.hasUnread === "function" ? !!rs.hasUnread(ch.id) : false;
+                if (!unread && !mentions) return;
+                const g = ch.guild_id && gs && typeof gs.getGuild === "function" ? gs.getGuild(ch.guild_id) : null;
+                items.push({
+                    id:ch.id, guildId:ch.guild_id || "@me",
+                    name:ch.name ? "#" + ch.name : tr("Direct Message"),
+                    guildName:g ? g.name : tr("Direct Messages"),
+                    mentions
+                });
+            };
+            if (typeof cs.getSortedPrivateChannels === "function") (cs.getSortedPrivateChannels() || []).slice(0, 40).forEach(addChannel);
+            if (gs && typeof gs.getGuilds === "function" && typeof cs.getMutableGuildChannelsForGuild === "function") {
+                Object.keys(gs.getGuilds() || {}).slice(0, 60).forEach(gid => {
+                    const map = cs.getMutableGuildChannelsForGuild(gid);
+                    if (map && typeof map === "object") Object.values(map).forEach(addChannel);
+                });
+            }
+            items.sort((a, b) => (b.mentions - a.mentions) || a.guildName.localeCompare(b.guildName));
+        } catch (e) { dlog("W", "unreadJump", e); }
+        return items.slice(0, 40);
+    }
+    function UnreadJumpSettings() {
+        useSettings("unreadJump");
+        useLanguage();
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("unreadJump"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow;
+        const [, rerender] = React.useState(0);
+        const list = on ? unreadJumpCollect() : [];
+        return settingsBody(ui, [
+            el(Group, {key:"toggle"},
+                switchRow(Switch, "unreadJump", "Enable Unread & mentions inbox", "Browse unread @mentions and channels in one place.", rowIcon(10996, "BellIcon"))),
+            statusCard("uj-stat", pl(list.length, "{n} unread channel", "{n} unread channels"),
+                {title:tr("Unread & Mentions"), IconComponent:bcIcon(10996, "BellIcon"), accent:on && list.length > 0}),
+            actionRow(ui, "uj-refresh", "Refresh inbox", "Re-scan servers and DMs for unread mentions.", () => rerender(n => n + 1), !on),
+            el(Group, {key:"list", title:tr("Unread channels")},
+                list.length ? list.map(item => Row ? el(Row, {key:item.id, label:item.name,
+                    subLabel:item.mentions ? tr("{guild} \u00b7 {n} mentions", {guild:item.guildName, n:item.mentions}) : item.guildName,
+                    icon:rowIcon(item.mentions ? 8087 : 8069, item.mentions ? "AtIcon" : "ChatIcon"), arrow:true,
+                    onPress:() => {
+                        try {
+                            const nav = inspectedExport(1099, "transitionTo");
+                            if (typeof nav === "function") { patchHit("unreadJump"); nav("/channels/" + item.guildId + "/" + item.id); }
+                        } catch (e) { dlog("W", "unreadJump", e); }
+                    }}) : null) : (Row ? el(Row, {key:"empty", label:tr("All caught up")}) : null))
+        ].filter(Boolean));
+    }
+
+    // 76. Quick Reply Snippets (quickReplies): #12633 MessageLongPressActionSheet + #8660 sendMessage / #9004 DraftActions.
+    function quickRepliesParse() {
+        return String(settings.quickRepliesList || "").split("\n").map(line => {
+            const idx = line.indexOf("::");
+            if (idx < 0) return null;
+            const title = line.slice(0, idx).trim(), body = line.slice(idx + 2).trim();
+            return title && body ? {title, body} : null;
+        }).filter(Boolean).slice(0, 25);
+    }
+    function quickRepliesSheet(orig, self, args) {
+        const tree = orig.apply(self, args), props = args[0], msg = props && props.message;
+        const chId = msg && msg.channel_id;
+        const list = enabled("quickReplies") && React && tree && chId ? quickRepliesParse() : [];
+        if (!list.length) return tree;
+        return sheetAddRow(tree, props, "bettercord-quick-reply", tr("Quick reply"), bcIcon(8069, "ChatIcon"), () => {
+            const opts = list.map(s => ({
+                label:s.title,
+                IconComponent:bcIcon(6021, "SendMessageIcon"),
+                onPress:() => {
+                    patchHit("quickReplies");
+                    if (settings.quickRepliesSend) {
+                        const actions = inspectedExport(8660, "default");
+                        if (actions && typeof actions.sendMessage === "function") {
+                            Promise.resolve(actions.sendMessage(chId, {content:s.body, tts:false, invalidEmojis:[], validNonShortcutEmojis:[]})).catch(() => {});
+                        }
+                    } else {
+                        const da = inspectedExport(9004, "default");
+                        const fn = da && (da.saveDraft || da.changeDraft);
+                        if (typeof fn === "function") fn(chId, s.body, 0);
+                        reviewToast(reviewUI(), "Inserted snippet into draft", bcIcon(7930, "CircleCheckIcon"));
+                    }
+                }
+            }));
+            openSimpleSheet("BettercordQuickReply", tr("Choose quick reply"), opts);
+        });
+    }
+    function QuickRepliesSettings() {
+        useSettings("quickReplies");
+        useLanguage();
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("quickReplies"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        const [draft, setDraft] = React.useState(settings.quickRepliesList || "");
+        const list = quickRepliesParse();
+        return settingsBody(ui, [
+            el(Group, {key:"toggle"},
+                switchRow(Switch, "quickReplies", "Enable Quick reply snippets", "Add saved reply templates to message hold menus.", rowIcon(8069, "ChatIcon"))),
+            el(Group, {key:"opts", title:tr("Behavior")},
+                switchRow(Switch, "quickRepliesSend", "Send immediately on tap", "Off inserts the snippet into your draft box first.", rowIcon(6021, "SendMessageIcon"))),
+            el(Group, {key:"snips", title:tr("Saved snippets ({n})", {n:list.length})},
+                el(RN.View, {style:{paddingHorizontal:12, paddingVertical:8}},
+                    inputWithButton(ui, "qr-in", {value:draft, label:tr("One per line: Title::Message text"), multiline:true, editable:on, isDisabled:!on,
+                        placeholder:"Title::Reply text"}, text => setDraft(String(text || "")), "Save", () => {
+                        setSetting("quickRepliesList", draft);
+                        reviewToast(reviewUI(), "Snippets saved", bcIcon(7930, "CircleCheckIcon"));
+                    }, !on))),
+            footnote("note", "Hold any message in chat and tap Quick reply to use your saved snippets.")
+        ].filter(Boolean));
+    }
+
+    // 77. Invite Link Inspector (invitePreview): #12633 MessageLongPressActionSheet + /api/v9/invites/<code>.
+    const INVITE_RX = /(?:discord\.gg|discord(?:app)?\.com\/invite)\/([A-Za-z0-9-]{2,32})/i;
+    function invitePreviewSheet(orig, self, args) {
+        const tree = orig.apply(self, args), props = args[0], msg = props && props.message;
+        const m = enabled("invitePreview") && React && tree && msg && typeof msg.content === "string" ? INVITE_RX.exec(msg.content) : null;
+        if (!m) return tree;
+        const code = m[1];
+        return sheetAddRow(tree, props, "bettercord-invite-inspect", tr("Inspect invite"), bcIcon(6027, "CircleInformationIcon"), () => {
+            patchHit("invitePreview");
+            const ui = reviewUI();
+            fetch("https://discord.com/api/v9/invites/" + encodeURIComponent(code) + "?with_counts=true&with_expiration=true")
+                .then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
+                .then(data => {
+                    const g = data && data.guild;
+                    const name = g && g.name ? g.name : tr("Unknown server");
+                    const lines = [
+                        tr("Members: {total} ({online} online)", {total:data.approximate_member_count || "?", online:data.approximate_presence_count || "?"}),
+                        data.channel && data.channel.name ? tr("Channel: #{name}", {name:data.channel.name}) : null,
+                        g && g.description ? g.description : null
+                    ].filter(Boolean).join("\n");
+                    if (ui.alerts && typeof ui.alerts.show === "function") ui.alerts.show({title:name + " (discord.gg/" + code + ")", body:lines, confirmText:tr("OK")});
+                    else if (RN && RN.Alert) RN.Alert.alert(name, lines);
+                })
+                .catch(() => reviewToast(ui, "Invite expired or invalid", bcIcon(8160, "WarningIcon")));
+        });
+    }
+
+    // 78. Animation Speed & Smoothness (smoothAnimations): hooks RN.Animated & RN.LayoutAnimation on #17.
+    const smoothAnimState = {hooked:false};
+    function instrumentSmoothAnimations(rn) {
+        if (!features.smoothAnimations || smoothAnimState.hooked || !rn) return;
+        smoothAnimState.hooked = true;
+        try {
+            const A = rn.Animated;
+            if (A && typeof A.timing === "function") {
+                const origTiming = A.timing;
+                A.timing = function (value, config) {
+                    if (enabled("smoothAnimations") && config && typeof config === "object") {
+                        const mult = Number(settings.smoothAnimationsScale);
+                        if (Number.isFinite(mult) && mult !== 1) {
+                            patchHit("smoothAnimations");
+                            const dur = typeof config.duration === "number" ? config.duration : 250;
+                            config = Object.assign({}, config, {duration:Math.max(0, Math.round(dur * mult))});
+                        }
+                    }
+                    return origTiming.call(this, value, config);
+                };
+            }
+            if (A && typeof A.spring === "function") {
+                const origSpring = A.spring;
+                A.spring = function (value, config) {
+                    if (enabled("smoothAnimations") && config && typeof config === "object") {
+                        const mult = Number(settings.smoothAnimationsScale);
+                        if (Number.isFinite(mult) && mult !== 1) {
+                            patchHit("smoothAnimations");
+                            if (mult === 0) return A.timing(value, {toValue:config.toValue, duration:0, useNativeDriver:!!config.useNativeDriver});
+                            const speed = typeof config.speed === "number" ? config.speed : 12;
+                            config = Object.assign({}, config, {speed:Math.max(1, speed / mult)});
+                        }
+                    }
+                    return origSpring.call(this, value, config);
+                };
+            }
+            const LA = rn.LayoutAnimation;
+            if (LA && typeof LA.configureNext === "function") {
+                const origNext = LA.configureNext;
+                LA.configureNext = function (config, onAnimEnd, onAnimErr) {
+                    if (enabled("smoothAnimations") && settings.smoothAnimationsLayout && config && typeof config === "object") {
+                        const mult = Number(settings.smoothAnimationsScale);
+                        if (Number.isFinite(mult) && mult !== 1) {
+                            patchHit("smoothAnimations");
+                            const dur = typeof config.duration === "number" ? config.duration : 220;
+                            config = Object.assign({}, config, {duration:Math.max(0, Math.round(dur * mult))});
+                        }
+                    }
+                    return origNext.call(this, config, onAnimEnd, onAnimErr);
+                };
+            }
+        } catch (e) { dlog("W", "smoothAnimations", e); }
+    }
+    function SmoothAnimationsSettings() {
+        useSettings("smoothAnimations");
+        useLanguage();
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("smoothAnimations"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        return settingsBody(ui, [
+            el(Group, {key:"toggle"},
+                switchRow(Switch, "smoothAnimations", "Enable Animation speed & smoothness", "Scale Discord UI transition durations globally.", rowIcon(13355, "SparklesIcon"))),
+            radioGroup(ui, "speed", "Animation speed", "smoothAnimationsScale", on, [
+                ["0", "Instant (0x)", "Zero-delay transitions for maximum responsiveness."],
+                ["0.5", "Snappy (0.5x)", "Twice as fast while keeping smooth visual feedback."],
+                ["0.75", "Balanced (0.75x)", "Slightly faster and crisper than stock Discord."],
+                ["1.25", "Silky (1.25x)", "Gentle, slightly slower fluid transitions."]
+            ]),
+            el(Group, {key:"opts", title:tr("Options")},
+                switchRow(Switch, "smoothAnimationsLayout", "Scale layout & list animations", "Applies speed scaling to expanding cards, lists, and sheets.", rowIcon(17581, "FullscreenEnterIcon"))),
+            footnote("note", "Works immediately across React Native sheets, modals, and lists with no restart required.")
+        ].filter(Boolean));
+    }
+
     // =========================================================================
     // MAIN SETTINGS HUB, EXTENSIONS & STYLING STUDIO, AND LIVE PATCH HEALTH
     // =========================================================================
 
     function BettercordHubPage() {
+        ensureFiles();
         useSettings();
         useLanguage();
         const ui = reviewUI();
@@ -26681,14 +27097,23 @@
                     el(Press, {onPress:openPresetsSheet, accessibilityRole:"button", style:s.chip},
                         el(bcIcon(13355, "SparklesIcon"), {size:"xs"}),
                         Text ? el(Text, {variant:"text-xs/semibold", color:"text-strong"}, tr("Presets")) : el(RN.Text, {style:{color:"#f2f3f5", fontSize:12, fontWeight:"600"}}, tr("Presets")))),
-                keys.length ? el(BettercordProgress, {key:"bar", value:activeCount / keys.length}) : null),
+                keys.length ? el(BettercordProgress, {key:"bar", value:activeCount / keys.length}) : null,
+                el(RN.ScrollView || RN.View, {horizontal:true, showsHorizontalScrollIndicator:false, contentContainerStyle:{flexDirection:"row", gap:8, paddingTop:4}},
+                    quickChip("hub-on", tr("Active ({n})", {n:activeCount}), 7897, "CheckmarkSmallIcon", () => { featureList.category = "all"; featureList.status = "on"; go("BETTERCORD_PLUGINS")(); }),
+                    FEATURE_GROUPS.map(([gKey, gLabel, gIconId, gIconName]) => {
+                        const list = featureGroups && featureGroups[gKey] || [];
+                        if (!list.length) return null;
+                        return quickChip("hub-" + gKey, tr(gLabel), gIconId, gIconName, () => { featureList.status = "all"; featureList.category = gKey; go("BETTERCORD_PLUGINS")(); });
+                    }))),
             el(Group, {key:"quick", title:tr("Configure")},
                 Row ? el(Row, {key:"feat", label:tr("Features & Patches"), subLabel:tr("{on} of {total} turned on", {on:activeCount, total:keys.length}), icon:rowIcon(19684, "PuzzlePieceIcon"), arrow:true, onPress:go("BETTERCORD_PLUGINS")}) : null,
+                features.achievements && Row ? el(Row, {key:"ach", label:tr("Discord Achievements"), subLabel:tr("{done} / {total} unlocked", {done:Object.keys(achievementsState.unlocked).length, total:ACHIEVEMENTS_LIST.length}), icon:rowIcon(10324, "TrophyIcon"), arrow:true, onPress:go("BETTERCORD_ACHIEVEMENTS")}) : null,
                 hasExtensionsFeatures() && Row ? el(Row, {key:"ext", label:tr("Extensions & Styling"), subLabel:extensionsSummary(), icon:rowIcon(17885, "PaintPaletteIcon"), arrow:true, onPress:go("BETTERCORD_EXTENSIONS")}) : null,
                 features.quests && Row ? el(Row, {key:"qst", label:tr("Quest Studio"), subLabel:quest.running ? tr("Running: {name}", {name:quest.running.name}) : tr("Live Quest queue, priority & 1-tap reward claim"), icon:rowIcon(10562, "QuestsIcon"), arrow:true, onPress:go("BETTERCORD_QUESTS")}) : null,
                 features.customRPC && Row ? el(Row, {key:"rpc", label:tr("Rich Presence Studio"), subLabel:enabled("customRPC") ? customRPCTypeTitle(Number(settings.customRPCType)) + " " + ((settings.customRPCName || "").trim() || "Bettercord") : tr("Configure images, buttons, timers & saved profiles"), icon:rowIcon(7438, "GameControllerIcon"), arrow:true, onPress:go("BETTERCORD_CUSTOMRPC")}) : null),
             el(Group, {key:"data", title:tr("Shortcuts & Logs")},
                 features.privacyQuickPanel && Row ? el(Row, {key:"priv", label:tr("Quick Privacy Controls"), subLabel:tr("Online/Invisible, Activity Sharing, Hide Typing & Stealth"), icon:rowIcon(11224, "ShieldIcon"), arrow:true, onPress:go("BETTERCORD_PRIVACYPANEL")}) : null,
+                features.unreadJump && Row ? el(Row, {key:"unread", label:tr("Unread & Mentions Inbox"), subLabel:tr("Jump straight to unread @mentions & channels"), icon:rowIcon(10996, "BellIcon"), arrow:true, onPress:go("BETTERCORD_UNREADJUMP")}) : null,
                 features.favoriteChannels && Row ? el(Row, {key:"favch", label:tr("Favorite Channels"), subLabel:pl(favoriteChannelsParse().length, "{n} channel pinned", "{n} channels pinned"), icon:rowIcon(10183, "StarIcon"), arrow:true, onPress:go("BETTERCORD_FAVORITECHANNELS")}) : null,
                 features.recentChannels && Row ? el(Row, {key:"rec", label:tr("Recent Channels & DMs"), subLabel:pl(recentChannelsState.list.length, "{n} recent chat", "{n} recent chats"), icon:rowIcon(6032, "ClockIcon"), arrow:true, onPress:go("BETTERCORD_RECENTCHANNELS")}) : null,
                 features.noDelete && Row ? el(Row, {key:"msglog", label:tr("Deleted & Edited Message Log"), subLabel:pl(delCount, "{n} message kept", "{n} messages kept"), icon:rowIcon(6030, "TrashIcon"), arrow:true, onPress:go("BETTERCORD_NODELETE_LOG")}) : null,
@@ -27724,6 +28149,7 @@
         if (!React || !RN) return null;
         const on = enabled("platformSpoof");
         const groups = [
+            el(ReloadBanner, {key:"reload"}),
             riskCard("risk", "Spoofs your Gateway identify payload (desktop, web, or console) from Android. Discord does not allow this and it could put your account at risk."),
             on ? null : offCard("status", bcIcon(6015, "UserPlatformIcon"), "platformSpoof"),
             radioGroup(ui, "device", "Show me as", "platformSpoofDevice", on, [
@@ -29172,7 +29598,7 @@
                 return exports;
             case 1404: return features.experiments ? hookStaffEnv(exports) : exports;
             case 8744: if (features.hideBlocked && exports && exports.default) hideBlocked.references = exports.default; return exports;
-            case 14561: return (features.hideBlocked || features.hideSystemMessages || features.messageTimestamps || features.hideCosmetics || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.disableStickerAutopreview || features.performanceBoost || features.showMeYourName || features.pastelize || features.staffTag || features.timeoutDuration) ? hookExport(exports, "default", hideBlockedChannelStream) : exports;
+            case 14561: return (features.hideBlocked || features.hideSystemMessages || features.messageTimestamps || features.hideCosmetics || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.disableStickerAutopreview || features.performanceBoost || features.showMeYourName || features.pastelize || features.staffTag || features.timeoutDuration || features.wordFilter) ? hookExport(exports, "default", hideBlockedChannelStream) : exports;
             case 5177:
                 if (features.serverEdit && exports && exports.default) exports = serverEditHookStore(exports);
                 if (features.userNotif && exports && exports.default) { userNotif.guilds = exports.default; userNotifSubscribeGuilds(); }
@@ -29209,6 +29635,8 @@
                 if (features.shareAsQuote) exports = hookComponent(exports, shareAsQuoteSheet);
                 if (features.copyCodeBlocks) exports = hookComponent(exports, copyCodeBlocksSheet);
                 if (features.messageLinkPreview) exports = hookComponent(exports, messageLinkPreviewSheet);
+                if (features.quickReplies) exports = hookComponent(exports, quickRepliesSheet);
+                if (features.invitePreview) exports = hookComponent(exports, invitePreviewSheet);
                 if (features.viewRaw) exports = hookComponent(exports, viewRawMessageSheet);
                 return features.bulkDelete ? hookComponent(exports, bulkDeleteSheet) : exports;
             case 11157: return features.splitMessages ? maxLengthModule(exports) : exports;
@@ -29619,13 +30047,13 @@
                 if (features.achievements && exports && exports.default) achievementsInit(exports.default);
                 if ((features.messageHighlight || features.bulkDelete || features.localEdit) && exports && exports.default && !dispatcher)
                     dispatcher = exports.default.dispatch.bind(exports.default);
-                if ((features.noDelete || features.reviewDB || features.hiddenChannels) && id === 584) {
+                if ((features.noDelete || features.reviewDB || features.hiddenChannels) && id === 572) {
                     dispatcher = exports.default.dispatch.bind(exports.default);
                     return replaceValue(exports, "default", hookExport(exports.default, "dispatch", dispatchEvent));
                 }
                 return exports;
             case 1072: case 1083:
-                if (id === 1087 && features.customIdle) exports = customIdleApply(exports);
+                if (id === 1072 && features.customIdle) exports = customIdleApply(exports);
                 if (features.hiddenChannels && exports.Permissions) viewPermission = exports.Permissions.VIEW_CHANNEL;
                 if (features.bulkDelete && exports.Permissions && bulkDelete.managePermission === undefined)
                     bulkDelete.managePermission = exports.Permissions.MANAGE_MESSAGES;
@@ -29793,7 +30221,7 @@
     function instrument(exports, depth) {
         if (!exports || (typeof exports !== "object" && typeof exports !== "function")) return exports;
         if (owns(exports, "createElement") && owns(exports, "useState")) React = exports;
-        if (owns(exports, "View") && owns(exports, "Text") && owns(exports, "Modal")) RN = exports;
+        if (owns(exports, "View") && owns(exports, "Text") && owns(exports, "Modal")) { RN = exports; instrumentSmoothAnimations(exports); }
         if (typeof data(exports, "getSize") === "function" && typeof data(exports, "readFile") === "function" &&
             typeof data(exports, "writeFile") === "function") initFiles(exports);
         if (features.voice && owns(exports, "CloudUpload")) instrumentCloudUpload(exports.CloudUpload);
@@ -29874,11 +30302,11 @@
         16119:["platformSpoof"], 16161:["fakeDeafen"], 18951:["hiddenChannels"],
         19068:["pauseInvites", "serverInfo"], 19074:["readAll"], 19174:["youBarSettings"]
     };
-    const INSTRUMENTED_MODULES = new Set([17, 19, 414, 1164, 1297, 8175, 8178]);
+    const INSTRUMENTED_MODULES = new Set([17, 19, 414, 1149, 1285, 8846, 8873]);
     function activateModule(id, module) {
         try { debugLog.hooked.add(id); } catch (_) { void _; }
         try {
-            if (id === 1164) {
+            if (id === 1149) {
                 const nativeFiles = module.exports.default;
                 if (nativeFiles && typeof nativeFiles.getSize === "function" &&
                     typeof nativeFiles.readFile === "function" && typeof nativeFiles.writeFile === "function")
@@ -29928,8 +30356,8 @@
                 const module = arguments[4]; // Verified Metro factory ABI in Discord 352.17.
                 if (module && module.exports) {
                     // Before anything reads them: DraftStore keeps its length cap from the moment it loads.
-                    if (features.splitMessages && id === 1087) { try { lengthConstants(module.exports); } catch (_) { void _; } }
-                    if (features.accountSwitcher && id === 13347) { try { multiAccountConstants(module.exports); } catch (_) { void _; } }
+                    if (features.splitMessages && id === 1072) { try { lengthConstants(module.exports); } catch (_) { void _; } }
+                    if (features.accountSwitcher && id === 14832) { try { multiAccountConstants(module.exports); } catch (_) { void _; } }
                     if (id === 120) {
                         const initialize = module.exports.default;
                         let initializing = false;

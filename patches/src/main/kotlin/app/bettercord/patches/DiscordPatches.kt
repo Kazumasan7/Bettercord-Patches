@@ -66,7 +66,8 @@ private val recommendedDefaults = setOf(
     "hideUpsells", "appIcons", "nitroThemes",
     "saveMediaAssets", "saveExpressions", "serverEmojiBrowser", "creationDate", "hiddenChannels",
     "favoriteChannels", "recentChannels", "youBarSettings", "experiments", "alwaysDeveloperMode",
-    "performanceBoost", "privacyQuickPanel"
+    "performanceBoost", "privacyQuickPanel", "achievements", "amoledPreset", "autoMuteNewGuilds",
+    "messageHighlight", "wordFilter", "unreadJump", "quickReplies", "invitePreview", "smoothAnimations"
 )
 private val pluginCategories = mapOf(
     "startupTimings" to CORE, "experiments" to CORE, "alwaysDeveloperMode" to CORE, "performanceBoost" to CORE,
@@ -82,7 +83,7 @@ private val pluginCategories = mapOf(
     "autoSpoilerUploads" to VOICE_MEDIA, "saveMediaAssets" to VOICE_MEDIA, "saveExpressions" to VOICE_MEDIA,
     "cloneExpressions" to VOICE_MEDIA, "reverseImageSearch" to VOICE_MEDIA,
     "hideUpsells" to APPEARANCE, "appIcons" to APPEARANCE, "nitroThemes" to APPEARANCE,
-    "iconPacks" to APPEARANCE, "hideCosmetics" to APPEARANCE, "reduceAnimations" to APPEARANCE,
+    "iconPacks" to APPEARANCE, "hideCosmetics" to APPEARANCE, "reduceAnimations" to APPEARANCE, "smoothAnimations" to APPEARANCE,
     "hideSystemMessages" to APPEARANCE, "hideBlocked" to APPEARANCE, "hideAnything" to APPEARANCE,
     "cleanChannels" to APPEARANCE, "cleanComposer" to APPEARANCE, "dndBanners" to APPEARANCE,
     "expandBar" to APPEARANCE, "disableStickerAutopreview" to APPEARANCE,
@@ -94,7 +95,7 @@ private val pluginCategories = mapOf(
     "friendInvites" to SERVERS_PROFILES, "friendConfirm" to SERVERS_PROFILES, "copyProfileDetails" to SERVERS_PROFILES,
     "expandBios" to SERVERS_PROFILES, "noteIndicators" to SERVERS_PROFILES, "removedAlerts" to SERVERS_PROFILES,
     "userNotif" to SERVERS_PROFILES, "autoMuteNewGuilds" to SERVERS_PROFILES, "pauseInvites" to SERVERS_PROFILES,
-    "achievements" to SERVERS_PROFILES,
+    "achievements" to SERVERS_PROFILES, "unreadJump" to SERVERS_PROFILES, "invitePreview" to SERVERS_PROFILES,
     "skipOnboarding" to SERVERS_PROFILES, "quickBlockIgnore" to SERVERS_PROFILES, "silentLeave" to SERVERS_PROFILES,
     "customIdle" to SERVERS_PROFILES,
     "platformSpoof" to ACCOUNT_RISK, "silentEdit" to ACCOUNT_RISK, "silentDelete" to ACCOUNT_RISK,
@@ -111,7 +112,8 @@ private val knownRuntimeFeatures = linkedSetOf(
     "recentChannels", "callVibration",
     "charCounter", "persistentDrafts", "privacyQuickPanel", "amoledPreset", "quietHours",
     "shareAsQuote", "voiceVolumeBoost",
-    "voiceSleepTimer", "copyCodeBlocks", "messageLinkPreview", "favoriteChannels", "serverEmojiBrowser", "achievements"
+    "voiceSleepTimer", "copyCodeBlocks", "messageLinkPreview", "favoriteChannels", "serverEmojiBrowser", "achievements",
+    "wordFilter", "unreadJump", "quickReplies", "invitePreview", "smoothAnimations"
 )
 /** Turns on a runtime feature from a patch kept in another file. */
 internal fun selectRuntimeFeature(key: String) { knownRuntimeFeatures += key; additionalSelections += key }
@@ -1845,3 +1847,23 @@ val keepBluetoothAudioClear = bytecodePatch(
 @Suppress("unused")
 val achievements = bundledPlugin("achievements", "Discord Achievements",
     "Client-side Discord achievements inspired by ilickft's Revenge Achievements plugin — earn trophies as you chat, react, join calls, and customize Bettercord.")
+
+@Suppress("unused")
+val wordFilter = bundledPlugin("wordFilter", "Spoiler & spam word filter",
+    "Automatically hides or spoiler-blurs incoming messages matching your custom spoiler, keyword, or spam filter list.")
+
+@Suppress("unused")
+val unreadJump = bundledPlugin("unreadJump", "Unread & mentions inbox",
+    "Browse all servers, channels, and DMs with unread mentions or messages in one inbox and jump straight to any chat.")
+
+@Suppress("unused")
+val quickReplies = bundledPlugin("quickReplies", "Quick reply snippets",
+    "Save reusable reply templates and send or insert them from any message's hold menu in one tap.")
+
+@Suppress("unused")
+val invitePreview = bundledPlugin("invitePreview", "Invite link inspector",
+    "Inspect any discord.gg or discord.com/invite link from a message's hold menu to view server name, member count, and verification level before joining.")
+
+@Suppress("unused")
+val smoothAnimations = bundledPlugin("smoothAnimations", "Animation speed & smoothness",
+    "Make Discord's UI transitions instant, snappy (0.5x), balanced (0.75x), or silky smooth (1.25x) across sheets, drawers, and lists.")

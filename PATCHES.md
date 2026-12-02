@@ -1,6 +1,6 @@
-# Bettercord Patches (`v0.0.6`)
+# Bettercord Patches (`v0.0.7`)
 
-Total patches: **155** — target app: `com.discord` (Discord Android `355.10`).
+Total patches: **160** — target app: `com.discord` (Discord Android `355.10`).
 
 > Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; off by default with in-app confirmation).
 
@@ -12,6 +12,7 @@ Total patches: **155** — target app: `com.discord` (Discord Android `355.10`).
 | `Always expand profile bios` | Safe | On | Removes line clamping on user profile bios so full About Me text is readable without tapping View Full Bio. |
 | `Always open links externally` | Safe | On | Opens all web links directly in your default browser instead of Discord's in-app browser. |
 | `Always trust links and files` | Safe | On | Opens links and files without Discord's "Are you sure?" warnings. Based on AlwaysTrust by zt and Trwy. |
+| `Animation speed & smoothness` | Safe | On | Make Discord's UI transitions instant, snappy (0.5x), balanced (0.75x), or silky smooth (1.25x) across sheets, drawers, and lists. |
 | `Anonymous file names` | Safe | On | Files you send get a random name instead of the one on your phone. Based on Anonymous File Names by k1ng_op. |
 | `Auto-mute / deafen on voice join` | Safe | On | Automatically mute your mic or deafen when joining a voice channel without fighting manual unmuting. |
 | `Auto-mute new servers` | Safe | On | Automatically mutes and suppresses @everyone/@here/role pings on newly joined servers without touching existing ones. |
@@ -78,6 +79,7 @@ Total patches: **155** — target app: `com.discord` (Discord Android `355.10`).
 | `Hide typing indicator` | Safe | On | Others won't see when you're typing. You still see when they are. |
 | `HypeSquad house` | Safe | On | Join or leave a HypeSquad house (Bravery, Brilliance or Balance) from Bettercord settings. Discord limits how often you can change house. |
 | `Icon packs` | Safe | On | Replace Discord's icons with community icon packs or a custom icon pack link. Works with Themes+ icon packs. |
+| `Invite link inspector` | Safe | On | Inspect any discord.gg or discord.com/invite link from a message's hold menu to view server name, member count, and verification level before joining. |
 | `Jump to first message` | Safe | On | A button to go straight to the start of a chat, channel or thread. |
 | `Keep Bluetooth audio clear in calls` | Safe | On | Headphones stay in music quality in calls. Your phone's mic picks up your voice. |
 | `Keep deleted messages` | Safe | On | Deleted messages stay in chat, outlined in red, and edited messages show what they said before. Can be kept after restarting. |
@@ -108,6 +110,7 @@ Total patches: **155** — target app: `com.discord` (Discord Android `355.10`).
 | `Preview Discord message links` | Safe | On | Hold any message containing a discord.com/channels/... link to inspect the linked message or jump straight to it. |
 | `Preview servers without joining` | Safe | On | Open a server from its ID or invite link and read it without joining. Based on GuildLurk by fshin. |
 | `Quick privacy toggles` | Safe | On | One-tap controls in Bettercord Hub & settings for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode. |
+| `Quick reply snippets` | Safe | On | Save reusable reply templates and send or insert them from any message's hold menu in one tap. |
 | `Quick text macros & timestamps` | Safe | On | Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and your own custom chat macros without touching code blocks. |
 | `Quick text transforms` | Safe | On | Transform messages or drafts into mock case, letter spoilers, l33tspeak, uppercase, or code blocks. |
 | `Quote & forward anywhere` | Safe | On | Forward any message (text, attachments, embeds, and attribution) to any DM or channel, bypassing forward restrictions. |
@@ -140,6 +143,7 @@ Total patches: **155** — target app: `com.discord` (Discord Android `355.10`).
 | `Skip delete confirmation` | Safe | On | Messages and link previews are removed right away, with no "Are you sure?". It can't be undone. |
 | `Skip pin confirmation` | Safe | On | Pins and unpins messages without asking first. Based on NoConfirmPin by Skamt. |
 | `Skip server onboarding` | Safe | On | Automatically dismisses mandatory multi-page server onboarding quizzes when opening Community servers. |
+| `Spoiler & spam word filter` | Safe | On | Automatically hides or spoiler-blurs incoming messages matching your custom spoiler, keyword, or spam filter list. |
 | `Startup & memory profiler` | Safe | On | Surfaces measured Discord cold-start phase timings, live Hermes JS heap stats, and one-tap cache trimming. |
 | `Tap mentions to open profiles` | Safe | On | Tap an @mention in the message bar to see who it is. Based on ClickableMentions by mwittrien. |
 | `Translate messages` | Safe | On | Messages in other languages show in yours. Their text is sent to Google Translate, without your account. |
@@ -151,6 +155,7 @@ Total patches: **155** — target app: `com.discord` (Discord Android `355.10`).
 | `Unlock Spotify free features` | Client-Only | On | Client-only: Bypasses Spotify Premium checks inside Discord and falls back to launching tracks directly in your Spotify app. |
 | `Unlock app icons` | Client-Only | On | Client-only: Use any Discord app icon in Settings on this device without Nitro. |
 | `Unlock soundboard sounds` | Client-Only | On | Client-only: Unlocks cross-server soundboard buttons & previews with local audio download/send fallback when Nitro is required. |
+| `Unread & mentions inbox` | Safe | On | Browse all servers, channels, and DMs with unread mentions or messages in one inbox and jump straight to any chat. |
 | `Use your phone's emojis` | Safe | On | In chat, reactions and the emoji picker, or from an emoji font you import. |
 | `Use your phone's font` | Safe | On | Replaces Discord's font everywhere with your phone's or one you import. Android 9 or newer. |
 | `User activity notifications` | Safe | On | Shows a notice when chosen friends or users change status, start typing or send a message. Based on UserNotif by cywrx and coder.gg. |

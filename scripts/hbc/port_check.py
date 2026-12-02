@@ -785,7 +785,7 @@ def audit_select_and_kotlin_parity():
     if m_core:
         core_sel.update(int(x) for x in re.findall(r'\d+', m_core.group(1)))
     feat_sel = {}
-    for line in bsrc[:12000].splitlines():
+    for line in bsrc[:16000].splitlines():
         mf = re.search(r'if \(features\.(\w+)\)\s*(?:selectModules\(\[([\d,\s]+)\]|targetModules\[(\d+)\]\s*=\s*1|\{([^}]+)\})', line)
         if mf:
             fk = mf.group(1)
@@ -818,8 +818,10 @@ def bootstrap_module_ids():
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../patches/src/main/resources/bettercord/bootstrap.js')).read()
     ids = set()
     for pattern in (r'(?<![\w.])(?:inspectedExport|bettercordIcon|bcIcon|rowIcon|global\.__r|serverStore|x)\((\d{2,5}),\s*["\w]',
-                    r'selectModules\(\[([\d,\s]+)\]', r'\[(\d{3,5}),\s*"[A-Z]\w*Icon"\]', r'targetModules\[(\d+)\]\s*=\s*1'):
-        for match in re.findall(pattern, src):
+                    r'selectModules\(\[([\d,\s]+)\]', r'\[(\d{3,5}),\s*"[A-Z]\w*Icon"\]', r'targetModules\[(\d+)\]\s*=\s*1',
+                    r'INSTRUMENTED_MODULES\s*=\s*new Set\(\[([\d,\s]+)\]\)', r'if \((?:features\.\w+ && )?id === (\d{2,5})\)'):
+        hay = src[src.index('function activateModule('):] if 'id ===' in pattern and 'function activateModule(' in src else src
+        for match in re.findall(pattern, hay):
             ids.update(int(x) for x in re.findall(r'\d+', match))
     return ids
 

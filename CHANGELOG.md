@@ -1,3 +1,24 @@
+## [0.0.7](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.6...v0.0.7) (2026-12-02)
+
+### ✨ New Features
+
+* **Discord - Spoiler & spam word filter:** Added a local word/phrase filter (`wordFilter`) to spoiler-blur or hide matching incoming messages in chat
+* **Discord - Unread & mentions inbox:** Added an Unread & Mentions Inbox (`unreadJump`) to browse all unread `@mentions` and channels and jump in one tap
+* **Discord - Quick reply snippets:** Added reusable reply templates (`quickReplies`) in message hold menus to send or insert into your draft in one tap
+* **Discord - Invite link inspector:** Added Inspect invite (`invitePreview`) on message hold menus to preview server name, member count, and description before joining
+* **Discord - Animation speed & smoothness:** Added `smoothAnimations` to scale Discord UI transition durations to Instant (`0x`), Snappy (`0.5x`), Balanced (`0.75x`), or Silky (`1.25x`)
+
+### 🐛 Bug Fixes
+
+* **Discord - Settings loading & restart persistence:** Fixed infinite `Loading your settings` in Patch Health and all features resetting after restart on `355.10` (`#10`) by updating `NativeFileModule` (`1149`) and `INSTRUMENTED_MODULES` (`1285`, `8846`, `8873`), adding `bettercord-settings.bak.json` recovery, and auto-clearing stale Safe Mode flags on version updates
+* **Discord - Restart prompts & banners:** Fixed reload-required sub-options (`platformSpoofDevice`, `materialYouColor`, `iconPacksTheme`, etc.) not triggering restart prompts and added `ReloadBanner` to all reload-required settings pages
+* **Discord - Achievements & Word Filter:** Fixed synchronous disk writes on every message in `achievements` and added master ON/OFF switches directly inside `AchievementsSettings`, `WordFilterSettings`, `UnreadJumpSettings`, and `QuickRepliesSettings`
+
+### 🔧 Improvements
+
+* **Discord - Features & Patches browser:** Replaced the 150-item scroll with collapsible category accordions, direct 1-tap category pills, `Recent` & `New` filter chips, `Expand all / Collapse all`, and typo/key-aware search
+* **Discord - Bettercord Hub & Achievements:** Added a top-level **Discord Achievements** row (expanded to 20 milestones), **Unread & Mentions Inbox** shortcut, and **Browse by Category** quick-jump chips on the Hub, and included Achievements, AMOLED, Auto-mute new servers, Message highlights, and the 4 new QoL patches in Morphe Manager's recommended defaults
+
 ## [0.0.6](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.5...v0.0.6) (2026-12-02)
 
 ### 🚀 Updated App Support
