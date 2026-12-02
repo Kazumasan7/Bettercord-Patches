@@ -143,3 +143,4 @@ morphe-signing.key
 # Local AI agent skills/config (keep local only)
 .agents/
 AGENTS.md
+graphify-out/

@@ -335,6 +335,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 10868 | `design/components/Icon/native/redesign/generated/CrownIcon.tsx` | CrownIcon | CrownIcon |
 | 10895 | `modules/channel/native/ChannelLongPressActionSheet.tsx` | default | ChannelLongPressActionSheet (Fast delete channels menu row) |
 | 10898 | `design/components/Icon/native/redesign/generated/UserCircleIcon.tsx` | UserCircleIcon | UserCircleIcon |
+| 10900 | `modules/group_dm/native/LeaveGroupDMConfirmationAlert.tsx` | openLeaveGroupDMConfirmationAlert | LeaveGroupDMConfirmationAlert (guardLeaveGroup) |
 | 10901 | `design/components/Icon/native/redesign/generated/PencilIcon.tsx` | PencilIcon | PencilIcon |
 | 10920 | `design/components/Icon/native/redesign/generated/ArrowSmallRightIcon.tsx` | ArrowSmallRightIcon | ArrowSmallRightIcon |
 | 10939 | `design/components/Icon/native/redesign/generated/ServerIcon.tsx` | ServerIcon | ServerIcon |
@@ -607,6 +608,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 20117 | `modules/voice_panel/native/controls/VoicePanelVoiceControlsButtons.tsx` | DeafenSwitch | VoicePanelVoiceControlsButtons (Fake deafen) |
 | 20170 | `modules/friend_invites/native/FriendInviteUtils.tsx` | revokeAllFriendInvites | FriendInviteUtils (Direct friend invite links) |
 | 20182 | `modules/app_icons/native/AppIconPremiumManager.tsx` | default | AppIconPremiumManager |
+| 20194 | `modules/voice_calls/CallIdleManager.tsx` | default | CallIdleManager (noBandwidthKick) |
 | 20438 | `modules/guild_settings/native/GuildSettingsModalLanding.tsx` | default | GuildSettingsModalLanding (Edit servers locally: imports the real GuildStore) |
 | 20439 | `design/components/Icon/native/redesign/generated/ChannelListIcon.tsx` | ChannelListIcon | ChannelListIcon (Fast delete channels) |
 | 20505 | `design/components/Icon/native/redesign/generated/HomeIcon.tsx` | HomeIcon | HomeIcon (HypeSquad) |

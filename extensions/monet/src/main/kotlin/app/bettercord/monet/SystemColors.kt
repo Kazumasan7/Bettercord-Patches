@@ -189,7 +189,7 @@ object SystemColors {
             val manager = Class.forName(managerName)
             val field = manager.getDeclaredField(themesField)
             field.isAccessible = true
-            @Suppress("UNCHECKED_CAST")
+            @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN", "UNCHECKED_CAST")
             val themes = field.get(null) as? java.util.Map<Any?, Any?> ?: return
             val held = java.util.ArrayList<Any?>(themes.size() * 2)
             val entries = themes.entrySet().iterator()

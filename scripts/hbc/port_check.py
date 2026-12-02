@@ -582,6 +582,8 @@ BOOTSTRAP_MODULES = [
     ( 6782, 'modules/stickers/StickersUtils.tsx', ['shouldAnimateSticker'], 'StickersUtils (Freeze animated stickers)'),
     (13023, 'modules/soundboard/SoundboardUtils.tsx', ['canUseSoundboardSound', 'playSound'], 'SoundboardUtils (Unlock soundboard)'),
     ( 6880, 'stores/SurveyStore.tsx', ['default'], 'SurveyStore (Performance Booster)'),
+    (10900, 'modules/group_dm/native/LeaveGroupDMConfirmationAlert.tsx', ['openLeaveGroupDMConfirmationAlert'], 'LeaveGroupDMConfirmationAlert (guardLeaveGroup)'),
+    (20194, 'modules/voice_calls/CallIdleManager.tsx', ['default'], 'CallIdleManager (noBandwidthKick)'),
     ( 6881, 'actions/surveyFetch.tsx', ['surveyFetch'], 'surveyFetch (Performance Booster)'),
     (10418, 'modules/collectibles/native/hooks/useTrackShopCardImpression.tsx', ['useTrackShopCardImpression'], 'useTrackShopCardImpression (Performance Booster)'),
     ( 6328, 'modules/app_analytics/useTrackImpression.tsx', ['default', 'trackImpression'], 'useTrackImpression (Performance Booster)'),
@@ -852,6 +854,25 @@ def audit_select_and_kotlin_parity():
                 for cid in cids:
                     if cid not in core_sel and cid not in feat_sel.get(fk, set()):
                         errs.append(f"activatePlugins case {cid} checks features.{fk}, but {cid} is missing from selectModules for {fk}")
+    # Check HIDE_HOOKED & hideAnythingHooks parity against selectModules for hideAnything
+    ha_sel = feat_sel.get('hideAnything', set())
+    m_hh = re.search(r'const HIDE_HOOKED\s*=\s*\{([^}]+)\}', bsrc)
+    if m_hh:
+        for mid_s in re.findall(r'(\d{3,5})\s*:\s*1', m_hh.group(1)):
+            if int(mid_s) not in ha_sel:
+                errs.append(f"HIDE_HOOKED #{mid_s} missing from selectModules for hideAnything")
+    m_hah = re.search(r'function hideAnythingHooks\([^)]*\)\s*\{([\s\S]*?)\n    \}', bsrc)
+    if m_hah:
+        for mid_s in re.findall(r'\bcase\s+(\d{3,5})\s*:', m_hah.group(1)):
+            if int(mid_s) not in ha_sel:
+                errs.append(f"hideAnythingHooks case #{mid_s} missing from selectModules for hideAnything")
+    # Check every non-boolean key in defaultSettings() is handled in setSetting() before !!value
+    m_def = re.search(r'function defaultSettings\(\)\s*\{[\s\S]*?Object\.freeze\(\{([\s\S]*?)\}\)\);', bsrc)
+    m_set = re.search(r'function setSetting\(key, value\)\s*\{([\s\S]*?)\n        if \(settings\[key\] === !!value', bsrc)
+    if m_def and m_set:
+        for km in re.finditer(r'\b([a-zA-Z0-9_]+)\s*:\s*("[^"]*"|\d+(?:\.\d+)?)', m_def.group(1)):
+            if f'"{km.group(1)}"' not in m_set.group(1):
+                errs.append(f"defaultSettings non-boolean {km.group(1)!r} missing from setSetting() before !!value")
     return errs
 
 
@@ -862,9 +883,8 @@ def bootstrap_module_ids():
     ids = set()
     for pattern in (r'(?<![\w.])(?:inspectedExport|bettercordIcon|bcIcon|rowIcon|global\.__r|serverStore|x)\((\d{2,5}),\s*["\w]',
                     r'selectModules\(\[([\d,\s]+)\]', r'\[(\d{3,5}),\s*"[A-Z]\w*Icon"\]', r'targetModules\[(\d+)\]\s*=\s*1',
-                    r'INSTRUMENTED_MODULES\s*=\s*new Set\(\[([\d,\s]+)\]\)', r'if \((?:features\.\w+ && )?id === (\d{2,5})\)'):
-        hay = src[src.index('function activateModule('):] if 'id ===' in pattern and 'function activateModule(' in src else src
-        for match in re.findall(pattern, hay):
+                    r'INSTRUMENTED_MODULES\s*=\s*new Set\(\[([\d,\s]+)\]\)', r'id\s*[!=]==?\s*(\d{3,5})\b', r'\bcase\s+(\d{4,5})\s*:'):
+        for match in re.findall(pattern, src):
             ids.update(int(x) for x in re.findall(r'\d+', match))
     return ids
 

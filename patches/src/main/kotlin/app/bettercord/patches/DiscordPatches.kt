@@ -67,7 +67,8 @@ private val recommendedDefaults = setOf(
     "saveMediaAssets", "saveExpressions", "serverEmojiBrowser", "creationDate", "hiddenChannels",
     "favoriteChannels", "recentChannels", "youBarSettings", "experiments", "alwaysDeveloperMode",
     "performanceBoost", "privacyQuickPanel", "achievements", "amoledPreset", "autoMuteNewGuilds",
-    "messageHighlight", "wordFilter", "unreadJump", "quickReplies", "invitePreview", "smoothAnimations"
+    "messageHighlight", "wordFilter", "unreadJump", "quickReplies", "invitePreview", "smoothAnimations",
+    "cleanUsernames", "guardLeaveGroup", "noBandwidthKick", "timestampBuilder"
 )
 private val pluginCategories = mapOf(
     "startupTimings" to CORE, "experiments" to CORE, "alwaysDeveloperMode" to CORE, "performanceBoost" to CORE,
@@ -81,7 +82,7 @@ private val pluginCategories = mapOf(
     "unlockSpotifyFree" to VOICE_MEDIA, "openSpotifyInApp" to VOICE_MEDIA, "spotifyShare" to VOICE_MEDIA,
     "voiceChannelStatus" to VOICE_MEDIA, "landscapeFull" to VOICE_MEDIA, "fullImages" to VOICE_MEDIA,
     "autoSpoilerUploads" to VOICE_MEDIA, "saveMediaAssets" to VOICE_MEDIA, "saveExpressions" to VOICE_MEDIA,
-    "cloneExpressions" to VOICE_MEDIA, "reverseImageSearch" to VOICE_MEDIA,
+    "cloneExpressions" to VOICE_MEDIA, "reverseImageSearch" to VOICE_MEDIA, "noBandwidthKick" to VOICE_MEDIA,
     "hideUpsells" to APPEARANCE, "appIcons" to APPEARANCE, "nitroThemes" to APPEARANCE,
     "iconPacks" to APPEARANCE, "hideCosmetics" to APPEARANCE, "reduceAnimations" to APPEARANCE, "smoothAnimations" to APPEARANCE,
     "hideSystemMessages" to APPEARANCE, "hideBlocked" to APPEARANCE, "hideAnything" to APPEARANCE,
@@ -97,7 +98,8 @@ private val pluginCategories = mapOf(
     "userNotif" to SERVERS_PROFILES, "autoMuteNewGuilds" to SERVERS_PROFILES, "pauseInvites" to SERVERS_PROFILES,
     "achievements" to SERVERS_PROFILES, "unreadJump" to SERVERS_PROFILES, "invitePreview" to SERVERS_PROFILES,
     "skipOnboarding" to SERVERS_PROFILES, "quickBlockIgnore" to SERVERS_PROFILES, "silentLeave" to SERVERS_PROFILES,
-    "customIdle" to SERVERS_PROFILES,
+    "customIdle" to SERVERS_PROFILES, "cleanUsernames" to SERVERS_PROFILES, "localNicknames" to SERVERS_PROFILES,
+    "userTimezones" to SERVERS_PROFILES, "guardLeaveGroup" to SERVERS_PROFILES,
     "platformSpoof" to ACCOUNT_RISK, "silentEdit" to ACCOUNT_RISK, "silentDelete" to ACCOUNT_RISK,
     "fastDeleteChannels" to ACCOUNT_RISK
 )
@@ -113,7 +115,9 @@ private val knownRuntimeFeatures = linkedSetOf(
     "charCounter", "persistentDrafts", "privacyQuickPanel", "amoledPreset", "quietHours",
     "shareAsQuote", "voiceVolumeBoost",
     "voiceSleepTimer", "copyCodeBlocks", "messageLinkPreview", "favoriteChannels", "serverEmojiBrowser", "achievements",
-    "wordFilter", "unreadJump", "quickReplies", "invitePreview", "smoothAnimations"
+    "wordFilter", "unreadJump", "quickReplies", "invitePreview", "smoothAnimations",
+    "chatExport", "cleanUsernames", "localNicknames", "userTimezones",
+    "guardLeaveGroup", "noBandwidthKick", "messageReminders", "timestampBuilder"
 )
 /** Turns on a runtime feature from a patch kept in another file. */
 internal fun selectRuntimeFeature(key: String) { knownRuntimeFeatures += key; additionalSelections += key }
@@ -1867,3 +1871,35 @@ val invitePreview = bundledPlugin("invitePreview", "Invite link inspector",
 @Suppress("unused")
 val smoothAnimations = bundledPlugin("smoothAnimations", "Animation speed & smoothness",
     "Make Discord's UI transitions instant, snappy (0.5x), balanced (0.75x), or silky smooth (1.25x) across sheets, drawers, and lists.")
+
+@Suppress("unused")
+val chatExport = bundledPlugin("chatExport", "Chat & channel exporter",
+    "Export cached messages from any channel or DM to a clean TXT or HTML transcript directly from the channel hold menu.")
+
+@Suppress("unused")
+val cleanUsernames = bundledPlugin("cleanUsernames", "Clean username display",
+    "Hide noisy server tags, clan badges, and decorative username flair across chat rows and user profiles.")
+
+@Suppress("unused")
+val localNicknames = bundledPlugin("localNicknames", "Local friend nicknames",
+    "Set private local nicknames for anyone on your device—visible in chat messages and profile menus without changing server nicknames.")
+
+@Suppress("unused")
+val userTimezones = bundledPlugin("userTimezones", "User local timezones",
+    "Save a contact's timezone locally and see their current local time right beside their name in chat.")
+
+@Suppress("unused")
+val guardLeaveGroup = bundledPlugin("guardLeaveGroup", "Confirm leaving group DMs",
+    "Always show Discord's confirmation alert before leaving a group DM, even if you previously dismissed it.")
+
+@Suppress("unused")
+val noBandwidthKick = bundledPlugin("noBandwidthKick", "Prevent AFK voice disconnect",
+    "Keep your voice call connected instead of automatically disconnecting after prolonged idle or bandwidth timeouts.")
+
+@Suppress("unused")
+val messageReminders = bundledPlugin("messageReminders", "Message reminders",
+    "Schedule local reminders on any message from the hold menu and jump straight back to it when it's due.")
+
+@Suppress("unused")
+val timestampBuilder = bundledPlugin("timestampBuilder", "Discord timestamp builder",
+    "Build and copy or insert <t:unix:style> Discord dynamic timestamps with live preview and quick date presets.")

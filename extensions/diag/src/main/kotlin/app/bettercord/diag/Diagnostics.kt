@@ -1022,7 +1022,9 @@ object Diagnostics {
                 c.startActivity(intent)
             }
         } catch (_: Throwable) { }
-        try { Runtime.getRuntime().exit(0) } catch (_: Throwable) { }
+        main.postDelayed(object : Runnable { override fun run() {
+            try { Runtime.getRuntime().exit(0) } catch (_: Throwable) { }
+        } }, 150L)
     }
 
     private fun trimMemory(c: Context): String {

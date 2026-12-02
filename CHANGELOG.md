@@ -1,3 +1,16 @@
+## [0.0.9](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.8...v0.0.9) (2026-12-02)
+
+### ✨ New Features
+
+* **Discord - 8 Safe-tier QoL patches:** Added **Chat & channel exporter** (`chatExport`), **Clean username display** (`cleanUsernames`), **Local friend nicknames** (`localNicknames`), **User local timezones** (`userTimezones`), **Confirm leaving group DMs** (`guardLeaveGroup`), **Prevent AFK voice disconnect** (`noBandwidthKick`), **Message reminders** (`messageReminders`), and **Discord timestamp builder** (`timestampBuilder`)
+* **Discord - Built-in Theme Gallery & Badge Completer upgrades:** Upgraded `amoledPreset` into a 6-palette offline **Theme Gallery** (Pitch-Black AMOLED, Catppuccin Mocha, Dracula, Nord Frost, Midnight Navy, Rosé Pine) with a live chat preview card, added `Hide NSFW games` + `Pinned game` picker to **Badge Completer**, and added a Hub Quick Actions strip (`Presets`, `Trim RAM`, `Backup`, `Restart`)
+
+### 🐛 Bug Fixes
+
+* **Discord - Remove anything (`hideAnything`):** Fixed Issue `#12` by remapping all 45 `HIDE_HOOKED` and `hideAnythingHooks` module IDs to `355.10`
+* **Discord - Toggle persistence & Highlight bar:** Fixed reload-required toggles turning back off after `Restart Discord now` (added `ensureFiles()` and 150ms flush settle before exit), and fixed `Highlight message bar` `0 dp` setting not hiding the gutter bar
+* **Discord - `355.10` module bindings:** Fixed stale `352.17` module IDs in `realImport` (`5177`/`5238`/`5236`) and `decorateDefine` (`hiddenChannels`, `serverEdit`, `splitMessages`), added `ReloadBanner` to `InAppBrandingSettings`, and added 6 missing features to `PATCH_CONTRACTS`
+
 ## [0.0.8](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.7...v0.0.8) (2026-12-02)
 
 ### ✨ New Features
