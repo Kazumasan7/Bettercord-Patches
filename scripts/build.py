@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 import os
 from pathlib import Path
 import subprocess
+import time
+import urllib.error
 import urllib.request
 import zipfile
 import tarfile
@@ -70,6 +72,48 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def download_with_retry(url, dest, sha, name):
+    urls = [url]
+    maven_prefix = "https://repo.maven.apache.org/maven2/"
+    if url.startswith(maven_prefix):
+        rel = url[len(maven_prefix):]
+        urls.extend([
+            "https://maven-central.storage-download.googleapis.com/maven2/" + rel,
+            "https://repo1.maven.org/maven2/" + rel,
+        ])
+    last_err = None
+    for candidate in urls:
+        for attempt in range(4):
+            try:
+                req = urllib.request.Request(candidate, headers={"User-Agent": "Bettercord-Build/1.0"})
+                with urllib.request.urlopen(req, timeout=60) as resp, dest.open("wb") as out:
+                    while True:
+                        chunk = resp.read(65536)
+                        if not chunk:
+                            break
+                        out.write(chunk)
+                if digest(dest) != sha:
+                    raise SystemExit(f"Checksum mismatch for downloaded {name}")
+                return
+            except urllib.error.HTTPError as err:
+                last_err = err
+                dest.unlink(missing_ok=True)
+                if err.code in (429, 500, 502, 503, 504) and attempt < 3:
+                    retry_after = err.headers.get("Retry-After") if err.headers else None
+                    wait = int(retry_after) if retry_after and retry_after.isdigit() else (2 ** attempt)
+                    time.sleep(min(wait, 15))
+                    continue
+                break
+            except urllib.error.URLError as err:
+                last_err = err
+                dest.unlink(missing_ok=True)
+                if attempt < 3:
+                    time.sleep(2 ** attempt)
+                    continue
+                break
+    raise last_err
+
+
 def tools():
     TOOLS.mkdir(parents=True, exist_ok=True)
     for name, (url, sha) in DEPENDENCIES.items():
@@ -78,9 +122,7 @@ def tools():
             print(f"Downloading {name}", flush=True)
             temporary = path.with_suffix(".download")
             try:
-                urllib.request.urlretrieve(url, temporary)
-                if digest(temporary) != sha:
-                    raise SystemExit(f"Checksum mismatch for downloaded {name}")
+                download_with_retry(url, temporary, sha, name)
                 temporary.replace(path)
             finally:
                 temporary.unlink(missing_ok=True)
