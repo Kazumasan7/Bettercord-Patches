@@ -18,7 +18,7 @@ for code in codes:
         for text in (value.values() if isinstance(value, dict) else [value]):
             if set(re.findall(r'\{\w+\}', text)) != need: print(code, 'placeholders differ:', english); bad = 1
     if missing: print(code, len(missing), 'untranslated:', missing[:6]); bad = 1
-unused = [e for e in json.load(open(f'{folder}/de.json'))['strings'] if e not in found]
+unused = [e for e in json.load(open(f'{folder}/ar.json'))['strings'] if e not in found]
 if unused: print('No longer used (python3 tests/ui/i18n.py drop ...):', unused[:10])
 print('OK' if not bad else 'FAILED'); sys.exit(bad)
 PY
