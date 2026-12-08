@@ -245,7 +245,7 @@
         messageLinkPreview:false,
         favoriteChannels:false, favoriteChannelsList:"",
         serverEmojiBrowser:false, achievements:false,
-        wordFilter:false, wordFilterWords:"", wordFilterMode:"spoiler",
+        wordFilter:false, wordFilterWords:"", wordFilterMode:"spoiler", wordFilterWhole:false, wordFilterOwn:false,
         unreadJump:false,
         quickReplies:false, quickRepliesList:"On my way!::On my way!\nThanks!::Thanks, appreciate it!\nBusy right now::In a bit, busy right now.", quickRepliesSend:false,
         invitePreview:false,
@@ -331,7 +331,7 @@
             messageLinkPreview: false,
             favoriteChannels: false, favoriteChannelsList: "",
             serverEmojiBrowser: false, achievements: false,
-            wordFilter: false, wordFilterWords: "", wordFilterMode: "spoiler",
+            wordFilter: false, wordFilterWords: "", wordFilterMode: "spoiler", wordFilterWhole: false, wordFilterOwn: false,
             unreadJump: false,
             quickReplies: false, quickRepliesList: "On my way!::On my way!\nThanks!::Thanks, appreciate it!\nBusy right now::In a bit, busy right now.", quickRepliesSend: false,
             invitePreview: false,
@@ -463,15 +463,7 @@
     }
     // The language of Bettercord settings. English is built in; every other one is a file in the patched APK
     // (assets/bettercord/i18n), read once when it's first needed, so none of them slows down Discord's start.
-    const UI_LANGUAGES = [["en","English","English"],["bg","\u0411\u044a\u043b\u0433\u0430\u0440\u0441\u043a\u0438","Bulgarian"],["cs","\u010ce\u0161tina","Czech"],
-        ["da","Dansk","Danish"],["de","Deutsch","German"],["el","\u0395\u03bb\u03bb\u03b7\u03bd\u03b9\u03ba\u03ac","Greek"],["es","Espa\u00f1ol","Spanish"],
-        ["fi","Suomi","Finnish"],["fr","Fran\u00e7ais","French"],["hi","\u0939\u093f\u0928\u094d\u0926\u0940","Hindi"],["hr","Hrvatski","Croatian"],
-        ["hu","Magyar","Hungarian"],["id","Bahasa Indonesia","Indonesian"],["it","Italiano","Italian"],["ja","\u65e5\u672c\u8a9e","Japanese"],
-        ["ko","\ud55c\uad6d\uc5b4","Korean"],["lt","Lietuvi\u0173","Lithuanian"],["nl","Nederlands","Dutch"],["no","Norsk","Norwegian"],
-        ["pl","Polski","Polish"],["pt-BR","Portugu\u00eas do Brasil","Portuguese (Brazil)"],["ro","Rom\u00e2n\u0103","Romanian"],
-        ["ru","\u0420\u0443\u0441\u0441\u043a\u0438\u0439","Russian"],["sv","Svenska","Swedish"],["th","\u0e44\u0e17\u0e22","Thai"],
-        ["tr","T\u00fcrk\u00e7e","Turkish"],["uk","\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430","Ukrainian"],
-        ["vi","Ti\u1ebfng Vi\u1ec7t","Vietnamese"],["zh-CN","\u7b80\u4f53\u4e2d\u6587","Chinese (Simplified)"],["zh-TW","\u7e41\u9ad4\u4e2d\u6587","Chinese (Traditional)"]];
+    const UI_LANGUAGES = [["en","English","English"],["ar","\u0627\u0644\u0639\u0631\u0628\u064a\u0629","Arabic"]];
     const UI_CODES = new Set(UI_LANGUAGES.map(entry => entry[0]));
     const isLanguage = value => value === "auto" || UI_CODES.has(value);
     const I18N_PREFIX = "bettercord-i18n-v1:";
@@ -515,6 +507,7 @@
         n = Math.abs(Math.floor(n));
         const d = n % 10, h = n % 100, teen = h >= 11 && h <= 19, few = d >= 2 && d <= 4 && !(h >= 12 && h <= 14);
         switch (code) {
+            case "ar": return n === 0 ? "zero" : n === 1 ? "one" : n === 2 ? "two" : h >= 3 && h <= 10 ? "few" : h >= 11 ? "many" : "other";
             case "ja": case "ko": case "zh-CN": case "zh-TW": case "th": case "vi": case "id": return "other";
             case "fr": case "pt-BR": case "hi": return n <= 1 ? "one" : "other";
             case "ru": case "uk": return d === 1 && h !== 11 ? "one" : few ? "few" : "many";
@@ -771,7 +764,7 @@
         if (key === "voiceSleepTimerMinutes") return [15, 30, 45, 60, 90, 120].includes(Number(value)) ? Number(value) : undefined;
         if (key === "favoriteChannelsList") return typeof value === "string" ? value.split(",").map(s => s.trim()).filter(s => /^\d{15,21}$/.test(s)).slice(0, 50).join(",") : undefined;
         if (key === "wordFilterWords") return typeof value === "string" ? value.slice(0, 2000) : undefined;
-        if (key === "wordFilterMode") return value === "hide" || value === "spoiler" ? value : undefined;
+        if (key === "wordFilterMode") return value === "hide" || value === "spoiler" || value === "blur" ? value : undefined;
         if (key === "quickRepliesList") return typeof value === "string" ? value.slice(0, 4000) : undefined;
         if (key === "smoothAnimationsScale") return value === "0" || value === "0.25" || value === "0.5" || value === "0.75" || value === "1" || value === "1.25" || value === "1.5" ? value : undefined;
         if (key === "chatExportFormat") return value === "txt" || value === "html" ? value : undefined;
@@ -20687,7 +20680,7 @@
         const tzMap = features.userTimezones && enabled("userTimezones") ? parseUserMapSetting(settings.userTimezonesMap) : null;
         const ver = (blockedActive ? "b" + hideBlocked.version + ":" + (settings.hideBlockedBlocked ? 1 : 0) + (settings.hideBlockedIgnored ? 1 : 0) + (settings.hideBlockedReplies ? 1 : 0) : "") +
             "|s" + (sysActive ? (settings.hideSystemMessagesJoin ? 1 : 0) + "" + (settings.hideSystemMessagesBoost ? 1 : 0) + (settings.hideSystemMessagesPin ? 1 : 0) + (settings.hideSystemMessagesThread ? 1 : 0) + (settings.hideSystemMessagesPoll ? 1 : 0) : "") +
-            "|w" + (wordActive ? settings.wordFilterMode + ":" + wordFilterTerms().length : "") +
+            "|w" + (wordActive ? settings.wordFilterMode + ":" + wordFilterTerms().length + ":" + (settings.wordFilterWhole ? 1 : 0) + (settings.wordFilterOwn ? 1 : 0) : "") +
             "|u" + (cleanActive ? (settings.cleanUsernamesTags ? 1 : 0) + "" + (settings.cleanUsernamesFlair ? 1 : 0) : "") +
             "|n" + (nickMap ? settings.localNicknamesMap : "") +
             "|z" + (tzMap ? settings.userTimezonesMap + ":" + (settings.userTimezones24h ? 1 : 0) : "") +
@@ -20709,11 +20702,11 @@
             const res = messages.forEach(function (msg, index, collection) {
                 if (blockedActive && hideBlockedShouldHide(msg)) return;
                 if (sysActive && hideSystemMessageShouldDropMsg(msg)) return;
-                if (wordActive && msg && typeof msg.content === "string" && msg.content.length && wordFilterMatch(msg.content)) {
+                if (wordActive && msg && typeof msg.content === "string" && msg.content.length && (settings.wordFilterOwn || !wordFilterIsMine(msg)) && wordFilterMatch(msg.content)) {
                     wordFilterState.count++;
                     hitWord = true;
                     if (settings.wordFilterMode === "hide") return;
-                    msg = Object.assign({}, msg, {content:"||" + msg.content + "||"});
+                    msg = Object.assign({}, msg, {content:settings.wordFilterMode === "blur" ? wordFilterCover(msg.content) : "||" + msg.content + "||"});
                 }
                 if (msg && msg.author && (cleanActive || nickMap || tzMap)) {
                     const uid = msg.author.id;
@@ -28082,29 +28075,63 @@
     }
 
     // 74. Spoiler & Spam Word Filter (wordFilter): composes with #14561 hideBlockedChannelStream.
-    const wordFilterState = {count:0, cacheRaw:null, cacheTerms:[], cacheRegex:null};
+    const wordFilterState = {count:0, cacheRaw:null, cacheTerms:[], reStamp:null, re:null};
     function wordFilterTerms() {
         const raw = String(settings.wordFilterWords || "");
         if (wordFilterState.cacheRaw !== raw) {
             wordFilterState.cacheRaw = raw;
-            const terms = raw.split(/[\n,]+/).map(s => s.trim().toLowerCase()).filter(s => s.length >= 2).slice(0, 100);
-            wordFilterState.cacheTerms = terms;
-            if (terms.length) {
-                try { wordFilterState.cacheRegex = new RegExp(terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "i"); }
-                catch (_) { wordFilterState.cacheRegex = null; }
-            } else wordFilterState.cacheRegex = null;
+            wordFilterState.cacheTerms = raw.split(/[\n,]+/).map(t => t.replace(/\s+/g, " ").trim()).filter(t => t.length >= 2).slice(0, 100);
+            wordFilterState.reStamp = null;
         }
         return wordFilterState.cacheTerms;
     }
+    // Arabic spellings count as one: hamza forms of alef, alef maqsura for ya, ta marbuta for ha, with or without diacritics.
+    const WF_CHAR = "0-9a-z_\\u0600-\\u06FF", WF_MARKS = "[\\u064B-\\u065F\\u0670\\u0640]*";
+    function wordFilterFold(text) {
+        return String(text).toLowerCase().replace(/[\u064B-\u0670\u0640]/g, "").replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627").replace(/\u0649/g, "\u064A").replace(/\u0629/g, "\u0647");
+    }
+    function wordFilterPattern(term) {
+        const folded = wordFilterFold(term).replace(/\s+/g, " ").trim();
+        let out = "";
+        for (let i = 0; i < folded.length; i++) {
+            const c = folded.charAt(i);
+            out += (i ? WF_MARKS : "") + (c === " " ? "\\s+" : c === "\u0627" ? "[\u0627\u0623\u0625\u0622\u0671]" : c === "\u064A" ? "[\u064A\u0649]" : c === "\u0647" ? "[\u0647\u0629]" : c.replace(/[.*+?^${}()|[\]\\\/-]/g, "\\$&"));
+        }
+        return out;
+    }
+    function wordFilterRegex() {
+        const terms = wordFilterTerms(), stamp = wordFilterState.cacheRaw + "|" + (settings.wordFilterWhole ? 1 : 0);
+        if (wordFilterState.reStamp === stamp) return wordFilterState.re;
+        let re = null;
+        try {
+            const parts = terms.map(wordFilterPattern).filter(Boolean).sort((x, y) => y.length - x.length);
+            if (parts.length) re = settings.wordFilterWhole
+                ? new RegExp("(^|[^" + WF_CHAR + "])(" + parts.join("|") + ")(?![" + WF_CHAR + "])", "gi")
+                : new RegExp("()(" + parts.join("|") + ")", "gi");
+        } catch (_) { re = null; }
+        wordFilterState.reStamp = stamp; wordFilterState.re = re;
+        return re;
+    }
     function wordFilterMatch(text) {
-        const terms = wordFilterTerms();
-        if (!terms.length || typeof text !== "string") return false;
-        if (wordFilterState.cacheRegex) return wordFilterState.cacheRegex.test(text);
-        const low = text.toLowerCase();
-        return terms.some(t => low.indexOf(t) >= 0);
+        if (typeof text !== "string" || !wordFilterTerms().length) return false;
+        const re = wordFilterRegex();
+        if (!re) return false;
+        re.lastIndex = 0;
+        return re.test(text);
+    }
+    // The text with only the listed words blurred (each becomes a spoiler).
+    function wordFilterCover(content) {
+        const re = wordFilterRegex();
+        if (!re) return content;
+        re.lastIndex = 0;
+        return content.replace(re, (all, before, word) => before + "||" + word.replace(/\|\|/g, "") + "||");
+    }
+    function wordFilterIsMine(msg) {
+        const me = currentUser(), author = msg && msg.author;
+        return !!(me && author && author.id === me.id);
     }
     function WordFilterSettings() {
-        useSettings("wordFilter");
+        ["", "Words", "Mode", "Whole", "Own"].forEach(part => useSettings("wordFilter" + part));
         useLanguage();
         const ui = reviewUI();
         if (!React || !RN) return null;
@@ -28117,8 +28144,12 @@
                 {title:tr("Filter Status"), IconComponent:bcIcon(11224, "ShieldIcon"), accent:on && terms.length > 0}),
             radioGroup(ui, "mode", "When a message matches", "wordFilterMode", on, [
                 ["spoiler", "Spoiler-blur message", "Wraps matching messages in ||spoilers|| so you can tap to reveal."],
-                ["hide", "Hide message completely", "Drops matching messages from chat without deleting them on Discord."]
+                ["hide", "Hide message completely", "Drops matching messages from chat without deleting them on Discord."],
+                ["blur", "Blur only the word", "Only the matching word becomes a spoiler. Tap it to read."]
             ]),
+            Switch ? el(Group, {key:"matching", title:tr("Matching")},
+                switchRow(Switch, "wordFilterWhole", "Whole words only", "A word only counts when it stands alone, so \"ass\" doesn't catch \"class\"."),
+                switchRow(Switch, "wordFilterOwn", "Also my own messages", "Filter what you wrote too. Off: only other people's messages.")) : null,
             el(Group, {key:"words", title:tr("Filtered words & phrases")},
                 (!terms.length && ui.TableRow) ? el(ui.TableRow, {key:"wf-starter", label:tr("Load common scam & spam filter"),
                     subLabel:tr("Fills 5 common scam phrases in 1 tap."), icon:rowIcon(13355, "SparklesIcon"),
@@ -28134,7 +28165,7 @@
                         setSetting("wordFilterWords", draft);
                         reviewToast(ui, "Word filter saved", bcIcon(7930, "CircleCheckIcon"));
                     }, !on))),
-            footnote("note", "Matches are case-insensitive and checked locally on your phone.")
+            footnote("note", "Matches are case-insensitive and checked locally on your phone. Arabic spellings match together (hamza, ta marbuta, diacritics).")
         ].filter(Boolean));
     }
 
