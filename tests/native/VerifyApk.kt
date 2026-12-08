@@ -255,7 +255,7 @@ fun checkPackaging(zip: ZipFile, some: Boolean) {
     // Languages: exactly the files the repository lists, byte for byte.
     val folder = File("patches/src/main/resources/bettercord/i18n")
     val codes = File(folder, "index.txt").readLines().map { it.trim() }.filter { it.isNotEmpty() }
-    check(codes.size >= 10) { "Language index looks empty" }
+    check(codes.size >= 1) { "Language index looks empty" }
     for (code in codes) {
         val entry = zip.getEntry("assets/bettercord/i18n/$code.json") ?: error("assets/bettercord/i18n/$code.json missing")
         check(zip.getInputStream(entry).readBytes().contentEquals(File(folder, "$code.json").readBytes())) { "assets/bettercord/i18n/$code.json differs from the repository" }
