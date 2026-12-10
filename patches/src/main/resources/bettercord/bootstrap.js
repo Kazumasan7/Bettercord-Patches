@@ -29753,15 +29753,6 @@
             atoStart(job);
         });
     }
-    // Turning the plugin off (or a setting that decides it) lets go of everything waiting: nothing is sent, and the text comes back.
-    function atoSync() {
-        // Settings can change before this block has run, so a missing state is simply nothing to let go of.
-        try {
-            if (enabled("autoTranslateOutgoing")) return;
-            Array.from(ato.jobs).forEach(job => atoFinish(job, "cancel"));
-            ato.waiting = []; ato.current = null;
-        } catch (_) {}
-    }
     const atoSheet = sheetInnerHook(function (tree, props) {
         if (!enabled("autoTranslateOutgoing") || !React || !tree || !props) return tree;
         const given = props.channel || props.thread || props.post, channelId = props.channelId || given && given.id;
@@ -29820,7 +29811,7 @@
     }
     // The sheet of one message being translated: its translation to edit and send, the original, and what else you can do.
     function AutoTranslateSheet(props) {
-        const job = props.job, ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Text = inspectedExport(5919, "Text");
+        const job = props.job || {status:"error", result:"", text:"", error:"", lang:"en", done:true, open:false, notify:null}, ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Text = inspectedExport(5919, "Text");
         const [, tick] = React.useState(0), [edit, setEdit] = React.useState(null);
         React.useEffect(() => {
             job.open = true;
@@ -30652,11 +30643,6 @@
         let out = exports;
         ["MessagesItemChannelFast", "MessagesItemChannelFlash", "MessagesItemChannelLegend"].forEach(name => { if (out && out[name]) out = hookComponent(out, dmcRowItem, name); });
         return out;
-    }
-    function dmcProbe() {
-        let enums = "";
-        try { const data = global.__r(18768); enums = "sections " + JSON.stringify(data.MessagesDataSections) + "\nheader " + JSON.stringify(data.MessagesDataHeader); } catch (_) {}
-        return "messages data calls " + dmcShape.calls + "\nuseMessagesData\n" + enums + "\n" + (dmcShape.text || "(open the Messages tab first, then copy again)");
     }
     function DmCategoriesSettings() {
         useSettings("dmCategories");
