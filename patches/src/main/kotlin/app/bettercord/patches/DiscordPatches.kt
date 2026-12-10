@@ -60,7 +60,7 @@ private var messageGutterGuarded = false
 private val additionalSelections = mutableSetOf<String>()
 private val recommendedDefaults = setOf(
     "fixEmbeds", "cleanLinks", "noDelete", "copyCodeBlocks", "messageLinkPreview", "shareAsQuote",
-    "viewRaw", "charCounter", "persistentDrafts", "noTyping", "jumpToTop", "partialCopy",
+    "viewRaw", "charCounter", "persistentDrafts", "noTyping", "jumpToTop",
     "copyEmbeds", "revealMaskedLinks", "whoReacted", "tenorGifs",
     "voiceDownload", "unlockStreamQuality", "unlockSoundboard", "voiceVolumeBoost", "voiceSleepTimer",
     "hideUpsells", "appIcons", "nitroThemes",
@@ -74,7 +74,7 @@ private val recommendedDefaults = setOf(
 private val pluginCategories = mapOf(
     "startupTimings" to CORE, "experiments" to CORE, "alwaysDeveloperMode" to CORE, "performanceBoost" to CORE, "customAddons" to CORE,
     "privacyQuickPanel" to CORE, "youBarSettings" to CORE, "inAppBranding" to CORE, "keepScreenAwake" to CORE,
-    "accountSwitcher" to CORE, "statusPresets" to CORE, "customRPC" to CORE, "quietHours" to CORE,
+    "accountSwitcher" to CORE, "customRPC" to CORE, "quietHours" to CORE,
     "voiceDownload" to VOICE_MEDIA, "unlockStreamQuality" to VOICE_MEDIA, "unlockSoundboard" to VOICE_MEDIA,
     "voiceVolumeBoost" to VOICE_MEDIA, "voiceSleepTimer" to VOICE_MEDIA, "voiceOptions" to VOICE_MEDIA,
     "autoVoiceMute" to VOICE_MEDIA, "voiceLogger" to VOICE_MEDIA, "forceKrisp" to VOICE_MEDIA,
@@ -560,10 +560,6 @@ val localBookmarks = bundledPlugin("localBookmarks", "Local message bookmarks",
     "Save unlimited messages on this phone from any message menu, search them and jump back later with no Nitro required.")
 
 @Suppress("unused")
-val partialCopy = bundledPlugin("partialCopy", "Selective copy and quote",
-    "Select and copy part of any message, or quote it into your draft or clipboard from its hold menu.")
-
-@Suppress("unused")
 val callConfirm = bundledPlugin("callConfirm", "Confirm before calling",
     "Asks before starting voice or video calls so you never dial by accident, or skips Discord's call prompt.")
 
@@ -702,10 +698,6 @@ val friendConfirm = bundledPlugin("friendConfirm", "Unfriend & request guard",
 @Suppress("unused")
 val showMeYourName = bundledPlugin("showMeYourName", "Show me your name",
     "Displays @username next to display names and server nicknames in chat messages.")
-
-@Suppress("unused")
-val permissionsViewer = bundledPlugin("permissionsViewer", "Permissions viewer",
-    "Hold any server, channel, or user profile to inspect all resolved Discord permissions and role sources.")
 
 @Suppress("unused")
 val reverseImageSearch = bundledPlugin("reverseImageSearch", "Reverse image search",
@@ -1706,10 +1698,6 @@ val customRichPresence = bundledPlugin("customRPC", "Custom Rich Presence",
     "Rich Presence Studio: custom Playing/Streaming/Listening/Watching/Competing status with images, 2 clickable buttons, party size, timers, and saved profiles.")
 
 @Suppress("unused")
-val quickTextMacros = bundledPlugin("textMacros", "Quick text macros & timestamps",
-    "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and your own custom chat macros without touching code blocks.")
-
-@Suppress("unused")
 val autoVoiceMute = bundledPlugin("autoVoiceMute", "Auto-mute / deafen on voice join",
     "Automatically mute your mic or deafen when joining a voice channel without fighting manual unmuting.")
 
@@ -1726,8 +1714,64 @@ val inAppBranding = bundledPlugin("inAppBranding", "Custom in-app branding",
     "Customize Bettercord's Settings title, Hub wordmark, and optional chat input placeholder live inside Discord.")
 
 @Suppress("unused")
-val statusPresets = bundledPlugin("statusPresets", "Custom status presets",
-    "Save unlimited Discord custom statuses (emoji, text, expiry, and online/idle/DND presence) and switch in one tap.")
+val restartButton = bundledPlugin("restartButton", "Restart button",
+    "Adds a Restart Discord button in Bettercord settings and in Discord's Settings.")
+
+@Suppress("unused")
+val showToken = bundledPlugin("showToken", "Show my token",
+    "Copy or view your own account token, with warnings. Never share it.")
+
+@Suppress("unused")
+val radialStatus = bundledPlugin("radialStatus", "Radial status",
+    "Shows a person's status as a colored ring around their avatar instead of a dot.")
+
+@Suppress("unused")
+val customStatusPresets = bundledPlugin("customStatusPresets", "Custom status presets",
+    "Save custom statuses as presets and set one with a single tap.")
+
+@Suppress("unused")
+val textReplace = bundledPlugin("textReplace", "Text replace",
+    "Swap words or links for others automatically, in messages you send and in messages you read.")
+
+@Suppress("unused")
+val autoTranslateOutgoing = bundledPlugin("autoTranslateOutgoing", "Auto-translate outgoing",
+    "Translate what you send in chosen channels and DMs, with a preview before it goes out.")
+
+@Suppress("unused")
+val markdownBar = bundledPlugin("markdownBar", "Markdown bar",
+    "A bar above the keyboard with buttons for bold, italic, headings, lists, quotes, links, code and more.")
+
+@Suppress("unused")
+val quoteSelection = bundledPlugin("quoteSelection", "Quote selection",
+    "Hold a message, select part of its text, and quote it or reply with it.")
+
+@Suppress("unused")
+val dialectSlang = bundledPlugin("dialectSlang", "Dialect and slang explainer",
+    "Hold a message to see what its slang and abbreviations mean, in Arabic and English.")
+
+@Suppress("unused")
+val requestFilter = bundledPlugin("requestFilter", "Request filter",
+    "Check friend requests against rules, and decline the ones that break them.")
+
+@Suppress("unused")
+val betterRoleContext = bundledPlugin("betterRoleContext", "Better role menu",
+    "Hold a role on a profile to copy its color or open its icon.")
+
+@Suppress("unused")
+val dmCategories = bundledPlugin("dmCategories", "DM categories",
+    "Sort your DMs into your own categories: hold a chat and tap Set Category.")
+
+@Suppress("unused")
+val showPerms = bundledPlugin("showPerms", "Show permissions",
+    "See what a person is allowed to do in a server, from the menu on their profile.")
+
+@Suppress("unused")
+val channelPermissions = bundledPlugin("channelPermissions", "Channel permissions",
+    "Hold a channel to see who can view it, send in it and, in voice channels, connect and speak.")
+
+@Suppress("unused")
+val chatExport2 = bundledPlugin("chatExport2", "Chat export",
+    "Save a chat or channel as a text or JSON file, for a date range you choose. It reads slowly on purpose to keep your account safe.")
 
 @Suppress("unused")
 val keepScreenAwake = bundledPlugin("keepScreenAwake", "Keep screen awake in calls",
@@ -1736,10 +1780,6 @@ val keepScreenAwake = bundledPlugin("keepScreenAwake", "Keep screen awake in cal
 @Suppress("unused")
 val autoMuteNewGuilds = bundledPlugin("autoMuteNewGuilds", "Auto-mute new servers",
     "Automatically mutes and suppresses @everyone/@here/role pings on newly joined servers without touching existing ones.")
-
-@Suppress("unused")
-val translateOutgoing = bundledPlugin("translateOutgoing", "Translate outgoing messages",
-    "Translate messages you send via /tr <lang> or auto-translate mode using Google Translate while keeping mentions, emojis, and code intact.")
 
 @Suppress("unused")
 val saveExpressions = bundledPlugin("saveExpressions", "Save emojis & stickers",
@@ -2020,10 +2060,6 @@ val smoothAnimations = bytecodePatch(
         if (replacedOverlay == 0) throw PatchException("No AnimatorInflater.loadAnimator calls replaced in overlay modals")
     }
 }
-
-@Suppress("unused")
-val chatExport = bundledPlugin("chatExport", "Chat & channel exporter",
-    "Export cached messages from any channel or DM to a clean TXT or HTML transcript directly from the channel hold menu.")
 
 @Suppress("unused")
 val cleanUsernames = bundledPlugin("cleanUsernames", "Clean username display",
