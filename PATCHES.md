@@ -1,6 +1,6 @@
 # Bettercord Patches (`v0.0.11`)
 
-Total patches: **170** — target app: `com.discord` (Discord Android `355.10`).
+Total patches: **179** — target app: `com.discord` (Discord Android `355.10`).
 
 > Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; off by default with in-app confirmation).
 
@@ -26,7 +26,6 @@ Total patches: **170** — target app: `com.discord` (Discord Android `355.10`).
 | `Bypass NSFW and spoiler gates` | Safe | On | Auto-reveals blurred spoilers and bypasses client-side NSFW channel and sensitive media gates. |
 | `Bypass client slowmode lock` | Safe | On | Unlocks the message composer during slowmode and auto-queues early messages to send the instant slowmode ends. |
 | `Call connect & join vibration` | Safe | On | Crisp haptic pulse when a voice call connects, disconnects, or when someone joins your empty voice channel. |
-| `Chat & channel exporter` | Safe | On | Export cached messages from any channel or DM to a clean TXT or HTML transcript directly from the channel hold menu. |
 | `Clean channel names` | Safe | On | Removes emoji and symbols from channel names, and can show spaces instead of dashes. |
 | `Clean chat input buttons` | Safe | On | Individually hide the Gift Nitro, Apps/Commands, or Voice Message buttons from the message composer bar. |
 | `Clean tracking links` | Safe | On | Strips tracking parameters like utm_*, fbclid, igsh and YouTube/Spotify si tokens when sending, copying or opening links. |
@@ -48,7 +47,6 @@ Total patches: **170** — target app: `com.discord` (Discord Android `355.10`).
 | `Custom branding` | Safe | On | Optional: Install side-by-side next to stock Discord, or pick a custom app name, icon color, and icon picture. Leave OFF to keep the normal Discord name and package. |
 | `Custom idle time` | Safe | On | Choose how long Discord waits before setting you to Idle, or never. Discord's own time is 10 minutes. |
 | `Custom in-app branding` | Safe | On | Customize Bettercord's Settings title, Hub wordmark, and optional chat input placeholder live inside Discord. |
-| `Custom status presets` | Safe | On | Save unlimited Discord custom statuses (emoji, text, expiry, and online/idle/DND presence) and switch in one tap. |
 | `Custom themes` | Safe | On | Install color themes from a link and switch between them. Works with Revenge and Vendetta themes. |
 | `Custom wallpapers` | Safe | On | Upload a custom wallpaper from your device or URL with live preview, scaling, position, blur, brightness, and per-channel or full-UI scope. |
 | `Delete without a trace` | Account Risk | On | Account risk: Blanks your message before deleting it, creating extra rapid API calls per delete. |
@@ -107,7 +105,6 @@ Total patches: **170** — target app: `com.discord` (Discord Android `355.10`).
 | `Pastel name colors` | Safe | On | Names without a role color get a soft pastel one. |
 | `Pause invites` | Safe | On | Hold a server's icon to pause its invites until you resume them, to stop a raid. Needs Manage Server. |
 | `Performance & Speed Booster` | Safe | On | Stops scroll-time impression/telemetry trackers, pauses idle animated media, trims image cache, and suppresses nag surveys. |
-| `Permissions viewer` | Safe | On | Hold any server, channel, or user profile to inspect all resolved Discord permissions and role sources. |
 | `Persistent message drafts` | Safe | On | Saves unsent message drafts locally on your phone so they survive Discord restarts and restores them automatically. |
 | `Personal note badges` | Safe | On | Shows a subtle indicator on messages from people you've saved a personal Discord note on, with quick note viewing from hold menus. |
 | `Pin DMs to top` | Safe | On | Pin favorite direct messages and group DMs to the top of your Direct Messages list. |
@@ -120,7 +117,6 @@ Total patches: **170** — target app: `com.discord` (Discord Android `355.10`).
 | `Preview servers without joining` | Safe | On | Open a server from its ID or invite link and read it without joining. Based on GuildLurk by fshin. |
 | `Quick privacy toggles` | Safe | On | One-tap controls in Bettercord Hub & settings for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode. |
 | `Quick reply snippets` | Safe | On | Save reusable reply templates and send or insert them from any message's hold menu in one tap. |
-| `Quick text macros & timestamps` | Safe | On | Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and your own custom chat macros without touching code blocks. |
 | `Quick text transforms` | Safe | On | Transform messages or drafts into mock case, letter spoilers, l33tspeak, uppercase, or code blocks. |
 | `Quote & forward anywhere` | Safe | On | Forward any message (text, attachments, embeds, and attribution) to any DM or channel, bypassing forward restrictions. |
 | `Read all button` | Safe | On | A button under Direct Messages that marks servers, DMs or both as read. |
@@ -134,7 +130,6 @@ Total patches: **170** — target app: `com.discord` (Discord Android `355.10`).
 | `Save avatars and server icons` | Safe | On | Download or copy high-resolution user avatars, banners, and server icons from profile and server menus. |
 | `Save emojis & stickers` | Safe | On | Download custom emojis and stickers to your gallery or copy their full-resolution CDN links straight from tap sheets. |
 | `Scheduled quiet hours` | Safe | On | Automatically silences in-app message banners and sounds during a daily schedule without changing your online status. |
-| `Selective copy and quote` | Safe | On | Select and copy part of any message, or quote it into your draft or clipboard from its hold menu. |
 | `Send Nitro stickers and emojis as links` | Client-Only | On | Client-only: Sends Nitro emojis and stickers as image links instead of real server-entitled Nitro reactions. |
 | `Send audio as voice messages` | Safe | On | Audio files are sent as voice messages. Android 10 or newer. |
 | `Send long messages` | Safe | On | Type past the character limit. Long messages are sent in parts, split between lines or words. Based on SplitLargeMessages by sunnie. |
@@ -156,7 +151,6 @@ Total patches: **170** — target app: `com.discord` (Discord Android `355.10`).
 | `Startup & memory profiler` | Safe | On | Surfaces measured Discord cold-start phase timings, live Hermes JS heap stats, and one-tap cache trimming. |
 | `Tap mentions to open profiles` | Safe | On | Tap an @mention in the message bar to see who it is. Based on ClickableMentions by mwittrien. |
 | `Translate messages` | Safe | On | Messages in other languages show in yours. Their text is sent to Google Translate, without your account. |
-| `Translate outgoing messages` | Safe | On | Translate messages you send via /tr <lang> or auto-translate mode using Google Translate while keeping mentions, emojis, and code intact. |
 | `Unfriend & request guard` | Safe | On | Configure extra confirmation before removing friends or enable one-tap friend request cleanup. |
 | `Unlock 1080p/60fps streaming` | Client-Only | On | Client-only: Unlocks client stream quality controls (up to 1080p/60fps) and applies the Android 14-17 screenshare ForegroundService fix. Server-side Nitro caps may still apply. |
 | `Unlock Discord experiments` | Safe | On | Adds Dev Tools to Settings, to try features Discord is still testing. Only on this phone. Based on Experiments by maisy. |
@@ -176,3 +170,18 @@ Total patches: **170** — target app: `com.discord` (Discord Android `355.10`).
 | `Voice channel options` | Safe | On | Choose the volume, audio output and sounds for voice channels. |
 | `Voice channel status editor` | Safe | On | View, edit, or clear Voice Channel Status text from mobile voice panels and channel hold menus. |
 | `Voice volume boost (up to 400%)` | Safe | On | Raises per-user and stream voice volume sliders above Discord's 200% cap up to 300%, 400%, or 500%. |
+| `Restart button` | Safe | On | Adds a Restart Discord button in Bettercord settings and in Discord's Settings. |
+| `Show my token` | Safe | On | Copy or view your own account token, with warnings. Never share it. |
+| `Radial status` | Safe | On | Shows a person's status as a colored ring around their avatar instead of a dot. |
+| `Custom status presets` | Safe | On | Save custom statuses as presets and set one with a single tap. |
+| `Text replace` | Safe | On | Swap words or links for others automatically, in messages you send and in messages you read. |
+| `Auto-translate outgoing` | Safe | On | Translate what you send in chosen channels and DMs, with a preview before it goes out. |
+| `Markdown bar` | Safe | On | A bar above the keyboard with buttons for bold, italic, headings, lists, quotes, links, code and more. |
+| `Quote selection` | Safe | On | Hold a message, select part of its text, and quote it or reply with it. |
+| `Dialect and slang explainer` | Safe | On | Hold a message to see what its slang and abbreviations mean, in Arabic and English. |
+| `Request filter` | Safe | On | Check friend requests against rules, and decline the ones that break them. |
+| `Better role menu` | Safe | On | Hold a role on a profile to copy its color or open its icon. |
+| `DM categories` | Safe | On | Sort your DMs into your own categories: hold a chat and tap Set Category. |
+| `Show permissions` | Safe | On | See what a person is allowed to do in a server, from the menu on their profile. |
+| `Channel permissions` | Safe | On | Hold a channel to see who can view it, send in it and, in voice channels, connect and speak. |
+| `Chat export` | Safe | On | Save a chat or channel as a text or JSON file, for a date range you choose. It reads slowly on purpose to keep your account safe. |

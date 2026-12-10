@@ -688,40 +688,6 @@
       "options": []
     },
     {
-      "name": "Chat & channel exporter",
-      "description": "Export cached messages from any channel or DM to a clean TXT or HTML transcript directly from the channel hold menu.",
-      "default": false,
-      "category": "Chat & Messages",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Clean channel names",
       "description": "Removes emoji and symbols from channel names, and can show spaces instead of dashes.",
       "default": false,
@@ -1497,40 +1463,6 @@
     {
       "name": "Custom in-app branding",
       "description": "Customize Bettercord's Settings title, Hub wordmark, and optional chat input placeholder live inside Discord.",
-      "default": false,
-      "category": "Core & Branding",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Custom status presets",
-      "description": "Save unlimited Discord custom statuses (emoji, text, expiry, and online/idle/DND presence) and switch in one tap.",
       "default": false,
       "category": "Core & Branding",
       "dependencies": [
@@ -3543,40 +3475,6 @@
       "options": []
     },
     {
-      "name": "Permissions viewer",
-      "description": "Hold any server, channel, or user profile to inspect all resolved Discord permissions and role sources.",
-      "default": false,
-      "category": "Servers & Profiles",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Persistent message drafts",
       "description": "Saves unsent message drafts locally on your phone so they survive Discord restarts and restores them automatically.",
       "default": true,
@@ -3955,40 +3853,6 @@
       "name": "Quick reply snippets",
       "description": "Save reusable reply templates and send or insert them from any message's hold menu in one tap.",
       "default": true,
-      "category": "Chat & Messages",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Quick text macros & timestamps",
-      "description": "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and your own custom chat macros without touching code blocks.",
-      "default": false,
       "category": "Chat & Messages",
       "dependencies": [
         "BytecodePatch"
@@ -4432,40 +4296,6 @@
       "description": "Automatically silences in-app message banners and sounds during a daily schedule without changing your online status.",
       "default": false,
       "category": "Core & Branding",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Selective copy and quote",
-      "description": "Select and copy part of any message, or quote it into your draft or clipboard from its hold menu.",
-      "default": true,
-      "category": "Chat & Messages",
       "dependencies": [
         "BytecodePatch"
       ],
@@ -5210,40 +5040,6 @@
       "options": []
     },
     {
-      "name": "Translate outgoing messages",
-      "description": "Translate messages you send via /tr <lang> or auto-translate mode using Google Translate while keeping mentions, emojis, and code intact.",
-      "default": false,
-      "category": "Chat & Messages",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Unfriend & request guard",
       "description": "Configure extra confirmation before removing friends or enable one-tap friend request cleanup.",
       "default": false,
@@ -5860,6 +5656,516 @@
       "description": "Raises per-user and stream voice volume sliders above Discord's 200% cap up to 300%, 400%, or 500%.",
       "default": true,
       "category": "Voice & Media",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Restart button",
+      "description": "Adds a Restart Discord button in Bettercord settings and in Discord's Settings.",
+      "default": false,
+      "category": "Chat & Messages",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Show my token",
+      "description": "Copy or view your own account token, with warnings. Never share it.",
+      "default": false,
+      "category": "Chat & Messages",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Radial status",
+      "description": "Shows a person's status as a colored ring around their avatar instead of a dot.",
+      "default": false,
+      "category": "Chat & Messages",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Custom status presets",
+      "description": "Save custom statuses as presets and set one with a single tap.",
+      "default": false,
+      "category": "Chat & Messages",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Text replace",
+      "description": "Swap words or links for others automatically, in messages you send and in messages you read.",
+      "default": false,
+      "category": "Chat & Messages",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Auto-translate outgoing",
+      "description": "Translate what you send in chosen channels and DMs, with a preview before it goes out.",
+      "default": false,
+      "category": "Chat & Messages",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Markdown bar",
+      "description": "A bar above the keyboard with buttons for bold, italic, headings, lists, quotes, links, code and more.",
+      "default": false,
+      "category": "Chat & Messages",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Quote selection",
+      "description": "Hold a message, select part of its text, and quote it or reply with it.",
+      "default": false,
+      "category": "Chat & Messages",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Dialect and slang explainer",
+      "description": "Hold a message to see what its slang and abbreviations mean, in Arabic and English.",
+      "default": false,
+      "category": "Chat & Messages",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Request filter",
+      "description": "Check friend requests against rules, and decline the ones that break them.",
+      "default": false,
+      "category": "Chat & Messages",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Better role menu",
+      "description": "Hold a role on a profile to copy its color or open its icon.",
+      "default": false,
+      "category": "Chat & Messages",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "DM categories",
+      "description": "Sort your DMs into your own categories: hold a chat and tap Set Category.",
+      "default": false,
+      "category": "Chat & Messages",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Show permissions",
+      "description": "See what a person is allowed to do in a server, from the menu on their profile.",
+      "default": false,
+      "category": "Chat & Messages",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Channel permissions",
+      "description": "Hold a channel to see who can view it, send in it and, in voice channels, connect and speak.",
+      "default": false,
+      "category": "Chat & Messages",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Chat export",
+      "description": "Save a chat or channel as a text or JSON file, for a date range you choose. It reads slowly on purpose to keep your account safe.",
+      "default": false,
+      "category": "Chat & Messages",
       "dependencies": [
         "BytecodePatch"
       ],
