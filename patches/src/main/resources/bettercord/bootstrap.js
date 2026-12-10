@@ -140,6 +140,19 @@
     if (features.recentChannels) selectModules([572, 1099, 5155, 5177, 5209, 10895]);
     if (features.callVibration) selectModules([572, 1072, 1388, 5209, 5971]);
     if (features.charCounter) selectModules([572, 1388, 5209, 8725, 13808, 14570]);
+    if (features.chatExport2) selectModules([10895, 18839, 11148]);
+    if (features.requestFilter) selectModules([572, 5248, 8137]);
+    if (features.dialectSlang) selectModules([9159, 12633]);
+    if (features.dmCategories) selectModules([18759, 5155, 1388, 10895, 18768, 18754]);
+    if (features.showPerms) selectModules([7940]);
+    if (features.channelPermissions) selectModules([10895]);
+    if (features.betterRoleContext) selectModules([7940, 7948]);
+    if (features.autoTranslateOutgoing) selectModules([8660, 13808, 14602, 10895, 5155]);
+    if (features.quoteSelection) selectModules([12633, 13808, 14602]);
+    if (features.markdownBar) selectModules([13808, 14570, 14602]);
+    if (features.textReplace) selectModules([8660, 9159]);
+    if (features.customStatusPresets) selectModules([9536]);
+    if (features.radialStatus) selectModules([16619, 6058]);
     if (features.persistentDrafts) selectModules([572, 1099, 1388, 5155, 5177, 5209, 8725, 9004]);
     if (features.privacyQuickPanel) selectModules([5131, 14603]);
     if (features.achievements) selectModules([572]);
@@ -234,6 +247,20 @@
         recentChannels:false,
         callVibration:false, callVibrationConnect:true, callVibrationDisconnect:true, callVibrationJoinEmpty:true,
         charCounter:false, charCounterThreshold:0,
+        chatExport2:false, chatExport2Prefs:"{}",
+        requestFilter:false, requestFilterAction:"notify", requestFilterDryRun:true, requestFilterNoMutualServers:false, requestFilterMinMutual:0, requestFilterMinAge:0, requestFilterNoMutualFriends:false, requestFilterLog:"[]",
+        dialectSlang:false, dialectSlangInline:false, dialectSlangLanguage:"both", dialectSlangOnline:false, dialectSlangProvider:"urban", dialectSlangCustom:"[]",
+        dmCategories:false, dmCategoriesList:"[]", dmCategoriesChip:false, dmCategoriesHeaders:false,
+        showPerms:false, showPermsInvert:false, showPermsOnlyAdmin:false, showPermsAdminAll:true, showPermsDot:true, showPermsCount:true, showPermsOnlyKey:false,
+        channelPermissions:false, channelPermissionsVoice:true, channelPermissionsRaw:false,
+        betterRoleContext:false,
+        autoTranslateOutgoing:false, autoTranslateOutgoingLanguage:"en", autoTranslateOutgoingPreview:true, autoTranslateOutgoingCommands:true, autoTranslateOutgoingProvider:"free", autoTranslateOutgoingKey:"", autoTranslateOutgoingUrl:"", autoTranslateOutgoingRules:"[]",
+        quoteSelection:false, quoteSelectionAction:"ask", quoteSelectionKeepReply:true, quoteSelectionAddQuote:true, quoteSelectionAuthor:false, quoteSelectionStyle:"lines",
+        markdownBar:false,
+        textReplace:false, textReplaceRules:"[]", textReplaceCode:true,
+        customStatusPresets:false, customStatusPresetsList:"[]",
+        radialStatus:false, radialStatusColors:"{}", radialStatusOffline:false, radialStatusGap:false, radialStatusThick:false, radialStatusChat:false,
+        restartButton:false, restartButtonConfirm:true, showToken:false, showTokenConfirm:true,
         persistentDrafts:false,
         privacyQuickPanel:false,
         amoledPreset:false, amoledPresetPalette:"amoled", amoledPresetAccent:"blurple",
@@ -320,6 +347,20 @@
             recentChannels: false,
             callVibration: false, callVibrationConnect: true, callVibrationDisconnect: true, callVibrationJoinEmpty: true,
             charCounter: false, charCounterThreshold: 0,
+            chatExport2: false, chatExport2Prefs: "{}",
+            requestFilter: false, requestFilterAction: "notify", requestFilterDryRun: true, requestFilterNoMutualServers: false, requestFilterMinMutual: 0, requestFilterMinAge: 0, requestFilterNoMutualFriends: false, requestFilterLog: "[]",
+            dialectSlang: false, dialectSlangInline: false, dialectSlangLanguage: "both", dialectSlangOnline: false, dialectSlangProvider: "urban", dialectSlangCustom: "[]",
+            dmCategories: false, dmCategoriesList: "[]", dmCategoriesChip: false, dmCategoriesHeaders: false,
+            showPerms: false, showPermsInvert: false, showPermsOnlyAdmin: false, showPermsAdminAll: true, showPermsDot: true, showPermsCount: true, showPermsOnlyKey: false,
+            channelPermissions: false, channelPermissionsVoice: true, channelPermissionsRaw: false,
+            betterRoleContext: false,
+            autoTranslateOutgoing: false, autoTranslateOutgoingLanguage: "en", autoTranslateOutgoingPreview: true, autoTranslateOutgoingCommands: true, autoTranslateOutgoingProvider: "free", autoTranslateOutgoingKey: "", autoTranslateOutgoingUrl: "", autoTranslateOutgoingRules: "[]",
+            quoteSelection: false, quoteSelectionAction: "ask", quoteSelectionKeepReply: true, quoteSelectionAddQuote: true, quoteSelectionAuthor: false, quoteSelectionStyle: "lines",
+            markdownBar: false,
+            textReplace: false, textReplaceRules: "[]", textReplaceCode: true,
+            customStatusPresets: false, customStatusPresetsList: "[]",
+            radialStatus: false, radialStatusColors: "{}", radialStatusOffline: false, radialStatusGap: false, radialStatusThick: false, radialStatusChat: false,
+            restartButton: false, restartButtonConfirm: true, showToken: false, showTokenConfirm: true,
             persistentDrafts: false,
             privacyQuickPanel: false,
             amoledPreset: false, amoledPresetPalette: "amoled", amoledPresetAccent: "blurple",
@@ -743,6 +784,18 @@
         if (key === "customRPCName" || key === "customRPCDetails" || key === "customRPCState" || key === "customRPCLargeText" || key === "customRPCSmallText") return typeof value === "string" ? value.slice(0, 128) : undefined;
         if (key === "customRPCBtn1Label" || key === "customRPCBtn2Label") return typeof value === "string" ? value.slice(0, 32) : undefined;
         if (key === "customRPCLargeImg" || key === "customRPCSmallImg" || key === "customRPCBtn1Url" || key === "customRPCBtn2Url" || key === "customRPCStreamUrl") return typeof value === "string" ? value.slice(0, 512) : undefined;
+        if (key === "radialStatusColors") return rsColorsText(value);
+        if (key === "customStatusPresetsList") return cspText(value);
+        if (key === "textReplaceRules") return rtrText(value);
+        if (key === "autoTranslateOutgoingRules") return atoText(value);
+        if (key === "autoTranslateOutgoingKey") return atoKeyText(value);
+        if (key === "autoTranslateOutgoingUrl") return atoUrlText(value);
+        if (key === "dmCategoriesList") return dmcText(value);
+        if (key === "dialectSlangCustom") return dseText(value);
+        if (key === "requestFilterLog") return rfText(value);
+        if (key === "requestFilterMinMutual") return Number.isInteger(value) && value >= 0 && value <= 100 ? value : undefined;
+        if (key === "requestFilterMinAge") return Number.isInteger(value) && value >= 0 && value <= 3650 ? value : undefined;
+        if (key === "chatExport2Prefs") return cexPrefsText(value);
         if (key === "customRPCAppId") return typeof value === "string" ? value.trim().slice(0, 24) : undefined;
         if (key === "customRPCProfiles" || key === "statusPresetsList") return typeof value === "string" ? value.slice(0, 12000) : undefined;
         if (key === "inAppBrandingName") return typeof value === "string" ? value.slice(0, 40) : undefined;
@@ -973,6 +1026,14 @@
             key === "inAppBrandingName" || key === "inAppBrandingSub" || key === "inAppBrandingComposer" ||
             key === "statusPresetsList" || key === "translateOutgoingLang" || key === "translateOutgoingMode" ||
             key === "autoSpoilerUploadsScope" || key === "textMacrosCustom" ||
+            key === "chatExport2Prefs" ||
+            key === "requestFilterLog" || key === "requestFilterMinMutual" || key === "requestFilterMinAge" ||
+            key === "dialectSlangCustom" ||
+            key === "dmCategoriesList" ||
+            key === "autoTranslateOutgoingRules" || key === "autoTranslateOutgoingKey" || key === "autoTranslateOutgoingUrl" ||
+            key === "textReplaceRules" ||
+            key === "customStatusPresetsList" ||
+            key === "radialStatusColors" ||
             key === "charCounterThreshold" || key === "amoledPresetPalette" || key === "amoledPresetAccent" || key === "badgesPinnedGame" ||
             key === "quietHoursStart" || key === "quietHoursEnd" || key === "quietHoursMode" ||
             key === "voiceVolumeBoostMax" || key === "questsPriority" || key === "questsSkippedIds" ||
@@ -1685,6 +1746,20 @@
         spotifyShare:[18806, "SpotifyNeutralIcon"], expandBios:[17581, "FullscreenEnterIcon"], autoSpoilerUploads:[7633, "EyeSlashIcon"],
         noteIndicators:[11073, "FileIcon"], recentChannels:[6032, "ClockIcon"], callVibration:[10996, "BellIcon"],
         charCounter:[18299, "LettersIcon"], persistentDrafts:[10901, "PencilIcon"], privacyQuickPanel:[11224, "ShieldIcon"],
+        restartButton:[11095, "RetryIcon"], showToken:[8092, "LockIcon"],
+        radialStatus:[7930, "CircleCheckIcon"],
+        customStatusPresets:[10409, "ReactionIcon"],
+        textReplace:[20323, "ArrowsLeftRightIcon"],
+        markdownBar:[8078, "TextIcon"],
+        quoteSelection:[6023, "CopyIcon"],
+        autoTranslateOutgoing:[10505, "LanguageIcon"],
+        betterRoleContext:[8173, "ShieldUserIcon"],
+        channelPermissions:[11224, "ShieldIcon"],
+        showPerms:[11224, "ShieldIcon"],
+        dmCategories:[9521, "TagIcon"],
+        dialectSlang:[10505, "LanguageIcon"],
+        requestFilter:[6008, "FriendsIcon"],
+        chatExport2:[14029, "SaveIcon"],
         amoledPreset:[17976, "EyeDropperIcon"], quietHours:[11928, "BellZIcon"], shareAsQuote:[12116, "QuoteIcon"],
         voiceVolumeBoost:[7432, "VoiceNormalIcon"],
         voiceSleepTimer:[6032, "ClockIcon"], copyCodeBlocks:[11073, "FileIcon"],
@@ -1823,6 +1898,21 @@
         recentChannels:["Recent chats", "Recent channels", "Quick switcher", "Previous chat", "History"],
         callVibration:["Vibrate", "Haptics", "Call connect", "Voice vibration", "Join alert"],
         charCounter:["Character counter", "Length", "2000", "4000", "Limit", "Word count", "Composer"],
+        chatExport2:["Chat export", "Export", "Save chat", "Backup messages", "Transcript", "History", "Download", "Archive", "TXT", "JSON"],
+        requestFilter:["Request filter", "Friend requests", "Decline", "Auto decline", "Spam", "Mutual servers", "Mutual friends", "Account age", "Block", "طلبات الصداقة", "رفض"],
+        dialectSlang:["Dialect and slang explainer", "Slang", "Abbreviations", "Meaning", "Dictionary", "ngl", "tbh", "fr", "Urban Dictionary", "تفسير", "عامية", "اختصارات", "شنو يعني"],
+        dmCategories:["DM categories", "Categories", "Folders", "Groups", "Direct messages", "Organize", "Labels", "DMs"],
+        showPerms:["Show permissions", "Permissions", "Perms", "Roles", "Admin", "Moderator", "Member", "Server"],
+        channelPermissions:["Channel permissions", "Permissions", "Perms", "Overwrites", "Channel", "Who can see", "Who can send", "Roles", "Voice", "Stage", "Access", "صلاحيات"],
+        betterRoleContext:["Better role menu", "Roles", "Role color", "Copy color", "Role icon", "Role menu", "Hex"],
+        autoTranslateOutgoing:["Auto-translate outgoing", "Translate", "Translation", "Outgoing", "Send in another language", "DeepL", "Google Translate", "LibreTranslate", "Preview", "ترجمة", "ترجمه تلقائية"],
+        quoteSelection:["Quote selection", "Quote", "Reply", "Selection", "Select text", "Reply to part", "Snippet", "اقتباس", "رد"],
+        markdownBar:["Markdown bar", "Markdown", "Formatting", "Bold", "Italic", "Heading", "Header", "List", "Quote", "Link", "Spoiler", "Code", "Toolbar", "Subtext"],
+        textReplace:["Text replace", "Replace", "Find and replace", "Words", "Autocorrect", "Regex", "Links", "Swap"],
+        customStatusPresets:["Custom status presets", "Status", "Custom status", "Presets", "Emoji status", "Saved statuses"],
+        radialStatus:["Radial status", "Status ring", "Avatar ring", "Online", "Idle", "Do not disturb", "Presence", "Circle"],
+        restartButton:["Restart button", "Restart", "Reload", "Reopen", "Close app", "Refresh"],
+        showToken:["Show my token", "Token", "Auth", "Login", "Copy token", "Account", "Password"],
         persistentDrafts:["Drafts", "Unsent", "Save draft", "Restore draft", "Restart", "Persistent"],
         privacyQuickPanel:["Privacy", "Stealth", "Invisible", "Activity status", "Hide typing", "Quick toggles"],
         amoledPreset:["AMOLED", "OLED", "Pitch black", "Pure black", "Dark theme", "#000000"],
@@ -2949,6 +3039,21 @@
         toggle("people", "spotifyShare", "Copy Spotify track & cover art", "Copy song/artist, track URL, or download 640px album cover art from any profile listening to Spotify.");
         toggle("people", "expandBios", "Always expand profile bios", "Shows full user profile bios immediately without tapping View Full Bio.");
         withOptions("messages", "noteIndicators", "BETTERCORD_NOTEINDICATORS", "Personal note badges", "Shows a badge on messages from people you've saved a personal Discord note on.", "Note badges", NoteIndicatorsSettings);
+        withOptions("advanced", "restartButton", "BETTERCORD_RESTARTBUTTON", "Restart button", "Adds a Restart Discord button in Bettercord settings and in Discord's Settings.", "Restart button", RestartButtonSettings);
+        withOptions("advanced", "showToken", "BETTERCORD_SHOWTOKEN", "Show my token", "Copy or view your own account token, with warnings. Never share it.", "Show my token", TokenSettings);
+        withOptions("people", "radialStatus", "BETTERCORD_RADIALSTATUS", "Radial status", "Shows a person's status as a colored ring around their avatar instead of a dot.", "Radial status", RadialStatusSettings);
+        withOptions("people", "customStatusPresets", "BETTERCORD_STATUSPRESETS", "Custom status presets", "Save custom statuses as presets and set one with a single tap.", "Custom status presets", CustomStatusPresetsSettings);
+        withOptions("messages", "textReplace", "BETTERCORD_TEXTREPLACE", "Text replace", "Swap words or links for others automatically, in messages you send and in messages you read.", "Text replace", TextReplaceSettings);
+        toggle("sending", "markdownBar", "Markdown bar", "A bar above the keyboard with buttons for bold, italic, headings, lists, quotes, links, code and more.");
+        withOptions("sending", "quoteSelection", "BETTERCORD_QUOTESELECTION", "Quote selection", "Hold a message, select part of its text, and quote it or reply with it.", "Quote selection", QuoteSelectionSettings);
+        withOptions("sending", "autoTranslateOutgoing", "BETTERCORD_AUTOTRANSLATEOUTGOING", "Auto-translate outgoing", "Translate what you send in chosen channels and DMs, with a preview before it goes out.", "Auto-translate outgoing", AutoTranslateOutgoingSettings);
+        withOptions("people", "betterRoleContext", "BETTERCORD_BETTERROLE", "Better role menu", "Hold a role on a profile to copy its color or open its icon.", "Better role menu", BetterRoleMenuSettings);
+        withOptions("people", "channelPermissions", "BETTERCORD_CHANNELPERMISSIONS", "Channel permissions", "Hold a channel to see who can view it, send in it and, in voice channels, connect and speak.", "Channel permissions", ChannelPermissionsSettings);
+        withOptions("people", "showPerms", "BETTERCORD_SHOWPERMS", "Show permissions", "See what a person is allowed to do in a server, from the menu on their profile.", "Show permissions", ShowPermsSettings);
+        withOptions("people", "dmCategories", "BETTERCORD_DMCATEGORIES", "DM categories", "Sort your DMs into your own categories: hold a chat and tap Set Category.", "DM categories", DmCategoriesSettings);
+        withOptions("messages", "dialectSlang", "BETTERCORD_DIALECTSLANG", "Dialect and slang explainer", "Hold a message to see what its slang and abbreviations mean, in Arabic and English.", "Dialect and slang explainer", DialectSlangSettings);
+        withOptions("people", "requestFilter", "BETTERCORD_REQUESTFILTER", "Request filter", "Check friend requests against rules, and decline the ones that break them.", "Request filter", RequestFilterSettings);
+        withOptions("messages", "chatExport2", "BETTERCORD_CHATEXPORT2", "Chat export", "Save a chat or channel as a text or JSON file, for a date range you choose. It reads slowly on purpose to keep your account safe.", "Chat export", ChatExport2Settings);
         withOptions("sending", "charCounter", "BETTERCORD_CHARCOUNTER", "Live character counter", "Shows a live character count and limit badge (2000/4000) in the chat composer.", "Character counter", CharCounterSettings);
         withOptions("sending", "persistentDrafts", "BETTERCORD_PERSISTENTDRAFTS", "Persistent message drafts", "Saves unsent drafts locally so they survive Discord restarts and restores them automatically.", "Persistent drafts", PersistentDraftsSettings);
         withOptions("people", "privacyQuickPanel", "BETTERCORD_PRIVACYPANEL", "Quick privacy toggles", "One-tap controls for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode.", "Privacy controls", PrivacyQuickPanelSettings);
@@ -10293,9 +10398,9 @@
             }
         });
     }
-    function messageRow(orig, self, args) { const row = features.localEdit ? localEditRow(args[0]) : args[0]; return messageRowResult(orig.call(self, row), row); }
+    function messageRow(orig, self, args) { let row = features.localEdit ? localEditRow(args[0]) : args[0]; if (features.textReplace) row = rtrRow(row); if (features.dialectSlang) row = dseRow(row); return messageRowResult(orig.call(self, row), row); }
     // generate(row) is called once per chat row as you scroll: skip the arguments object (2.3x).
-    messageRow.call1 = (orig, self, row) => { if (features.localEdit) row = localEditRow(row); return messageRowResult(orig.call(self, row), row); };
+    messageRow.call1 = (orig, self, row) => { if (features.localEdit) row = localEditRow(row); if (features.textReplace) row = rtrRow(row); if (features.dialectSlang) row = dseRow(row); return messageRowResult(orig.call(self, row), row); };
     function safeRow(name, fn, message, raw) {
         const tag = "row:" + name;
         const errEntry = debugLog.runtimeErrors.get(tag);
@@ -28169,6 +28274,3617 @@
         ].filter(Boolean));
     }
 
+    // ---- Restart button & Show my token ----
+    function roleCopy(text, toast) {
+        try { (reviewUI().clipboard || RN.Clipboard).setString(text); reviewToast(reviewUI(), toast, bcIcon(6023, "CopyIcon")); } catch (_) {}
+    }
+    // Restart button, Show my token and DM categories: small features.
+    // Restart reopens Discord the way Unlock experiments does (BundleUpdaterManager.reload), after saving the Bettercord settings.
+    function restartNow() {
+        const native = RN && RN.NativeModules && RN.NativeModules.BundleUpdaterManager;
+        if (!native || typeof native.reload !== "function") { showProblem("Couldn't restart Discord", tr("This version of Discord can't be restarted from here.")); return; }
+        if (!files) { native.reload(); return; }
+        Promise.resolve().then(() => files.writeFile("documents", PREFS, settingsSnapshot(), "utf8")).then(() => native.reload(),
+            () => showProblem("Couldn't restart Discord", tr("Your settings couldn't be saved, so Discord didn't restart. Try again in a moment.")));
+    }
+    function restartAsk() {
+        haptic("IMPACT_MEDIUM");
+        if (!settings.restartButtonConfirm) { restartNow(); return; }
+        confirmAction("Restart Discord?", "Discord closes and opens again. Your Bettercord settings are saved first.", "Restart", restartNow);
+    }
+    function RestartButtonSettings() {
+        useSettings("restartButton");
+        useSettings("restartButtonConfirm");
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("restartButton"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        return settingsBody(ui, [
+            !on ? offCard("status", bcIcon(11095, "RetryIcon"), "restartButton") : null,
+            el(Group, {key:"restart"}, actionRow(ui, "now", "Restart Discord", "Closes Discord and opens it again.", restartAsk, !on, false, rowIcon(11095, "RetryIcon"))),
+            el(Group, {key:"options", title:tr("Options")},
+                switchRow(Switch, "restartButtonConfirm", "Ask first", "Show \"Are you sure?\" before restarting.", rowIcon(7930, "CircleCheckIcon"))),
+            footnote("where", "Restart Discord also shows at the top of Discord's Settings.")]);
+    }
+    // Your own token, read from the same token store the account switcher uses (1113). It is only copied or shown when you ask.
+    function tokenActive() {
+        try {
+            const raw = global.__r && global.__r(1098);
+            const tokens = raw && typeof raw.getToken === "function" ? raw : raw && raw.default && typeof raw.default.getToken === "function" ? raw.default : null;
+            const value = tokens ? tokens.getToken() : null;
+            return typeof value === "string" && value ? value : null;
+        } catch (_) { return null; }
+    }
+    function tokenB64(text) {
+        const set = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        let out = "";
+        for (let i = 0; i < text.length; i += 3) {
+            const hasB = i + 1 < text.length, hasC = i + 2 < text.length;
+            const n = (text.charCodeAt(i) << 16) | ((hasB ? text.charCodeAt(i + 1) : 0) << 8) | (hasC ? text.charCodeAt(i + 2) : 0);
+            out += set.charAt((n >> 18) & 63) + set.charAt((n >> 12) & 63) + (hasB ? set.charAt((n >> 6) & 63) : "") + (hasC ? set.charAt(n & 63) : "");
+        }
+        return out;
+    }
+    // A token-shaped joke: your ID in base64, then random characters. It is not your token and does nothing.
+    function tokenFake() {
+        const me = currentId();
+        if (!me) return null;
+        const pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
+        const pick = count => { let out = ""; for (let i = 0; i < count; i++) out += pool.charAt(Math.floor(Math.random() * pool.length)); return out; };
+        return tokenB64(String(me)) + "." + pick(6) + "." + pick(27);
+    }
+    function tokenCopy(kind) {
+        const text = kind === "fake" ? tokenFake() : tokenActive();
+        if (!text) { reviewToast(reviewUI(), "Couldn't get the token", bcIcon(7629, "CircleXIcon")); return; }
+        roleCopy(text, kind === "fake" ? "Fake token copied" : "Token copied");
+    }
+    function TokenSettings() {
+        useSettings("showToken");
+        useSettings("showTokenConfirm");
+        const ui = reviewUI();
+        const [shown, setShown] = React.useState(false);
+        if (!React || !RN) return null;
+        const on = enabled("showToken"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Text = inspectedExport(5919, "Text");
+        const ask = (title, body, button, run) => { haptic("IMPACT_LIGHT"); if (settings.showTokenConfirm) confirmAction(title, body, button, run); else run(); };
+        const copy = () => ask("Copy your token?", "Anyone with your token can use your account. Only paste it somewhere you trust.", "Copy", () => tokenCopy("real"));
+        const reveal = () => { if (shown) { setShown(false); return; } ask("Show your token?", "Anyone who sees your token can take over your account. Make sure nobody is looking at your screen.", "Show", () => setShown(true)); };
+        const value = shown ? tokenActive() : null;
+        return settingsBody(ui, [
+            !on ? offCard("status", bcIcon(8092, "LockIcon"), "showToken") : null,
+            el(Group, {key:"token", title:tr("Your token")},
+                actionRow(ui, "copy", "Copy my token", "Copies it to your clipboard. Never share it.", copy, !on, false, rowIcon(6023, "CopyIcon")),
+                actionRow(ui, "show", shown ? "Hide my token" : "Show my token", "Shows it on this page. Make sure nobody is looking.", reveal, !on,
+                    false, rowIcon(shown ? 7633 : 7635, shown ? "EyeSlashIcon" : "EyeIcon"))),
+            shown && on ? el(RN.View, {key:"value", style:{paddingHorizontal:16}}, Text ? el(Text, {variant:"text-sm/medium", color:"text-default", selectable:true}, value || tr("Couldn't get the token")) :
+                el(RN.Text, {selectable:true, style:{color:"#dbdee1", fontSize:14}}, value || tr("Couldn't get the token"))) : null,
+            el(Group, {key:"fake", title:tr("Fake token")},
+                actionRow(ui, "fake", "Copy a fake token", "Looks real but does nothing. Fun to paste in a chat.", () => { haptic("SELECTION"); tokenCopy("fake"); }, !on, false, rowIcon(6023, "CopyIcon"))),
+            el(Group, {key:"options", title:tr("Options")},
+                switchRow(Switch, "showTokenConfirm", "Ask before copying or showing", "Shows a warning before your token is copied or shown.", rowIcon(7930, "CircleCheckIcon"))),
+            footnote("note", "Your token is like a password. Discord never asks for it. If it leaks, change your password to make the old token stop working.")]);
+    }
+    // Restart Discord at the top of the Settings screen, opposite its title: the root Settings list (SettingsList 15733) sets its screen's
+    // headerRight through the navigation it already has (useNavigation 1505).
+    function RestartHeaderButton() {
+        const Press = RN.Pressable || RN.TouchableOpacity || RN.View, Icon = bcIcon(11095, "RetryIcon");
+        return el(Press, {onPress:() => restartAsk(), hitSlop:10, accessibilityRole:"button", accessibilityLabel:tr("Restart Discord"), style:{paddingHorizontal:12, paddingVertical:8}}, el(Icon, {size:"md"}));
+    }
+    // Does this list hold Discord's own Settings rows (a section with ACCOUNT)? Looked for in the props, a few levels in.
+    function settingsHasAccount(value, depth) {
+        if (!value || typeof value !== "object" || depth > 3) return false;
+        if (Array.isArray(value)) return value.some(item => item && typeof item === "object" && (Array.isArray(item.settings) ? item.settings.includes("ACCOUNT") : settingsHasAccount(item, depth + 1)));
+        return ["node", "sections", "config", "settings"].some(key => settingsHasAccount(value[key], depth + 1));
+    }
+    function settingsHeaderHook() {
+        return function settingsHeaderRestart(orig, self, args) {
+            const useNav = inspectedExport(1502, "useNavigation");
+            let nav = null;
+            try { if (typeof useNav === "function") nav = useNav(); } catch (_) {}
+            useSettings("restartButton");
+            const props = args[0] || {}, root = settingsHasAccount(props, 0), on = root && enabled("restartButton");
+            if (React) React.useLayoutEffect(() => {
+                if (!root || !nav || typeof nav.setOptions !== "function") return undefined;
+                try { nav.setOptions({headerRight:on ? () => el(RestartHeaderButton) : undefined}); } catch (_) {}
+                return () => { try { nav.setOptions({headerRight:undefined}); } catch (_) {} };
+            }, [root, on, nav]);
+            return orig.apply(self, args);
+        };
+    }
+    const settingsHeaderList = settingsHeaderHook(), settingsHeaderSearchable = settingsHeaderHook();
+    Object.assign(featureTable, {restartButtonConfirm:"restartButton", showTokenConfirm:"showToken"});
+
+    // ---- Radial status ----
+    // Radial status: the status dot on an avatar becomes a colored ring around it.
+    // Discord's Avatar (15194) takes status, streaming, isMobileOnline and size ("small", "normal", ...). The hook draws the avatar without
+    // its dot and without the notch the dot cuts out, shrinks it a little, and draws the ring in the room that leaves. The component keeps
+    // its size, so nothing in a list moves. Avatars that show someone typing, or a size not listed here, are left as Discord draws them.
+    const RS_SIZES = {xxsmall10:10, size16:16, xxsmall:18, xsmall20:20, xsmall:24, tabs22:22, small:30, refreshMedium32:32, normal:40, large48:48, large:50, youBar60:60, xlarge:64, xlarge72:72, xxlarge:80, profile:128};
+    const RS_COLORS = {online:"#23a55a", idle:"#f0b232", dnd:"#f23f43", offline:"#80848e", invisible:"#80848e", streaming:"#593695", vr:"#00b0f4"};
+    const RS_NO_DOT = {status:undefined, isMobileOnline:false, isVROnline:false, streaming:false, autoStatusCutout:false, statusStyle:undefined, statusSizeOverride:undefined};
+    const RS_NAMES = ["online", "idle", "dnd", "offline", "streaming", "vr"], RS_HEX = /^#[0-9a-fA-F]{6}$/;
+    // Your own colors for the statuses, as JSON {online:"#23a55a", ...}. Anything that isn't a #RRGGBB color is dropped.
+    function rsColorsText(value) {
+        let raw = null;
+        try { raw = typeof value === "string" ? JSON.parse(value) : null; } catch (_) {}
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+        const out = {};
+        RS_NAMES.forEach(name => { if (typeof raw[name] === "string" && RS_HEX.test(raw[name])) out[name] = raw[name].toLowerCase(); });
+        return JSON.stringify(out);
+    }
+    const rsCache = {text:null, map:{}};
+    function rsPalette() {
+        if (rsCache.text !== settings.radialStatusColors) {
+            let own = {};
+            try { own = JSON.parse(settings.radialStatusColors) || {}; } catch (_) {}
+            rsCache.text = settings.radialStatusColors; rsCache.map = Object.assign({}, RS_COLORS, {invisible:own.offline || RS_COLORS.invisible}, own);
+        }
+        return rsCache.map;
+    }
+    // Which color a person gets: streaming first, then VR (for someone who is online in VR), then the status itself.
+    function rsName(props) {
+        if (props.streaming) return "streaming";
+        const key = typeof props.status === "string" ? props.status.toLowerCase() : "";
+        if (!Object.prototype.hasOwnProperty.call(RS_COLORS, key) || key === "vr" || key === "streaming") return null;
+        return props.isVROnline && key !== "offline" && key !== "invisible" ? "vr" : key;
+    }
+    // Thickness of the ring and the room it takes (ring + gap), for an avatar of px.
+    function rsMetrics(px) {
+        let width = px <= 24 ? 1.5 : px <= 40 ? 2 : px <= 64 ? 2.5 : 3;
+        if (settings.radialStatusThick) width *= 1.5;
+        const gap = settings.radialStatusGap ? (px <= 24 ? 1 : px <= 64 ? 2 : 3) : 0;
+        return {width, inset:width + gap};
+    }
+    // child (an avatar of px x px) with the ring drawn around it.
+    function rsRing(px, color, child, style) {
+        const m = rsMetrics(px), scale = Math.max(0.3, (px - 2 * m.inset) / px);
+        return el(RN.View, {style:[style, {width:px, height:px}]},
+            el(RN.View, {style:{width:px, height:px, transform:[{scale}]}}, child),
+            el(RN.View, {pointerEvents:"none", style:{position:"absolute", left:0, top:0, width:px, height:px, borderRadius:px / 2, borderWidth:m.width, borderColor:color}}));
+    }
+    // The avatar drawn with a ring, or as Discord draws it when there is nothing to show.
+    function rsDraw(orig, self, args) {
+        const props = args[0];
+        if (!props || typeof props !== "object" || props.typing) return orig.apply(self, args);
+        const name = rsName(props);
+        if (!name) return orig.apply(self, args);
+        const color = rsPalette()[name];
+        const px = typeof props.size === "number" ? props.size : RS_SIZES[props.size];
+        if (!px || px < 16 || px > 140) return orig.apply(self, args);
+        const hidden = (name === "offline" || name === "invisible") && !settings.radialStatusOffline;
+        const next = Array.from(args); next[0] = Object.assign({}, props, RS_NO_DOT, hidden ? {} : {style:undefined});
+        const inner = orig.apply(self, next);
+        if (hidden || !inner) return inner;
+        return rsRing(px, color, inner, props.style);
+    }
+    function radialAvatar(orig, self, args) {
+        if (React) useSettings("radialStatus");
+        const props = args[0];
+        if (!enabled("radialStatus") || !React || !RN || !props || typeof props !== "object") return orig.apply(self, args);
+        // An avatar that comes without a status (the ones next to messages in chat) gets its person's live status from the presence store.
+        const user = props.status === undefined && !props.typing && settings.radialStatusChat && props.user;
+        const px = typeof props.size === "number" ? props.size : RS_SIZES[props.size];
+        if (user && typeof user.id === "string" && px && px >= 16 && px <= 48) return el(RsLiveAvatar, {orig, self, args, userId:user.id});
+        // Lists give the status but not always the VR flag: read it from the person's clients, the same place the device badge reads it.
+        if (props.status !== undefined && !props.isVROnline && props.user && typeof props.user.id === "string" && presenceStore && typeof presenceStore.getClientStatus === "function") {
+            let vr = false;
+            try { const clients = presenceStore.getClientStatus(props.user.id); vr = !!(clients && clients.vr); } catch (_) {}
+            if (vr) { const next = Array.from(args); next[0] = Object.assign({}, props, {isVROnline:true}); return rsDraw(orig, self, next); }
+        }
+        return rsDraw(orig, self, args);
+    }
+    function RsLiveAvatar(props) {
+        useSettings("radialStatus");
+        const [, update] = React.useState(0);
+        if (!presenceStore) presenceStore = inspectedExport(6058, "default");
+        const userId = props.userId;
+        React.useEffect(() => presenceStore ? platformSubscribe(userId, () => update(n => n + 1)) : undefined, [presenceStore, userId]);
+        const base = props.args[0];
+        if (!presenceStore || !enabled("radialStatus")) return props.orig.apply(props.self, props.args);
+        let status = "offline", streaming = false, vr = false;
+        try {
+            status = presenceStore.getStatus(userId) || "offline";
+            const activities = typeof presenceStore.getActivities === "function" ? presenceStore.getActivities(userId) : null;
+            streaming = Array.isArray(activities) && activities.some(activity => activity && activity.type === 1);
+            const clients = typeof presenceStore.getClientStatus === "function" ? presenceStore.getClientStatus(userId) : null;
+            vr = !!(clients && clients.vr);
+        } catch (_) {}
+        const next = Array.from(props.args); next[0] = Object.assign({}, base, {status, streaming, isVROnline:vr});
+        return rsDraw(props.orig, props.self, next);
+    }
+    // One status color: a swatch and a #RRGGBB box. Only a complete color is kept; the box shows the default when none is set.
+    function RsColorRow(props) {
+        const ui = reviewUI(), own = (() => { try { return JSON.parse(settings.radialStatusColors) || {}; } catch (_) { return {}; } })();
+        const shown = own[props.name] || RS_COLORS[props.name];
+        const [draft, setDraft] = React.useState(shown);
+        const valid = RS_HEX.test(draft), Text = inspectedExport(5919, "Text");
+        const commit = text => {
+            setDraft(text);
+            if (!RS_HEX.test(text)) return;
+            const next = Object.assign({}, own, {[props.name]:text.toLowerCase()});
+            if (text.toLowerCase() === RS_COLORS[props.name]) delete next[props.name];
+            setSetting("radialStatusColors", JSON.stringify(next));
+        };
+        return el(RN.View, {key:props.name, style:{flexDirection:"row", alignItems:"center", paddingHorizontal:16, paddingVertical:6, gap:12}},
+            el(RN.View, {style:{width:28, height:28, borderRadius:14, borderWidth:3, borderColor:valid ? draft : shown}}),
+            Text ? el(Text, {variant:"text-md/medium", color:"text-default", style:{flex:1}}, tr(props.label)) : el(RN.Text, {style:{flex:1, color:"#dbdee1", fontSize:16}}, tr(props.label)),
+            el(RN.View, {style:{width:130}}, rtrField(ui, "hex", draft, commit, "#RRGGBB", 7)));
+    }
+    function RadialStatusSettings() {
+        useSettings("radialStatus");
+        useSettings("radialStatusColors");
+        ["Offline", "Gap", "Thick", "Chat"].forEach(key => useSettings("radialStatus" + key));
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("radialStatus"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        const sample = (key, color) => rsRing(56, color, el(RN.View, {style:{width:56, height:56, borderRadius:28, backgroundColor:"#5865f2"}}), {key});
+        return settingsBody(ui, [
+            !on ? offCard("status", bcIcon(7930, "CircleCheckIcon"), "radialStatus") : null,
+            el(RN.View, {key:"preview", style:{flexDirection:"row", justifyContent:"space-around", paddingVertical:18}},
+                sample("online", rsPalette().online), sample("idle", rsPalette().idle), sample("dnd", rsPalette().dnd), sample("offline", rsPalette().offline)),
+            el(Group, {key:"look", title:tr("Look")},
+                switchRow(Switch, "radialStatusGap", "Gap around the avatar", "Leave a little room between the avatar and the ring."),
+                switchRow(Switch, "radialStatusThick", "Thicker ring"),
+                switchRow(Switch, "radialStatusChat", "Rings on other avatars", "Also draw the ring on avatars that come without a status. Avatars next to chat messages are drawn by Discord's native code and can't get a ring."),
+                switchRow(Switch, "radialStatusOffline", "Ring for offline people", "Show a gray ring when someone is offline. Off draws a plain avatar.")),
+            el(RN.View, {key:"colors", style:{gap:4}}, groupTitle("colorsTitle", "Colors"),
+                [["online", "Online"], ["idle", "Idle"], ["dnd", "Do not disturb"], ["offline", "Offline"], ["streaming", "Streaming"], ["vr", "VR"]].map(item =>
+                    el(RsColorRow, {key:item[0] + (settings.radialStatusColors || ""), name:item[0], label:item[1]})),
+                settings.radialStatusColors !== "{}" ? el(Group, {key:"reset"}, ui.TableRow ? el(ui.TableRow, {key:"resetRow", label:tr("Reset colors"), onPress:() => setSetting("radialStatusColors", "{}")}) : null) : null),
+            footnote("what", "The ring shows online, idle, do not disturb, offline and streaming. Someone typing still shows Discord's own bubble."),
+            footnote("phone", "The phone badge is replaced by the ring."),
+            footnote("special", "Streaming (live on Twitch or YouTube) and VR rings win over the normal status color. VR shows for someone online on a VR headset.")]);
+    }
+    Object.assign(featureTable, {radialStatusColors:"radialStatus", radialStatusOffline:"radialStatus", radialStatusGap:"radialStatus", radialStatusThick:"radialStatus", radialStatusChat:"radialStatus"});
+
+    // ---- customStatusPresets ----
+    // Custom status presets: statuses you saved, listed under the Custom Status editor (EditCustomStatusWithPreview, 10842) and on this
+    // plugin's page. A preset is {text, emoji:{id, name}}, kept as text on this phone. Tapping one sets it through Discord's own
+    // setCustomStatus (10846), the same call the editor's Save makes; the current status is read from CustomStatusSetting (2044).
+    const CSP_MAX = 30;
+    function cspText(value) {
+        let raw = null;
+        try { raw = typeof value === "string" ? JSON.parse(value) : null; } catch (_) {}
+        if (!Array.isArray(raw)) return undefined;
+        const out = [];
+        raw.slice(0, CSP_MAX).forEach(item => {
+            if (!item || typeof item !== "object") return;
+            const text = typeof item.text === "string" ? item.text.replace(/\s+/g, " ").trim().slice(0, 128) : "";
+            const emoji = item.emoji && typeof item.emoji === "object" ? {id:/^\d{5,25}$/.test(String(item.emoji.id || "")) ? String(item.emoji.id) : null,
+                name:typeof item.emoji.name === "string" ? item.emoji.name.slice(0, 64) : null} : null;
+            const has = emoji && (emoji.id || emoji.name);
+            if (!text && !has) return;
+            if (out.some(other => other.text === text && JSON.stringify(other.emoji || null) === JSON.stringify(has ? emoji : null))) return;
+            out.push({text, emoji:has ? emoji : null});
+        });
+        return JSON.stringify(out);
+    }
+    function cspList() {
+        try { const list = JSON.parse(settings.customStatusPresetsList); return Array.isArray(list) ? list : []; } catch (_) { return []; }
+    }
+    function cspSave(list) { return setSetting("customStatusPresetsList", JSON.stringify(list)); }
+    // The status that is set right now, as a preset, or null when there is none.
+    function cspCurrent() {
+        try {
+            const setting = inspectedExport(5131, "CustomStatusSetting"), now = setting && typeof setting.getSetting === "function" ? setting.getSetting() : null;
+            if (!now) return null;
+            const text = typeof now.text === "string" ? now.text.trim() : "", id = now.emojiId && String(now.emojiId) !== "0" ? String(now.emojiId) : null;
+            const name = typeof now.emojiName === "string" && now.emojiName ? now.emojiName : null;
+            if (!text && !id && !name) return null;
+            return {text, emoji:id || name ? {id, name} : null};
+        } catch (_) { return null; }
+    }
+    function cspApply(preset) {
+        try {
+            const set = inspectedExport(9540, "default"), values = inspectedExport(9537, "ClearAfterValues");
+            if (typeof set !== "function") return false;
+            const emoji = preset.emoji && (preset.emoji.id || preset.emoji.name) ? {id:preset.emoji.id || null, name:preset.emoji.name || null} : null;
+            set({text:preset.text || "", emojiInfo:emoji, clearAfter:values ? values.DONT_CLEAR : undefined, analyticsLocations:[], createdAtMs:Date.now()});
+            return true;
+        } catch (_) { return false; }
+    }
+    function cspAdd(preset) {
+        const list = cspList(), key = JSON.stringify(preset);
+        if (list.some(other => JSON.stringify({text:other.text, emoji:other.emoji || null}) === key)) return "same";
+        list.push(preset);
+        return cspSave(list) ? "ok" : "failed";
+    }
+    function useCspStyles() {
+        return useThemed("cspChips", c => ({chip:{flexDirection:"row", alignItems:"center", gap:6, borderRadius:16, borderWidth:1, paddingHorizontal:12, paddingVertical:7,
+                maxWidth:"100%", borderColor:c.BORDER_SUBTLE || "#ffffff1f", backgroundColor:c.CARD_BACKGROUND_DEFAULT || "#2b2d31"},
+            strong:{backgroundColor:c.BACKGROUND_BRAND || "#5865f2", borderColor:c.BACKGROUND_BRAND || "#5865f2"},
+            fab:{width:56, height:56, borderRadius:28, alignItems:"center", justifyContent:"center", backgroundColor:c.BACKGROUND_BRAND || "#5865f2", elevation:6,
+                shadowColor:"#000000", shadowOpacity:0.3, shadowRadius:6, shadowOffset:{width:0, height:3}}, fabIcon:{color:c.CONTROL_BRAND_FOREGROUND_NEW || c.WHITE || "#ffffff"}, text:{color:c.TEXT_DEFAULT || "#dbdee1", fontSize:14},
+            strongText:{color:c.CONTROL_BRAND_FOREGROUND_NEW || c.WHITE || "#ffffff", fontSize:14, fontWeight:"600"}, muted:{color:c.TEXT_MUTED || "#949ba4", fontSize:12}}),
+            {chip:{flexDirection:"row", alignItems:"center", gap:6, borderRadius:16, borderWidth:1, paddingHorizontal:12, paddingVertical:7, maxWidth:"100%", borderColor:"#ffffff1f", backgroundColor:"#2b2d31"},
+             strong:{backgroundColor:"#5865f2", borderColor:"#5865f2"},
+             fab:{width:56, height:56, borderRadius:28, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f2", elevation:6,
+                shadowColor:"#000000", shadowOpacity:0.3, shadowRadius:6, shadowOffset:{width:0, height:3}}, fabIcon:{color:"#ffffff"}, text:{color:"#dbdee1", fontSize:14}, strongText:{color:"#ffffff", fontSize:14, fontWeight:"600"}, muted:{color:"#949ba4", fontSize:12}});
+    }
+    function CspEmoji(props) {
+        const emoji = props.emoji;
+        if (!emoji) return null;
+        if (emoji.id) return el(RN.Image, {source:{uri:"https://cdn.discordapp.com/emojis/" + emoji.id + ".png?size=48"}, style:{width:20, height:20}});
+        return emoji.name ? el(RN.Text, {style:{fontSize:16}}, emoji.name) : null;
+    }
+    function CspSection(props) {
+        useSettings("customStatusPresetsList");
+        const s = useCspStyles();
+        if (!React || !RN) return null;
+        const Press = RN.Pressable || RN.TouchableOpacity || RN.View, ui = reviewUI(), list = cspList();
+        const tap = preset => {
+            haptic("SELECTION");
+            const done = cspApply(preset);
+            reviewToast(ui, done ? "Status set" : "Couldn't set the status", bcIcon(7930, "CircleCheckIcon"));
+            // On Discord's own screen the box still shows the old text, so close it once the status is set.
+            if (done && !props.page) setTimeout(() => { try { typeof props.close === "function" ? props.close() : null; } catch (_) {} }, 250);
+        };
+        const remove = (preset, index) => {
+            haptic("IMPACT_LIGHT");
+            const drop = () => { const next = cspList(); next.splice(index, 1); cspSave(next); };
+            const use = () => tap(preset);
+            // Discord's own small menu, so it takes the colors of the theme in use.
+            const sheet = inspectedExport(7948, "showSimpleActionSheet");
+            if (typeof sheet === "function") {
+                try { sheet({key:"BettercordPreset", options:[{label:tr("Use preset"), icon:bcIcon(7930, "CircleCheckIcon"), onPress:use},
+                    {label:tr("Remove preset"), icon:bcIcon(6030, "TrashIcon"), onPress:drop}]}); return; } catch (_) {}
+            }
+            drop();
+        };
+        const saveCurrent = () => {
+            haptic("SELECTION");
+            const now = cspCurrent();
+            if (!now) { reviewToast(ui, "Nothing to save. Set a status first.", bcIcon(7930, "CircleCheckIcon")); return; }
+            reviewToast(ui, cspAdd(now) === "failed" ? "Couldn't save the preset" : "Preset saved", bcIcon(7930, "CircleCheckIcon"));
+        };
+        const chips = list.map((preset, index) => el(Press, {key:index + ":" + preset.text, onPress:() => tap(preset), onLongPress:() => remove(preset, index), delayLongPress:350,
+            accessibilityRole:"button", accessibilityLabel:preset.text || (preset.emoji && preset.emoji.name) || tr("Preset"), style:s.chip},
+            el(CspEmoji, {emoji:preset.emoji}), preset.text ? el(RN.Text, {style:s.text, numberOfLines:1}, preset.text) : null));
+        if (props.page) chips.push(el(Press, {key:"save", onPress:saveCurrent, accessibilityRole:"button", style:[s.chip, s.strong]}, el(RN.Text, {style:s.strongText}, "+ " + tr("Save current status"))));
+        return el(RN.View, {key:"bettercord-presets", style:{paddingHorizontal:props.page ? 0 : 16, paddingVertical:12, gap:10}},
+            props.page ? null : el(RN.Text, {style:[s.muted, {fontWeight:"700"}]}, tr("Presets").toUpperCase()),
+            chips.length ? el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8}}, chips) : null,
+            el(RN.Text, {style:s.muted}, tr(props.page ? (list.length ? "Tap a preset to use it. Hold one to remove it." : "Set a status, then tap Save current status to keep it as a preset.") :
+                list.length ? "Tap a preset to use it. Hold one for more. Type a status and hold the save button to keep it." : "Type a status, then hold the save button to keep it as a preset.")));
+    }
+    // The Custom Status editor. Its default export only builds a Navigator whose `screens` hold the real screen as a `render`
+    // component (a ScrollView of the preview, the text box and the buttons), so that render is wrapped, once per function so
+    // React keeps the same component, and the presets go at the end of what it draws. A round save button floats at the corner
+    // while there is something typed; holding it keeps the status in the box (the box's text and emoji are read from what the screen draws).
+    let cspOpen = false;
+    // The status in the box: its text is the string-valued input the screen draws, its emoji the first emoji object it hands down.
+    function cspRead(tree) {
+        let text = null, emoji = null;
+        try {
+            cloneTree(tree, (node, props) => {
+                if (text === null && typeof props.value === "string" && "maxLength" in props && (props.onChange || props.onChangeText)) text = props.value;
+                const e = props.emoji;
+                if (!emoji && e && typeof e === "object" && (e.id || e.name || e.surrogates)) emoji = {id:e.id ? String(e.id) : null, name:e.name || e.surrogates || null};
+                return props;
+            }, 0);
+        } catch (_) {}
+        return {text:text ? text.replace(/\s+/g, " ").trim() : "", emoji};
+    }
+    function CspFab(props) {
+        const s = useCspStyles();
+        if (!RN) return null;
+        const Press = RN.Pressable || RN.TouchableOpacity || RN.View, Icon = bcIcon(14029, "SaveIcon"), ui = reviewUI();
+        const hold = () => {
+            haptic("IMPACT_MEDIUM");
+            const done = cspAdd({text:props.text, emoji:props.emoji});
+            reviewToast(ui, done === "ok" ? "Preset saved" : done === "same" ? "That preset is already saved" : "Couldn't save the preset", bcIcon(7930, "CircleCheckIcon"));
+        };
+        const tap = () => { haptic("SELECTION"); reviewToast(ui, "Hold to save as a preset", bcIcon(7930, "CircleCheckIcon")); };
+        return el(RN.View, {pointerEvents:"box-none", style:{position:"absolute", right:20, bottom:28}},
+            el(Press, {onPress:tap, onLongPress:hold, delayLongPress:350, accessibilityRole:"button", accessibilityLabel:tr("Save as a preset"), style:s.fab}, el(Icon, {size:"md", color:s.fabIcon.color})));
+    }
+    const cspWrapped = new WeakMap();
+    // Navigator calls screen.render(route.params, navigation), which returns an element of the real screen component. That
+    // component is the one wrapped: it draws a ScrollView, and the presets are added at the end of the ScrollView's children.
+    function cspInner(Screen) {
+        let wrapped = cspWrapped.get(Screen);
+        if (wrapped) return wrapped;
+        wrapped = function (props) {
+            const out = Screen(props);
+            try {
+                if (!enabled("customStatusPresets") || !out || !out.props) return out;
+                const close = () => { if (props && typeof props.onClose === "function") props.onClose(); else if (props && props.navigation && typeof props.navigation.pop === "function") props.navigation.pop(); };
+                const kids = [].concat(out.props.children == null ? [] : out.props.children, [el(CspSection, {key:"bettercord-presets", close})]);
+                const body = React.cloneElement(out, Object.assign({}, out.props, {children:kids})), now = cspRead(out);
+                return el(RN.View, {style:{flex:1}}, body, now.text || now.emoji ? el(CspFab, {key:"bettercord-fab", text:now.text, emoji:now.emoji}) : null);
+            } catch (_) { return out; }
+        };
+        try { wrapped.displayName = "BettercordStatusPresets"; } catch (_) {}
+        cspWrapped.set(Screen, wrapped);
+        return wrapped;
+    }
+    function cspScreen(render) {
+        return function () {
+            const out = render.apply(this, arguments);
+            try {
+                if (out && out.type && typeof out.type === "function") return React.createElement(cspInner(out.type), Object.assign({key:out.key}, out.props));
+            } catch (_) {}
+            return out;
+        };
+    }
+    const cspRenders = new WeakMap();
+    function cspRender(render) {
+        let wrapped = cspRenders.get(render);
+        if (!wrapped) { wrapped = cspScreen(render); cspRenders.set(render, wrapped); }
+        return wrapped;
+    }
+    function cspModal(orig, self, args) {
+        React.useEffect(() => { return () => { cspOpen = false; }; }, []);
+        const rendered = orig.apply(self, args);
+        if (!enabled("customStatusPresets") || !React || !rendered) return rendered;
+        cspOpen = true;
+        try {
+            return cloneTree(rendered, (node, props) => {
+                const screens = props.screens;
+                if (!screens || typeof screens !== "object") return props;
+                const fix = item => item && typeof item.render === "function" ? Object.assign({}, item, {render:cspRender(item.render)}) : item;
+                const next = Array.isArray(screens) ? screens.map(fix) : Object.keys(screens).reduce((out, key) => { out[key] = fix(screens[key]); return out; }, {});
+                return Object.assign({}, props, {screens:next});
+            }, 0);
+        } catch (_) { return rendered; }
+    }
+    // The page: the same presets, and a way to write one by hand.
+    function CspAddForm() {
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const [text, setText] = React.useState(""), [emoji, setEmoji] = React.useState("");
+        const field = (key, value, change, placeholder, max) => ui.TextInput ? el(ui.TextInput, {key, value, onChange:v => change(String(v || "")), placeholder, maxLength:max, autoCorrect:false}) :
+            el(RN.TextInput, {key, value, onChangeText:change, placeholder, maxLength:max, style:{fontSize:16, padding:12, color:"#f2f3f5"}});
+        const add = () => {
+            const name = emoji.trim(), preset = {text:text.trim(), emoji:name ? {id:null, name} : null};
+            if (!preset.text && !preset.emoji) return;
+            haptic("SELECTION");
+            const done = cspAdd(JSON.parse(cspText(JSON.stringify([preset])))[0] || preset);
+            reviewToast(ui, done === "ok" ? "Preset saved" : done === "same" ? "That preset is already saved" : "Couldn't save the preset", bcIcon(7930, "CircleCheckIcon"));
+            if (done === "ok") { setText(""); setEmoji(""); }
+        };
+        return el(RN.View, {key:"add", style:{gap:12}}, groupTitle("addTitle", "Add a preset"),
+            el(RN.View, {style:{paddingHorizontal:16, gap:8}}, field("text", text, setText, tr("Status text"), 128), field("emoji", emoji, setEmoji, tr("Emoji (optional)"), 16)),
+            Row ? el(Group, {key:"addRow"}, el(Row, {key:"add", label:tr("Add preset"), icon:rowIcon(10941, "PlusLargeIcon"), onPress:add})) : null);
+    }
+    function CustomStatusPresetsSettings() {
+        useSettings("customStatusPresets");
+        useSettings("customStatusPresetsList");
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("customStatusPresets");
+        return settingsBody(ui, [
+            !on ? offCard("status", bcIcon(10409, "ReactionIcon"), "customStatusPresets") : null,
+            el(ui.TableRowGroup || RN.View, {key:"quick"},
+                actionRow(ui, "random", "Random preset", "Sets one of your presets, picked at random.", () => {
+                    const list = cspList();
+                    if (!list.length) { reviewToast(ui, "No presets yet", bcIcon(10409, "ReactionIcon")); return; }
+                    haptic("SELECTION");
+                    reviewToast(ui, cspApply(list[Math.floor(Math.random() * list.length)]) ? "Status set" : "Couldn't set the status", bcIcon(10409, "ReactionIcon"));
+                }, !on, false, rowIcon(10409, "ReactionIcon")),
+                actionRow(ui, "clear", "Clear my status", "Removes your custom status.", () => {
+                    haptic("SELECTION");
+                    reviewToast(ui, cspApply({text:"", emoji:null}) ? "Status cleared" : "Couldn't set the status", bcIcon(6030, "TrashIcon"));
+                }, !on, false, rowIcon(6030, "TrashIcon"))),
+            el(RN.View, {key:"list", style:{gap:4}}, groupTitle("listTitle", "Your presets"), el(CspSection, {page:true})),
+            el(CspAddForm, {key:"form"}),
+            footnote("where", "Your presets also show at the bottom of Discord's Custom Status screen. Tap one to set it, or hold it to remove it."),
+            footnote("clear", "A preset sets your status without an expiry, so it stays until you change it.")]);
+    }
+    Object.assign(featureTable, {customStatusPresetsList:"customStatusPresets"});
+
+    // ---- textReplace ----
+    // Text replace: rules that swap words, links or patterns for others. "Outgoing" changes what you send (and edit) for real, through
+    // sendMessage and editMessage (7445). "Shown" and "Embeds" change only how messages and their embeds look on this phone, in the row
+    // builder (8013); the messages themselves are not touched. A rule is {id, from, to, regex, ignoreCase, outgoing, shown, embeds, on};
+    // rules exported in the same format (fromInput, replacement, isRegex, matchUnsent, matchSent, matchEmbeds) are read too.
+    const RTR_MAX = 100, RTR_FROM = 200, RTR_TO = 500, RTR_TEXT = 20000;
+    function rtrFlag(value, fallback) { return typeof value === "boolean" ? value : fallback; }
+    function rtrText(value) {
+        let raw = null;
+        try { raw = typeof value === "string" ? JSON.parse(value) : null; } catch (_) {}
+        if (!Array.isArray(raw)) return undefined;
+        const out = [], seen = new Set();
+        raw.forEach(item => {
+            if (out.length >= RTR_MAX || !item || typeof item !== "object") return;
+            const from = typeof (item.from != null ? item.from : item.fromInput) === "string" ? (item.from != null ? item.from : item.fromInput).slice(0, RTR_FROM) : "";
+            const toValue = item.to != null ? item.to : item.replacement, to = typeof toValue === "string" ? toValue.slice(0, RTR_TO) : "";
+            if (!from) return;
+            let id = typeof item.id === "string" && /^[a-z0-9]{4,12}$/.test(item.id) ? item.id : "";
+            while (!id || seen.has(id)) id = Math.random().toString(36).slice(2, 8);
+            seen.add(id);
+            out.push({id, from, to, regex:rtrFlag(item.regex != null ? item.regex : item.isRegex, false), ignoreCase:rtrFlag(item.ignoreCase, true),
+                outgoing:rtrFlag(item.outgoing != null ? item.outgoing : item.matchUnsent, true), shown:rtrFlag(item.shown != null ? item.shown : item.matchSent, true),
+                embeds:rtrFlag(item.embeds != null ? item.embeds : item.matchEmbeds, true), on:item.on !== false});
+        });
+        return JSON.stringify(out);
+    }
+    const rtrCache = {text:null, list:[]}, rtrCompiled = new Map();
+    function rtrList() {
+        if (rtrCache.text === settings.textReplaceRules) return rtrCache.list;
+        let list = [];
+        try { const parsed = JSON.parse(settings.textReplaceRules); if (Array.isArray(parsed)) list = parsed; } catch (_) {}
+        rtrCache.text = settings.textReplaceRules; rtrCache.list = list;
+        return list;
+    }
+    function rtrSave(list) { return setSetting("textReplaceRules", JSON.stringify(list)); }
+    // A rule as a RegExp, or null when its pattern isn't one. Compiled once per version of the rule.
+    function rtrRegExp(rule) {
+        const key = rule.id + "\u0001" + rule.from + "\u0001" + (rule.regex ? 1 : 0) + (rule.ignoreCase ? 1 : 0);
+        if (rtrCompiled.has(key)) return rtrCompiled.get(key);
+        let re = null;
+        try { re = new RegExp(rule.regex ? rule.from : rule.from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g" + (rule.ignoreCase ? "i" : "")); } catch (_) { re = null; }
+        if (rtrCompiled.size > 300) rtrCompiled.clear();
+        rtrCompiled.set(key, re);
+        return re;
+    }
+    function rtrOne(text, rule) {
+        const re = rtrRegExp(rule);
+        if (!re) return text;
+        re.lastIndex = 0;
+        // Replacements may be Java-style: ${name} for a named group.
+        const next = rule.regex ? text.replace(re, rule.to.replace(/\$\{(\w+)\}/g, "$<$1>")) : text.replace(re, () => rule.to);
+        return next.length > RTR_TEXT ? text : next;
+    }
+    // text with every rule of that kind applied, in order. Code blocks and `inline code` are left alone unless "Skip code blocks" is off.
+    function rtrApply(text, kind, skipSent) {
+        if (typeof text !== "string" || !text || text.length > RTR_TEXT) return text;
+        const list = rtrList(), code = settings.textReplaceCode !== false && text.indexOf("`") >= 0 ? text.split(/(```[\s\S]*?```|`[^`\n]+`)/) : null;
+        let out = text;
+        for (let i = 0; i < list.length; i++) {
+            const rule = list[i];
+            if (!rule.on || !rule[kind] || skipSent && rule.outgoing) continue;
+            if (code) { for (let p = 0; p < code.length; p += 2) code[p] = rtrOne(code[p], rule); }
+            else out = rtrOne(out, rule);
+        }
+        return code ? code.join("") : out;
+    }
+    function rtrActive(kind) { return enabled("textReplace") && rtrList().some(rule => rule.on && rule[kind]); }
+    function rtrSend(orig, self, args) {
+        const message = args[1];
+        if (!message || typeof message.content !== "string" || !message.content || !rtrActive("outgoing")) return orig.apply(self, args);
+        const content = rtrApply(message.content, "outgoing");
+        // A rule that would leave nothing to send is skipped, so the message isn't lost.
+        if (content === message.content || !content.trim()) return orig.apply(self, args);
+        const next = Array.from(args); next[1] = Object.assign({}, message, {content});
+        return orig.apply(self, next);
+    }
+    function rtrEdit(orig, self, args) {
+        const edit = args[2];
+        if (!edit || typeof edit.content !== "string" || !edit.content || !rtrActive("outgoing")) return orig.apply(self, args);
+        const content = rtrApply(edit.content, "outgoing");
+        if (content === edit.content || !content.trim()) return orig.apply(self, args);
+        const next = Array.from(args); next[2] = Object.assign({}, edit, {content});
+        return orig.apply(self, next);
+    }
+    // One embed with its texts replaced, or the same embed when nothing changed.
+    function rtrEmbed(embed) {
+        if (!embed || typeof embed !== "object") return embed;
+        let out = embed;
+        ["rawTitle", "rawDescription"].forEach(key => {
+            if (typeof out[key] !== "string") return;
+            const next = rtrApply(out[key], "embeds");
+            if (next !== out[key]) out = copyWith(out, key, next);
+        });
+        if (Array.isArray(out.fields)) {
+            let changed = false;
+            const fields = out.fields.map(field => {
+                if (!field || typeof field !== "object") return field;
+                let item = field;
+                ["rawName", "rawValue"].forEach(key => {
+                    if (typeof item[key] !== "string") return;
+                    const next = rtrApply(item[key], "embeds");
+                    if (next !== item[key]) { item = copyWith(item, key, next); changed = true; }
+                });
+                return item;
+            });
+            if (changed) out = copyWith(out, "fields", fields);
+        }
+        return out;
+    }
+    const rtrRows = new WeakMap();
+    // A chat row whose message reads with the rules applied. The same row comes back while the rules and the message stay the same,
+    // so a list that draws a row again only when it changes keeps working.
+    function rtrRow(row) {
+        if (!row || row.rowType !== 1 || !row.message || !enabled("textReplace")) return row;
+        const kinds = rtrActive("shown"), embeds = rtrActive("embeds");
+        if (!kinds && !embeds) return row;
+        const hit = rtrRows.get(row);
+        if (hit && hit.rules === settings.textReplaceRules) return hit.row;
+        let message = row.message;
+        try {
+            if (kinds && typeof message.content === "string") {
+                const me = currentUser(), mine = !!(me && message.author && message.author.id === me.id);
+                const content = rtrApply(message.content, "shown", mine);
+                if (content !== message.content) message = copyWith(message, "content", content);
+            }
+            if (embeds && Array.isArray(message.embeds) && message.embeds.length) {
+                const list = message.embeds.map(rtrEmbed);
+                if (list.some((embed, index) => embed !== message.embeds[index])) message = copyWith(message, "embeds", list);
+            }
+        } catch (_) { message = row.message; }
+        const out = message === row.message ? row : copyWith(row, "message", message);
+        rtrRows.set(row, {rules:settings.textReplaceRules, row:out});
+        return out;
+    }
+    function rtrNew() {
+        return {id:Math.random().toString(36).slice(2, 8), from:"", to:"", regex:false, ignoreCase:true, outgoing:true, shown:true, embeds:true, on:true};
+    }
+    function rtrFlags(rule) {
+        const bits = [];
+        if (rule.regex) bits.push(tr("Regex"));
+        if (rule.outgoing) bits.push(tr("Outgoing"));
+        if (rule.shown) bits.push(tr("Shown"));
+        if (rule.embeds) bits.push(tr("Embeds"));
+        return bits.join(" · ");
+    }
+    function rtrShort(text, max) { const one = String(text).replace(/\s+/g, " "); return one.length > max ? one.slice(0, max - 1) + "…" : one; }
+    const RTR_SHEET = "BettercordTextReplace";
+    function rtrOpen(id) {
+        const ui = reviewUI();
+        if (!enabled("textReplace") || !React || !RN || typeof ui.showSheet !== "function") return;
+        try { ui.showSheet({key:RTR_SHEET, content:el(TextReplaceSheet, {id}), stackingBehavior:"stack"}); } catch (_) {}
+    }
+    function rtrField(ui, key, value, change, placeholder, max) {
+        return ui.TextInput ? el(ui.TextInput, {key, value, onChange:v => change(String(v == null ? "" : v)), placeholder, maxLength:max, autoCorrect:false, autoCapitalize:"none"}) :
+            el(RN.TextInput, {key, value, onChangeText:change, placeholder, maxLength:max, autoCorrect:false, autoCapitalize:"none", style:{fontSize:16, padding:12, color:"#f2f3f5"}});
+    }
+    // The editor of one rule: what to find, what to put, and where it applies.
+    function TextReplaceSheet(props) {
+        useSettings("textReplace");
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow;
+        const old = rtrList().find(rule => rule.id === props.id) || null;
+        const [rule, setRule] = React.useState(() => old ? Object.assign({}, old) : rtrNew());
+        if (!React || !RN) return null;
+        const close = () => hideReviewSheet(ui, RTR_SHEET), set = patch => setRule(Object.assign({}, rule, patch));
+        const broken = !!rule.from && rule.regex && !rtrRegExp(Object.assign({}, rule, {id:"check"}));
+        const save = () => {
+            if (!rule.from || broken) return;
+            haptic("SELECTION");
+            const list = rtrList().slice(), at = list.findIndex(item => item.id === rule.id);
+            if (at >= 0) list[at] = rule; else if (list.length >= RTR_MAX) { reviewToast(ui, "You can have up to 100 rules.", bcIcon(7629, "CircleXIcon")); return; } else list.push(rule);
+            reviewToast(ui, rtrSave(list) ? "Rule saved" : "Couldn't save the rule", bcIcon(7930, "CircleCheckIcon"));
+            close();
+        };
+        const remove = () => { haptic("IMPACT_LIGHT"); rtrSave(rtrList().filter(item => item.id !== rule.id)); close(); };
+        const duplicate = () => {
+            const list = rtrList().slice(), at = list.findIndex(item => item.id === rule.id);
+            if (at < 0 || list.length >= RTR_MAX) return;
+            haptic("SELECTION"); list.splice(at + 1, 0, Object.assign({}, old, {id:Math.random().toString(36).slice(2, 8)}));
+            rtrSave(list); reviewToast(ui, "Rule duplicated", bcIcon(7930, "CircleCheckIcon")); close();
+        };
+        // Rules run from the top down, so their order matters: move one a step up or down.
+        const move = step => {
+            const list = rtrList().slice(), at = list.findIndex(item => item.id === rule.id), to = at + step;
+            if (at < 0 || to < 0 || to >= list.length) return;
+            haptic("SELECTION"); const item = list.splice(at, 1)[0]; list.splice(to, 0, item); rtrSave(list);
+            reviewToast(ui, "Rule moved", bcIcon(7930, "CircleCheckIcon"));
+        };
+        const header = ui.Header ? el(ui.Header, {title:tr(old ? "Edit rule" : "New rule"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        const toggle = (key, label, hint) => Switch ? el(Switch, {key, label:tr(label), subLabel:hint ? tr(hint) : undefined, value:!!rule[key], onValueChange:value => set({[key]:!!value})}) : null;
+        const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:12}},
+            el(RN.View, {style:{gap:8}}, rtrField(ui, "from", rule.from, from => set({from}), tr("Find"), RTR_FROM), rtrField(ui, "to", rule.to, to => set({to}), tr("Replace with"), RTR_TO)),
+            broken ? footnote("broken", "That isn't a valid regex.") : null,
+            footnote("anywhere", "A rule works anywhere inside the text, even in the middle of another word. To match only a whole message, turn on Regex and write ^word$ in Find."),
+            Switch ? el(Group, {key:"how"}, toggle("on", "Rule is on"), toggle("regex", "Regex", "Read Find as a regular expression. Use $1 in Replace with for a group."), toggle("ignoreCase", "Ignore case")) : null,
+            Switch ? el(Group, {key:"where", title:tr("Where")}, toggle("outgoing", "Outgoing", "Changed before it is sent, so everyone sees the new words. Turn on only this one to change what you send."),
+                toggle("shown", "Shown", "Changes how messages look on this phone only. Nobody else sees it."), toggle("embeds", "Embeds", "Same as Shown, for the titles and texts of embeds.")) : null,
+            footnote("everyone", "For everyone to see the new words, turn on Outgoing and turn off Shown and Embeds."),
+            Row ? el(Group, {key:"actions"}, el(Row, {key:"save", label:tr("Save"), icon:rowIcon(7930, "CircleCheckIcon"), disabled:!rule.from || broken, onPress:save}),
+                old ? el(Row, {key:"duplicate", label:tr("Duplicate rule"), icon:rowIcon(6023, "CopyIcon"), onPress:duplicate}) : null,
+                old ? el(Row, {key:"up", label:tr("Move up"), onPress:() => move(-1)}) : null,
+                old ? el(Row, {key:"down", label:tr("Move down"), onPress:() => move(1)}) : null,
+                old ? el(Row, {key:"remove", label:tr("Delete rule"), icon:rowIcon(6030, "TrashIcon"), variant:"danger", onPress:remove}) : null) : null);
+        return serverEditScroll(ui, header, content);
+    }
+    function rtrImport() {
+        const ui = reviewUI(), clip = ui.clipboard || RN && RN.Clipboard;
+        if (!clip || typeof clip.getString !== "function") return;
+        Promise.resolve().then(() => clip.getString()).then(text => {
+            const parsed = typeof text === "string" ? rtrText(text.trim()) : undefined, add = parsed ? JSON.parse(parsed) : [];
+            if (!add.length) { showProblem("Couldn't import", tr("Your clipboard has no rules. Copy some first.")); return; }
+            const list = rtrList().slice(), ids = new Set(list.map(rule => rule.id));
+            add.forEach(rule => { if (list.length >= RTR_MAX) return; while (ids.has(rule.id)) rule.id = Math.random().toString(36).slice(2, 8); ids.add(rule.id); list.push(rule); });
+            rtrSave(list);
+            reviewToast(ui, "Rules imported", bcIcon(7930, "CircleCheckIcon"));
+        }).catch(() => showProblem("Couldn't import", tr("Your clipboard has no rules. Copy some first.")));
+    }
+    function rtrExport() {
+        const ui = reviewUI(), clip = ui.clipboard || RN && RN.Clipboard;
+        try { clip.setString(JSON.stringify(rtrList())); } catch (_) { return; }
+        reviewToast(ui, "Rules copied", bcIcon(7930, "CircleCheckIcon"));
+    }
+    function TextReplaceSettings() {
+        useSettings("textReplace");
+        useSettings("textReplaceRules");
+        useSettings("textReplaceCode");
+        const ui = reviewUI();
+        const [sample, setSample] = React.useState("");
+        if (!React || !RN) return null;
+        const on = enabled("textReplace"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Text = inspectedExport(5919, "Text");
+        const list = rtrList();
+        const rows = Row ? list.map(rule => el(Row, {key:rule.id, label:rtrShort(rule.from, 40) || "…",
+            subLabel:rule.regex && !rtrRegExp(rule) ? tr("Invalid regex") : "→ " + (rtrShort(rule.to, 40) || tr("(nothing)")) + "\n" + (rule.on ? rtrFlags(rule) : tr("Off")),
+            icon:rowIcon(20323, "ArrowsLeftRightIcon"), onPress:() => { haptic("SELECTION"); rtrOpen(rule.id); }})) : [];
+        const shownText = sample ? rtrApply(sample, "outgoing") : "";
+        return settingsBody(ui, [
+            !on ? offCard("status", bcIcon(20323, "ArrowsLeftRightIcon"), "textReplace") : null,
+            rows.length ? el(Group, {key:"rules", title:tr("Rules")}, rows) : footnote("none", "No rules yet. Add one to start."),
+            Row ? el(Group, {key:"actions"}, el(Row, {key:"add", label:tr("Add rule"), icon:rowIcon(10941, "PlusLargeIcon"), onPress:() => { haptic("SELECTION"); rtrOpen(null); }}),
+                el(Row, {key:"import", label:tr("Import from clipboard"), subLabel:tr("Your own rules, exported from here or in the same format."), icon:rowIcon(6919, "ClipboardListIcon"), onPress:rtrImport}),
+                list.length ? el(Row, {key:"export", label:tr("Copy rules"), icon:rowIcon(6023, "CopyIcon"), onPress:rtrExport}) : null) : null,
+            ui.TableSwitchRow ? el(Group, {key:"options"}, switchRow(ui.TableSwitchRow, "textReplaceCode", "Skip code blocks", "Text inside code blocks and `inline code` is left alone.")) : null,
+            el(RN.View, {key:"try", style:{gap:8}}, groupTitle("tryTitle", "Try it"),
+                el(RN.View, {style:{paddingHorizontal:16, gap:8}}, rtrField(ui, "sample", sample, setSample, tr("Type a message to test"), 300),
+                    sample ? (Text ? el(Text, {variant:"text-md/medium", color:"text-default"}, shownText || "​") : el(RN.Text, {style:{color:"#dbdee1", fontSize:15}}, shownText || "​")) : null)),
+            footnote("out", "Outgoing rules change the message you send. Others see the new words."),
+            footnote("shown", "Shown and Embeds only change how messages look on this phone."),
+            footnote("order", "Rules run from the top down, each on the result of the one before.")]);
+    }
+    Object.assign(featureTable, {textReplaceRules:"textReplace", textReplaceCode:"textReplace"});
+
+    // ---- markdownBar ----
+    // Markdown bar: a row of formatting buttons above the message box while you type. The box is a native view, so Discord's own
+    // commands do the editing: ChatInputNativeComponent (12337) reports the text and where the cursor is (onSelectionOrTextChange)
+    // and when it gets or loses focus, and the chat input's ref (from useChatInputRefs, 12848) has replaceRange({location, length,
+    // text}). Every button is one or two replaceRange calls. The cursor lands after whatever was inserted last, so a pair of markers
+    // goes in closing one first, which leaves the cursor between them. Pressing a button again takes the markers off. The bar sits
+    // under the message box, which is given the room for it while the bar is up.
+    const mdBar = {text:"", start:0, end:0, focused:false, api:null, timer:undefined, listeners:new Set(), wrapped:new WeakMap(), noop:{}};
+    function mdBarNotify() { mdBar.listeners.forEach(fn => { try { fn(); } catch (_) {} }); }
+    function mdBarSelection(event) {
+        const e = event && event.nativeEvent;
+        if (!e || typeof e.text !== "string") return;
+        mdBar.text = e.text;
+        mdBar.start = typeof e.start === "number" ? e.start : e.text.length;
+        mdBar.end = typeof e.end === "number" ? e.end : mdBar.start;
+    }
+    function mdBarFocus() {
+        if (mdBar.timer !== undefined && global.clearTimeout) global.clearTimeout(mdBar.timer);
+        mdBar.timer = undefined;
+        if (!mdBar.focused) { mdBar.focused = true; if (settings.debugLog) dlog("I", "markdown", "message box focused, commands " + (mdBar.api ? "ready" : "missing")); mdBarNotify(); }
+    }
+    function mdBarBlur() {
+        if (mdBar.timer !== undefined && global.clearTimeout) global.clearTimeout(mdBar.timer);
+        // A little later, so pressing a button on the bar doesn't take the bar away before the press is read.
+        mdBar.timer = later(() => { mdBar.timer = undefined; if (mdBar.focused) { mdBar.focused = false; mdBarNotify(); } }, 400, false);
+    }
+    function mdBarWrap(orig, hook, slot) {
+        let table = typeof orig === "function" ? mdBar.wrapped : mdBar.noop, key = typeof orig === "function" ? orig : slot;
+        let wrapped = typeof orig === "function" ? table.get(key) : table[key];
+        if (!wrapped) {
+            wrapped = function (event) {
+                try { hook(event); } catch (_) {}
+                return typeof orig === "function" ? orig.apply(this, arguments) : undefined;
+            };
+            if (typeof orig === "function") table.set(key, wrapped); else table[key] = wrapped;
+        }
+        return wrapped;
+    }
+    function chatBarWanted() { return enabled("markdownBar"); }
+    function markdownBarProps(props) {
+        if (!props || !chatBarWanted()) return props;
+        return Object.assign({}, props, {
+            onSelectionOrTextChange:mdBarWrap(props.onSelectionOrTextChange, mdBarSelection, "selection"),
+            onBeginFocus:mdBarWrap(props.onBeginFocus, mdBarFocus, "begin"),
+            onEndBlur:mdBarWrap(props.onEndBlur, mdBarBlur, "end")});
+    }
+    function bcChatInputProps(props) { return autoTranslateOutgoingProps(quoteSelectionProps(markdownBarProps(props))); }
+    // The chat input's ref (replaceRange and friends) is made by Discord's useChatInputRefs hook (12848) and handed on inside
+    // ChatInput, so it's taken from that hook's result.
+    function markdownBarRefs(orig, self, args) {
+        const out = orig.apply(self, args);
+        try {
+            const api = out && out.chatInputRef;
+            if (api && typeof api.replaceRange === "function" && mdBar.api !== api) {
+                mdBar.api = api;
+                if (settings.debugLog) dlog("I", "markdown", "got the message box's commands");
+                mdBarNotify();
+            }
+        } catch (_) {}
+        return out;
+    }
+    function mdBarFindApi(props) {
+        if (!props || typeof props !== "object") return null;
+        const names = ["chatInputRef", "chatInputRefObject", "inputRef", "ref"];
+        const keys = names.concat(Object.keys(props).filter(key => names.indexOf(key) < 0));
+        for (let i = 0; i < keys.length; i++) {
+            const value = props[keys[i]];
+            if (!value || typeof value !== "object" && typeof value !== "function") continue;
+            if (typeof value.replaceRange === "function") return value;
+            const current = value.current;
+            if (current && typeof current === "object" && typeof current.replaceRange === "function") return current;
+        }
+        return null;
+    }
+    // The bar is added to the message bar's rounded box (the one view in ChatInput that listens for touches, the same place the
+    // expand button goes), as its last child. It floats above that box, so nothing else in the chat input moves. It is never
+    // added to ChatInput's outermost view: its children are counted by the native side, and a stray one crashes Discord.
+    const MD_BAR_HEIGHT = 44;
+    function mdBarOpen() { return enabled("markdownBar") && !!mdBar.api; }
+    function markdownBarChatInput(orig, self, args) {
+        const tree = orig.apply(self, args);
+        // Redraw the message bar when the bar comes or goes, since the box makes room for it.
+        const [, redraw] = React.useReducer(n => n + 1, 0);
+        React.useEffect(() => { mdBar.listeners.add(redraw); return () => { mdBar.listeners.delete(redraw); }; }, []);
+        if (!chatBarWanted() || !React || !RN || !tree) return tree;
+        try {
+            const api = mdBarFindApi(args[0]) || (mdBar.api ? null : gestureChatInputRef(null));
+            if (api && typeof api.replaceRange === "function") mdBar.api = api;
+            let added = false;
+            const next = cloneTree(tree, (node, props) => {
+                if (added || !("onStartShouldSetResponder" in props) || !("onResponderRelease" in props) || !("accessibilityElementsHidden" in props) || props.collapsable !== false) return props;
+                added = true;
+                const kids = Array.isArray(props.children) ? props.children : props.children == null ? [] : [props.children];
+                // The box rounds its corners, and a view can clip what sticks out of it, so the bar (which floats above the box)
+                // is given room to show.
+                return Object.assign({}, props, {style:[props.style, {overflow:"visible", zIndex:20}, mdBarOpen() ? {marginBottom:MD_BAR_HEIGHT} : null], children:kids.concat([el(MarkdownBar, {key:"bettercord-markdown-bar"})])});
+            }, 0, () => added);
+            if (mdBar.boxFound !== added) { mdBar.boxFound = added; if (settings.debugLog) dlog(added ? "I" : "W", "markdown", added ? "added the bar to the message box" : "the message box wasn't found, so there's no bar"); }
+            return next;
+        } catch (_) { return tree; }
+    }
+    // What each button does. wrap: markers around the selection; line: a prefix on each line it touches (kind says which prefixes
+    // replace each other); block: a fenced code block; link: [text](url).
+    const MD_BUTTONS = [
+        {id:"bold", label:"B", text:{fontWeight:"700"}, wrap:["**", "**"]},
+        {id:"italic", label:"I", text:{fontStyle:"italic"}, wrap:["*", "*"]},
+        {id:"bolditalic", label:"BI", text:{fontWeight:"700", fontStyle:"italic"}, wrap:["***", "***"]},
+        {id:"underline", label:"U", text:{textDecorationLine:"underline"}, wrap:["__", "__"]},
+        {id:"strike", label:"S", text:{textDecorationLine:"line-through"}, wrap:["~~", "~~"]},
+        {id:"spoiler", label:"||", wrap:["||", "||"]},
+        {id:"code", label:"</>", wrap:["`", "`"]},
+        null,
+        {id:"h1", label:"H1", text:{fontWeight:"700"}, line:"# ", kind:"heading"},
+        {id:"h2", label:"H2", text:{fontWeight:"700"}, line:"## ", kind:"heading"},
+        {id:"h3", label:"H3", text:{fontWeight:"700"}, line:"### ", kind:"heading"},
+        {id:"sub", label:"-#", line:"-# ", kind:"heading"},
+        null,
+        {id:"list", label:"•", line:"- ", kind:"list"},
+        {id:"numbers", label:"1.", line:"1. ", kind:"numbers"},
+        {id:"quote", label:">", line:"> ", kind:"quote"},
+        null,
+        {id:"block", label:"{ }", block:true},
+        {id:"link", label:"[ ]", link:true},
+        null,
+        {id:"clear", label:"Tx", clear:true}];
+    const MD_STRIP = {heading:/^(?:#{1,3} |-# )/, list:/^(?:[-*] |\d+\. )/, numbers:/^(?:[-*] |\d+\. )/, quote:/^> /};
+    function mdBarWrapEdits(open, close, text, a, b) {
+        const sel = text.slice(a, b), ol = open.length, cl = close.length;
+        const before = a >= ol ? text.slice(a - ol, a) : "", after = text.slice(b, b + cl);
+        // One-character markers: *x* is not inside **x**.
+        const inside = ol === 1 && (text.charAt(a - 2) === open || text.charAt(b + 1) === close);
+        const done = (edits, cursor) => { edits.cursor = cursor; return edits; };
+        if (before === open && after === close && !inside) return done([{location:a - ol, length:b - a + ol + cl, text:sel}], a - ol + sel.length);
+        if (sel) return done([{location:a, length:b - a, text:open + sel + close}], a + ol + sel.length + cl);
+        // The cursor lands after whatever was inserted last, so the closing marker goes in first and the opening one after it.
+        return done([{location:a, length:0, text:close}, {location:a, length:0, text:open}], a + ol);
+    }
+    function mdBarLineEdits(button, text, a, b) {
+        const from = text.lastIndexOf("\n", a - 1) + 1;
+        let to = text.indexOf("\n", b > a && text.charAt(b - 1) === "\n" ? b - 1 : b);
+        if (to < 0) to = text.length;
+        const lines = text.slice(from, to).split("\n"), strip = MD_STRIP[button.kind];
+        const has = line => button.kind === "numbers" ? /^\d+\. /.test(line) : line.indexOf(button.line) === 0;
+        const filled = lines.filter(line => line.trim());
+        const remove = filled.length > 0 && filled.every(has);
+        let n = 0;
+        const out = lines.map(line => {
+            if (!line.trim() && lines.length > 1) return line;
+            const bare = line.replace(strip, "");
+            n++;
+            return remove ? bare : (button.kind === "numbers" ? n + ". " : button.line) + bare;
+        }).join("\n");
+        if (out === text.slice(from, to)) return [];
+        const edits = [{location:from, length:to - from, text:out}];
+        edits.cursor = from + out.length;
+        return edits;
+    }
+    function mdBarEdits(button, text, a, b) {
+        const sel = text.slice(a, b);
+        if (button.wrap) return mdBarWrapEdits(button.wrap[0], button.wrap[1], text, a, b);
+        if (button.line) return mdBarLineEdits(button, text, a, b);
+        const done = (edits, cursor) => { edits.cursor = cursor; return edits; };
+        if (button.clear) {
+            // Takes the formatting off the selection, or off the whole line when nothing is selected.
+            let from = a, to = b;
+            if (a === b) { from = text.lastIndexOf("\n", a - 1) + 1; to = text.indexOf("\n", a); if (to < 0) to = text.length; }
+            const old = text.slice(from, to);
+            const bare = old.split("\n").map(line => line.replace(/^(?:#{1,3} |-# |> |[-*] |\d+\. )/, "")).join("\n")
+                .replace(/(\*{1,3}|__|~~|\|\||`)([^\n]*?)\1/g, "$2");
+            if (bare === old) return [];
+            return done([{location:from, length:to - from, text:bare}], from + bare.length);
+        }
+        if (button.block) {
+            if (sel) return done([{location:a, length:b - a, text:"```\n" + sel + "\n```"}], a + sel.length + 8);
+            return done([{location:a, length:0, text:"\n```"}, {location:a, length:0, text:"```\n"}], a + 4);
+        }
+        if (button.link) {
+            // The cursor ends inside the brackets for the address.
+            if (sel) return done([{location:b, length:0, text:")"}, {location:a, length:b - a, text:"[" + sel + "]("}], a + sel.length + 3);
+            return done([{location:a, length:0, text:")"}, {location:a, length:0, text:"[link]("}], a + 7);
+        }
+        return [];
+    }
+    // setSelectedRange takes (location, length): setSelectedRange(at, at) selected `at` characters from `at`, which swallowed the
+    // closing markers (typing then deleted them). A cursor is a selection of length 0.
+    function mdBarCursor(api, at) {
+        if (typeof api.setSelectedRange !== "function") return;
+        const place = () => { try { api.setSelectedRange(at, 0); } catch (_) {} };
+        later(place, 60);
+    }
+    function mdBarRun(button) {
+        const api = mdBar.api;
+        if (!api || typeof api.replaceRange !== "function") return;
+        let text = mdBar.text, a = Math.min(mdBar.start, mdBar.end), b = Math.max(mdBar.start, mdBar.end), cursor = b;
+        if (a < 0 || b > text.length) { a = b = text.length; }
+        const edits = mdBarEdits(button, text, a, b);
+        if (!edits.length) return;
+        haptic("SELECTION");
+        try {
+            for (let i = 0; i < edits.length; i++) {
+                const edit = edits[i];
+                api.replaceRange(edit);
+                // Keep what the bar knows in step, in case a second press comes before Discord reports the change.
+                text = text.slice(0, edit.location) + edit.text + text.slice(edit.location + edit.length);
+                cursor = edit.location + edit.text.length;
+            }
+            if (typeof edits.cursor === "number") cursor = edits.cursor;
+            mdBar.text = text; mdBar.start = mdBar.end = Math.min(cursor, text.length);
+            if (typeof api.focus === "function") later(() => { try { api.focus(); } catch (_) {} }, 0);
+            // replaceRange leaves the cursor at the end, so it's put where the button wants it (between the markers, say).
+            mdBarCursor(api, mdBar.start);
+        } catch (_) {}
+    }
+    const MD_BAR_DARK = {bar:{height:44, backgroundColor:"#1e1f22", borderTopWidth:1, borderColor:"#ffffff14"},
+        row:{alignItems:"center", paddingHorizontal:8, gap:2}, button:{minWidth:40, height:36, borderRadius:8, alignItems:"center", justifyContent:"center", paddingHorizontal:8},
+        pressed:{backgroundColor:"#ffffff1f"}, label:{color:"#dbdee1", fontSize:15}, divider:{width:1, height:20, backgroundColor:"#ffffff1f", marginHorizontal:6}};
+    function useMarkdownBarStyles() {
+        return useThemed("markdownBar", c => ({bar:Object.assign({}, MD_BAR_DARK.bar, {backgroundColor:c.BACKGROUND_BASE_LOWER, borderColor:c.BORDER_SUBTLE}),
+            row:MD_BAR_DARK.row, button:MD_BAR_DARK.button, pressed:{backgroundColor:c.BACKGROUND_MOD_MUTED || MD_BAR_DARK.pressed.backgroundColor},
+            label:Object.assign({}, MD_BAR_DARK.label, {color:c.TEXT_DEFAULT}), divider:Object.assign({}, MD_BAR_DARK.divider, {backgroundColor:c.BORDER_SUBTLE})}), MD_BAR_DARK);
+    }
+    function MarkdownBar() {
+        useSettings("markdownBar");
+        const [, redraw] = React.useReducer(n => n + 1, 0);
+        React.useEffect(() => { mdBar.listeners.add(redraw); return () => { mdBar.listeners.delete(redraw); }; }, []);
+        const s = useMarkdownBarStyles();
+        if (!mdBarOpen() || !RN) return null;
+        const Press = RN.Pressable, Scroll = RN.ScrollView;
+        if (!Press || !Scroll) return null;
+        const buttons = enabled("markdownBar") ? MD_BUTTONS.slice() : [];
+        const items = buttons.map((button, index) => button ?
+            el(Press, {key:button.id, onPress:() => mdBarRun(button), accessibilityRole:"button", style:state => [s.button, state && state.pressed ? s.pressed : null]},
+                el(RN.Text, {style:[s.label, button.text]}, button.label)) :
+            el(RN.View, {key:"divider" + index, style:s.divider}));
+        const logged = event => { if (settings.debugLog && !mdBar.laid) { mdBar.laid = true; try { dlog("I", "markdown", "bar laid out " + JSON.stringify(event.nativeEvent.layout)); } catch (_) {} } };
+        return el(RN.View, {onLayout:logged, style:[s.bar, {position:"absolute", left:0, right:0, top:"100%", zIndex:20, elevation:4}]},
+            el(Scroll, {horizontal:true, showsHorizontalScrollIndicator:false, keyboardShouldPersistTaps:"always", contentContainerStyle:s.row}, items));
+    }
+
+    // ---- quoteSelection ----
+    const QS_ACTIONS = ["ask", "quote", "reply"], QS_STYLES = ["lines", "block"];
+    // Quote selection: Discord draws a message's text itself, so a selection inside the chat can't be read. Instead, a message's
+    // hold menu gets "Quote selection", which opens a sheet with the message's text. Select the part you want there, then:
+    //  - quote it in the message box ("> line" for each line, or one ">>>" block), so you can write under it, or
+    //  - reply with it: Discord's own reply to that message, with the quote already in the box.
+    // The box is reached the way Quick replies does (ChatInputNativeComponent 12337 tells what is typed, useChatInputRefs 12848
+    // can edit it); replying uses the same replyToMessage (11198) as swiping.
+    const QS_MAX = 1500, QS_SHEET = "BettercordQuoteSelection";
+    const qs = {text:"", start:0};
+    function qsTrack(event) {
+        const e = event && event.nativeEvent;
+        if (!e || typeof e.text !== "string") return;
+        qs.text = e.text; qs.start = typeof e.start === "number" ? e.start : e.text.length;
+    }
+    function quoteSelectionProps(props) {
+        if (!props || !enabled("quoteSelection")) return props;
+        return Object.assign({}, props, {onSelectionOrTextChange:mdBarWrap(props.onSelectionOrTextChange, qsTrack, "quoteSelection")});
+    }
+    // The selected text as a quote, or "" when nothing is selected. Blank edges and runs of empty lines go; each line starts with
+    // "> " (an empty one with ">"), or, as a block, ">>> " once at the top.
+    function qsFormat(selected, author) {
+        let text = String(selected == null ? "" : selected).replace(/\r\n?/g, "\n").replace(/[ \t ]+$/gm, "").replace(/^\n+|\n+$/g, "").replace(/\n{3,}/g, "\n\n");
+        text = text.replace(/^[ \t]+(?=\S)/, "");
+        if (!text.trim()) return "";
+        if (text.length > QS_MAX) text = text.slice(0, QS_MAX).replace(/\s+$/, "") + "…";
+        const name = author ? String(author).replace(/[\r\n]+/g, " ").replace(/([\\*_`~|>])/g, "\\$1").trim() : "";
+        const lines = text.split("\n"), block = settings.quoteSelectionStyle === "block" && lines.length > 1;
+        const head = name ? "> **" + name + "**\n" : "";
+        return head + (block ? ">>> " + text : lines.map(line => line ? "> " + line : ">").join("\n"));
+    }
+    // Puts the quote at the start of the message box with a new line after it, and the cursor under it. Without the box (it isn't
+    // reachable), the quote is copied instead, so it is never lost.
+    function qsInsert(quote) {
+        const ui = reviewUI(), api = mdBar.api;
+        if (!quote) return false;
+        if (!api || typeof api.replaceRange !== "function") {
+            roleCopy(quote, "Quote copied. Paste it in the message box.");
+            return false;
+        }
+        const text = quote + "\n";
+        try {
+            api.replaceRange({location:0, length:0, text});
+            later(() => {
+                try { if (typeof api.focus === "function") api.focus(); } catch (_) {}
+                try { if (typeof api.setSelectedRange === "function") api.setSelectedRange(text.length, 0); } catch (_) {}
+            }, 220);
+        } catch (_) { roleCopy(quote, "Quote copied. Paste it in the message box."); return false; }
+        return true;
+    }
+    function qsShort(text, max) { const one = String(text).replace(/\s+/g, " "); return one.length > max ? one.slice(0, max - 1) + "…" : one; }
+    function qsSheetRow(orig, self, args) {
+        const tree = orig.apply(self, args), props = args[0], message = props && props.message;
+        if (!enabled("quoteSelection") || !React || !tree || !message || !message.id) return tree;
+        if (message.type !== 0 && message.type !== 19 || typeof message.content !== "string" || !message.content.trim()) return tree;
+        const channel = props.channel || null;
+        return sheetAddRow(tree, props, "bettercord-quote-selection", tr("Quote selection"), bcIcon(6023, "CopyIcon"), () => qsOpen(message, channel, props.chatInputRef));
+    }
+    function qsOpen(message, channel, chatInputRef) {
+        const ui = reviewUI();
+        if (!enabled("quoteSelection") || !React || !RN || typeof ui.showSheet !== "function") return;
+        try { ui.showSheet({key:QS_SHEET, content:el(QuoteSelectionSheet, {message, channel, chatInputRef}), stackingBehavior:"stack"}); } catch (_) {}
+    }
+    const QS_BOX_DARK = {box:{fontSize:16, padding:12, minHeight:140, maxHeight:300, borderRadius:12, color:"#f2f3f5", backgroundColor:"#4e50584d", textAlignVertical:"top"}};
+    function QuoteSelectionSheet(props) {
+        useSettings("quoteSelection");
+        useSettings("quoteSelectionAction");
+        useSettings("quoteSelectionStyle");
+        useSettings("quoteSelectionKeepReply");
+        useSettings("quoteSelectionAddQuote");
+        useSettings("quoteSelectionAuthor");
+        const ui = reviewUI(), Button = inspectedExport(5926, "Button");
+        const [range, setRange] = React.useState({start:0, end:0}), box = React.useRef(null);
+        const s = useThemed("quoteSelectionBox", c => ({box:Object.assign({}, QS_BOX_DARK.box, {color:c.TEXT_DEFAULT || QS_BOX_DARK.box.color, backgroundColor:c.BACKGROUND_MOD_SUBTLE || QS_BOX_DARK.box.backgroundColor})}), QS_BOX_DARK);
+        if (!React || !RN) return null;
+        const message = props.message, full = String(message.content || "");
+        const text = full.length > 4000 ? full.slice(0, 4000) : full;
+        const from = Math.min(range.start, range.end), to = Math.max(range.start, range.end);
+        const picked = text.slice(from, to), has = picked.trim().length > 0;
+        const author = settings.quoteSelectionAuthor ? message.author && (message.author.globalName || message.author.username) || "" : "";
+        const close = () => hideReviewSheet(ui, QS_SHEET);
+        const chosen = () => {
+            const quote = qsFormat(picked, author);
+            if (!quote) { reviewToast(ui, "Select some text first.", bcIcon(7629, "CircleXIcon")); return ""; }
+            return quote;
+        };
+        const quoteOnly = () => {
+            const quote = chosen();
+            if (!quote) return;
+            haptic("IMPACT_LIGHT"); close();
+            later(() => { qsInsert(quote); }, 180);
+        };
+        const replyWith = () => {
+            const quote = chosen();
+            if (!quote) return;
+            haptic("IMPACT_LIGHT"); close();
+            const keep = settings.quoteSelectionKeepReply !== false, add = settings.quoteSelectionAddQuote !== false || !keep;
+            later(() => {
+                let replied = false;
+                if (keep) {
+                    replied = gestureReply(message, props.channel, props.chatInputRef || null);
+                    if (!replied) reviewToast(ui, "Couldn't reply to this message.", bcIcon(7629, "CircleXIcon"));
+                }
+                if (add) later(() => { qsInsert(quote); }, replied ? 250 : 0);
+            }, 180);
+        };
+        const button = (id, label, onPress, variant) => Button ? el(Button, {key:id, text:tr(label), variant, size:"lg", grow:true, disabled:!has, onPress}) : null;
+        const action = settings.quoteSelectionAction;
+        const buttons = [
+            action !== "reply" ? button("quote", "Quote in message box", quoteOnly, action === "quote" ? "primary" : "secondary") : null,
+            action !== "quote" ? button("reply", "Reply with selection", replyWith, "primary") : null];
+        const header = ui.Header ? el(ui.Header, {title:tr("Quote selection"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        const input = el(RN.TextInput, {key:"text", ref:box, value:text, multiline:true, onChangeText:() => {}, showSoftInputOnFocus:false, autoCorrect:false, spellCheck:false,
+            onSelectionChange:event => { const sel = event && event.nativeEvent && event.nativeEvent.selection; if (sel) setRange({start:sel.start, end:sel.end}); },
+            accessibilityLabel:tr("Message"), style:s.box});
+        const selectAll = () => { haptic("SELECTION"); try { if (box.current && typeof box.current.focus === "function") box.current.focus(); if (box.current && typeof box.current.setSelection === "function") box.current.setSelection(0, text.length); } catch (_) {} };
+        const Row = ui.TableRow, Group = ui.TableRowGroup || RN.View;
+        const preview = has ? qsFormat(picked, author) : "";
+        const body = [input,
+            Row ? el(Group, {key:"all"}, el(Row, {key:"allRow", label:tr("Select all"), icon:rowIcon(6023, "CopyIcon"), onPress:selectAll})) : null,
+            footnote("how", "Hold and drag in the box to select the part you want."),
+            preview ? el(RN.View, {key:"preview", style:{gap:6}}, groupTitle("previewTitle", tr("Preview")), el(RN.Text, {style:{color:s.box.color, fontSize:14, paddingHorizontal:16}}, qsShort(preview, 300))) : null,
+            el(RN.View, {key:"buttons", style:{gap:10, paddingTop:4}}, buttons)];
+        return serverEditScroll(ui, header, el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:14}}, body.filter(Boolean)));
+    }
+    function QuoteSelectionSettings() {
+        useSettings("quoteSelection");
+        useSettings("quoteSelectionAction");
+        useSettings("quoteSelectionStyle");
+        const ui = reviewUI();
+        const [sample, setSample] = React.useState("");
+        if (!React || !RN) return null;
+        const on = enabled("quoteSelection"), Switch = ui.TableSwitchRow, Text = inspectedExport(5919, "Text");
+        const result = sample.trim() ? qsFormat(sample, settings.quoteSelectionAuthor ? tr("Name") : "") : "";
+        return settingsBody(ui, [
+            !on ? offCard("status", bcIcon(6023, "CopyIcon"), "quoteSelection") : null,
+            footnote("how", "Hold a message and tap Quote selection, then select the part you want."),
+            radioGroup(ui, "action", "When I choose a part", "quoteSelectionAction", on, [
+                ["ask", "Ask me each time", "Shows both buttons: quote in the message box, or reply with the selection.", rowIcon(6023, "CopyIcon")],
+                ["quote", "Quote in the message box", "Only puts the quote in the box, so you can write under it.", rowIcon(6023, "CopyIcon")],
+                ["reply", "Reply with the selection", "Replies to the message and puts the quote in the box.", rowIcon(6023, "CopyIcon")]]),
+            radioGroup(ui, "style", "Quote style", "quoteSelectionStyle", on, [
+                ["lines", "A > on every line", "Each line of the selection starts with > .", rowIcon(6023, "CopyIcon")],
+                ["block", "One block (>>>)", "A selection with several lines becomes one >>> block.", rowIcon(6023, "CopyIcon")]]),
+            Switch ? el(RN.View, {key:"options", style:{gap:12}},
+                switchRow(Switch, "quoteSelectionKeepReply", "Attach Discord's reply", "When replying with a selection, also reply to the message the usual way."),
+                switchRow(Switch, "quoteSelectionAddQuote", "Add the quote when replying", "When replying with a selection, also put the quote in the message box."),
+                switchRow(Switch, "quoteSelectionAuthor", "Add the author's name", "Writes who said it on the line above the quote.")) : null,
+            el(RN.View, {key:"try", style:{gap:8}}, groupTitle("tryTitle", "Try it"),
+                el(RN.View, {style:{paddingHorizontal:16, gap:8}}, rtrField(ui, "sample", sample, setSample, tr("Type a few lines to test"), 300),
+                    result ? (Text ? el(Text, {variant:"text-md/medium", color:"text-default"}, result) : el(RN.Text, {style:{color:"#dbdee1", fontSize:15}}, result)) : null)),
+            footnote("note", "Text is quoted as written, so mentions and emoji look the way they do when you send them. A quote is cut after 1500 characters.")]);
+    }
+    Object.assign(featureTable, {quoteSelectionAction:"quoteSelection", quoteSelectionKeepReply:"quoteSelection", quoteSelectionAddQuote:"quoteSelection", quoteSelectionAuthor:"quoteSelection", quoteSelectionStyle:"quoteSelection"});
+
+    // ---- autoTranslateOutgoing ----
+    const ATO_PROVIDERS = ["free", "google", "deepl", "libre"], ATO_MAX_RULES = 100, ATO_KEY_MAX = 200, ATO_URL_MAX = 300;
+    // Auto-translate outgoing: turn it on for a channel or a DM, and what you send there is translated first.
+    //  - Where it is on is a list of rules (a chat's id, its own language or the default one, and a switch). A chat is added from the
+    //    hold menu of a channel or a DM ("Turn on auto-translate"), from the settings, or by typing !tr as a message (!tr ja picks a
+    //    language, !tr off turns it off, !raw and the text sends that one message as written). Those commands are swallowed, never sent.
+    //  - It hooks sendMessage (7445), inside Text replace and Quick replies (so the final words are what is translated) and outside
+    //    Send long messages (so a long translation is split like any long message). Only the message text changes; replies, mentions
+    //    settings and everything else in the call go through as they were.
+    //  - Before the text is sent to a translation service, everything that must stay exactly as it is is swapped for a small tag:
+    //    code blocks and code, mentions (<@..>, <@&..>, <#..>), custom emojis, slash commands, timestamps, links, @everyone and @here,
+    //    the markers of bold, italics, spoilers and strikethrough, and a line's quote, heading or list marker. After the answer every
+    //    tag must come back exactly once, or the translation is refused and you choose what to do. Nothing is ever guessed.
+    //  - "Preview before sending" shows the translation in a sheet: edit it, send it, send your original text, or cancel. Cancel puts
+    //    your text back in the message box (or copies it when the box isn't empty). When translating fails you get the same choices.
+    //  - The service is a choice: Google's free web endpoint (no key, the one Translate messages uses), Google Cloud Translation,
+    //    DeepL or a LibreTranslate server, the last three with your own key. The text of your message goes to that service.
+    const ATO_TYPES = [0, 1, 2, 3, 5, 13], ATO_SHEET = "BettercordAutoTranslate", ATO_LANG_SHEET = "BettercordAutoTranslateLanguage", ATO_RULE_SHEET = "BettercordAutoTranslateRule";
+    const ATO_TIMEOUT_MS = 12000;
+    const ATO_PROVIDER_LABEL = {free:"Free (Google, no key)", google:"Google Cloud Translation", deepl:"DeepL", libre:"LibreTranslate"};
+    // Languages DeepL has, by our codes. A language that isn't here is refused with a clear message instead of a failed request.
+    const ATO_DEEPL = {ar:"AR", bg:"BG", cs:"CS", da:"DA", de:"DE", el:"EL", en:"EN-US", es:"ES", et:"ET", fi:"FI", fr:"FR", he:"HE", hu:"HU",
+        id:"ID", it:"IT", ja:"JA", ko:"KO", lt:"LT", lv:"LV", nl:"NL", no:"NB", pl:"PL", pt:"PT-BR", ro:"RO", ru:"RU", sk:"SK", sl:"SL", sv:"SV",
+        th:"TH", tr:"TR", uk:"UK", vi:"VI", "zh-CN":"ZH", "zh-TW":"ZH-HANT"};
+    const ATO_LIBRE = {"zh-CN":"zh", "zh-TW":"zt", fil:"tl", no:"nb"};
+    // What is kept as it is. Fenced code first (it spans lines), then, line by line: the marker a line starts with, and these.
+    const ATO_FENCE = /```[\s\S]*?```/g;
+    const ATO_PREFIX = /^(?:(?:>>> |> ?)+|#{1,3} |-# |[-*+] |\d{1,3}[.)] )/;
+    const ATO_INLINE = /`[^`\n]+`|<a?:\w{2,32}:\d{15,25}>|<(?:@[!&]?|#)\d{15,25}>|<\/[^>\s:]+:\d{15,25}>|<id:\w+>|<t:-?\d+(?::[tTdDfFR])?>|<https?:\/\/[^>\s]+>|https?:\/\/[^\s<>]+|@(?:everyone|here|silent)\b|:[A-Za-z0-9_]{2,32}:|\*+|~~|\|\||__+/g;
+    const ato = {seq:0, jobs:new Set(), current:null, waiting:[], box:""};
+    function atoLang(code) {
+        const raw = String(code || "").trim().replace(/_/g, "-").toLowerCase();
+        return raw ? TRANSLATE_LANGUAGES.find(item => item.toLowerCase() === raw) || "" : "";
+    }
+    function atoText(value) {
+        let raw = null;
+        try { raw = typeof value === "string" ? JSON.parse(value) : null; } catch (_) {}
+        if (!Array.isArray(raw)) return undefined;
+        const out = [], seen = new Set();
+        raw.forEach(item => {
+            if (out.length >= ATO_MAX_RULES || !item || typeof item !== "object") return;
+            const id = typeof item.id === "string" ? item.id : "";
+            if (!/^\d{5,25}$/.test(id) || seen.has(id)) return;
+            seen.add(id);
+            out.push({id, lang:atoLang(item.lang), name:typeof item.name === "string" ? item.name.slice(0, 80) : "", on:item.on !== false});
+        });
+        return JSON.stringify(out);
+    }
+    function atoKeyText(value) { return typeof value === "string" ? value.replace(/\s+/g, "").slice(0, ATO_KEY_MAX) : undefined; }
+    function atoUrlText(value) {
+        if (typeof value !== "string") return undefined;
+        const text = value.trim().replace(/\/+$/, "");
+        if (!text) return "";
+        return text.length <= ATO_URL_MAX && /^https?:\/\/[^\s]+$/i.test(text) ? text : undefined;
+    }
+    const atoCache = {text:null, list:[]};
+    function atoRules() {
+        if (atoCache.text === settings.autoTranslateOutgoingRules) return atoCache.list;
+        let list = [];
+        try { const parsed = JSON.parse(settings.autoTranslateOutgoingRules); if (Array.isArray(parsed)) list = parsed; } catch (_) {}
+        atoCache.text = settings.autoTranslateOutgoingRules; atoCache.list = list;
+        return list;
+    }
+    function atoSaveRules(list) { return setSetting("autoTranslateOutgoingRules", JSON.stringify(list)); }
+    function atoRule(channelId) { return atoRules().find(rule => rule.id === String(channelId)) || null; }
+    function atoLangOf(rule) { return rule && rule.lang ? rule.lang : settings.autoTranslateOutgoingLanguage; }
+    function atoLangLabel(code) { return translateLanguageName(code) || code; }
+    function atoChannel(id) {
+        let channel = null;
+        try { const store = inspectedExport(5155, "default"); channel = store && store.getChannel(String(id)); } catch (_) {}
+        return channel || null;
+    }
+    function atoChannelName(id) {
+        const channel = atoChannel(id);
+        if (!channel) return "";
+        if (channel.name) return (channel.guild_id ? "#" : "") + channel.name;
+        const people = Array.isArray(channel.rawRecipients) ? channel.rawRecipients : [];
+        return people.map(user => user && (user.global_name || user.globalName || user.username)).filter(Boolean).join(", ");
+    }
+    function atoRuleLabel(rule) { return atoChannelName(rule.id) || rule.name || tr("Unknown chat"); }
+    function atoToast(text, vars, IconComponent) {
+        try { showToast(reviewUI(), "bettercord-ato-toast:" + Date.now(), tr(text, vars), IconComponent || bcIcon(10505, "LanguageIcon")); } catch (_) {}
+    }
+    function atoToggle(channelId, on, lang) {
+        const id = String(channelId), list = atoRules().slice(), at = list.findIndex(rule => rule.id === id);
+        if (on) {
+            if (at >= 0) list[at] = Object.assign({}, list[at], {on:true}, lang ? {lang} : {});
+            else if (list.length >= ATO_MAX_RULES) { atoToast("You can have up to 100 chats.", null, bcIcon(7629, "CircleXIcon")); return false; }
+            else list.push({id, lang:lang || "", name:atoChannelName(id), on:true});
+        } else if (at >= 0) list[at] = Object.assign({}, list[at], {on:false});
+        const ok = atoSaveRules(list);
+        if (!ok) { atoToast("Couldn't save the change.", null, bcIcon(7629, "CircleXIcon")); return false; }
+        if (on) atoToast("Auto-translate is on: {language}", {language:atoLangLabel(atoLangOf(atoRule(id)))}, bcIcon(7930, "CircleCheckIcon"));
+        else atoToast("Auto-translate is off", null, bcIcon(7930, "CircleCheckIcon"));
+        return true;
+    }
+    function atoSetLang(channelId, code) {
+        const id = String(channelId), list = atoRules().slice(), at = list.findIndex(rule => rule.id === id);
+        if (at < 0) return false;
+        list[at] = Object.assign({}, list[at], {lang:atoLang(code)});
+        return atoSaveRules(list);
+    }
+    // The text with everything that must stay as it is swapped for <a i="N"/>. Returns the text to send for translating, and the tags.
+    function atoProtect(text) {
+        const atoms = [];
+        const tag = (value, nb, na) => { atoms.push({t:value, nb:!!nb, na:!!na}); return "<a i=\"" + (atoms.length - 1) + "\"/>"; };
+        const plain = chunk => chunk.split("\n").map(line => {
+            let head = "";
+            const prefix = ATO_PREFIX.exec(line);
+            if (prefix) { head = tag(prefix[0], false, false); line = line.slice(prefix[0].length); }
+            let out = "", last = 0, hit;
+            ATO_INLINE.lastIndex = 0;
+            while ((hit = ATO_INLINE.exec(line))) {
+                const end = hit.index + hit[0].length;
+                out += escapeTranslate(line.slice(last, hit.index)) + tag(hit[0], hit.index > 0 && !/\s/.test(line.charAt(hit.index - 1)), end < line.length && !/\s/.test(line.charAt(end)));
+                last = end;
+            }
+            return head + out + escapeTranslate(line.slice(last));
+        }).join("\n");
+        let html = "", last = 0, block;
+        ATO_FENCE.lastIndex = 0;
+        while ((block = ATO_FENCE.exec(text))) {
+            html += plain(text.slice(last, block.index)) + tag(block[0], false, false);
+            last = block.index + block[0].length;
+        }
+        html += plain(text.slice(last));
+        return {html, atoms};
+    }
+    function atoDecode(text) {
+        return text.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(amp|lt|gt|quot|apos));/gi, (all, dec, hex, name) => {
+            if (dec || hex) { try { return String.fromCodePoint(parseInt(dec || hex, dec ? 10 : 16)); } catch (_) { return all; } }
+            return {amp:"&", lt:"<", gt:">", quot:"\"", apos:"'"}[name.toLowerCase()];
+        });
+    }
+    function atoError(kind, message) { const error = new Error(message || kind); error.kind = kind; return error; }
+    // The answer with every tag put back. Each one must be there exactly once and nothing else may look like a tag.
+    function atoRestore(answer, atoms) {
+        const tags = /<a\s+i\s*=\s*["']?(\d+)["']?\s*\/?\s*>(?:\s*<\/a\s*>)?/gi, counts = atoms.map(() => 0);
+        let out = "", last = 0, hit, trim = false;
+        const piece = value => { let part = value; if (trim) part = part.replace(/^[ \t]+/, ""); trim = false; return part; };
+        while ((hit = tags.exec(answer))) {
+            const index = Number(hit[1]);
+            if (!(index >= 0 && index < atoms.length)) throw atoError("lost");
+            let before = piece(answer.slice(last, hit.index));
+            if (atoms[index].nb) before = before.replace(/[ \t]+$/, "");
+            if (/<\/?[A-Za-z]/.test(before)) throw atoError("lost");
+            counts[index] += 1;
+            out += atoDecode(before) + atoms[index].t;
+            trim = atoms[index].na;
+            last = tags.lastIndex;
+        }
+        const tail = piece(answer.slice(last));
+        if (/<\/?[A-Za-z]/.test(tail) || counts.some(count => count !== 1)) throw atoError("lost");
+        out += atoDecode(tail);
+        if (!out.trim()) throw atoError("empty");
+        return out;
+    }
+    async function atoFetchJson(url, init) {
+        if (typeof global.fetch !== "function") throw atoError("network", "networking is unavailable");
+        const Abort = global.AbortController, controller = typeof Abort === "function" ? new Abort() : null;
+        let timer;
+        const task = Promise.resolve().then(async () => {
+            const response = await global.fetch(url, Object.assign({credentials:"omit"}, init, controller ? {signal:controller.signal} : {}));
+            if (!response.ok) throw atoError(response.status === 401 || response.status === 403 ? "key" : response.status === 429 || response.status === 456 ? "limit" : "http", "HTTP " + response.status);
+            return response.json();
+        });
+        const timeout = new Promise((resolve, reject) => {
+            if (global.setTimeout) timer = global.setTimeout(() => { reject(atoError("timeout", "no answer")); if (controller) try { controller.abort(); } catch (_) {} }, ATO_TIMEOUT_MS);
+        });
+        try { return await Promise.race([task, timeout]); }
+        finally { if (timer !== undefined && global.clearTimeout) global.clearTimeout(timer); }
+    }
+    // One request to the chosen service: the text with its tags in, {text, language} out. language is what the service says the
+    // original was written in, or "" when it doesn't say.
+    async function atoRequest(html, target) {
+        const provider = settings.autoTranslateOutgoingProvider, key = settings.autoTranslateOutgoingKey;
+        if (provider === "google") {
+            if (!key) throw atoError("nokey");
+            const data = await atoFetchJson("https://translation.googleapis.com/language/translate/v2?key=" + encodeURIComponent(key),
+                {method:"POST", headers:{"content-type":"application/json", accept:"application/json"}, body:JSON.stringify({q:html, target, format:"html"})});
+            const item = data && data.data && data.data.translations && data.data.translations[0];
+            if (!item || typeof item.translatedText !== "string") throw atoError("empty");
+            return {text:item.translatedText, language:typeof item.detectedSourceLanguage === "string" ? item.detectedSourceLanguage : ""};
+        }
+        if (provider === "deepl") {
+            if (!key) throw atoError("nokey");
+            const code = ATO_DEEPL[target];
+            if (!code) throw atoError("language");
+            const data = await atoFetchJson((/:fx$/.test(key) ? "https://api-free.deepl.com" : "https://api.deepl.com") + "/v2/translate",
+                {method:"POST", headers:{"content-type":"application/json", accept:"application/json", authorization:"DeepL-Auth-Key " + key}, body:JSON.stringify({text:[html], target_lang:code, tag_handling:"xml"})});
+            const item = data && Array.isArray(data.translations) ? data.translations[0] : null;
+            if (!item || typeof item.text !== "string") throw atoError("empty");
+            return {text:item.text, language:typeof item.detected_source_language === "string" ? item.detected_source_language : ""};
+        }
+        if (provider === "libre") {
+            const base = settings.autoTranslateOutgoingUrl;
+            if (!base) throw atoError("nourl");
+            const body = {q:html, source:"auto", target:ATO_LIBRE[target] || target, format:"html"};
+            if (key) body.api_key = key;
+            const data = await atoFetchJson(base + "/translate", {method:"POST", headers:{"content-type":"application/json", accept:"application/json"}, body:JSON.stringify(body)});
+            if (data && typeof data.error === "string") throw atoError("http", data.error);
+            if (!data || typeof data.translatedText !== "string") throw atoError("empty");
+            return {text:data.translatedText, language:data.detectedLanguage && typeof data.detectedLanguage.language === "string" ? data.detectedLanguage.language : ""};
+        }
+        // The free one: the same two Google hosts Translate messages uses. The second is tried when the first fails.
+        let last = null;
+        for (let host = 0; host < TRANSLATE_HOSTS.length; host++) {
+            try {
+                const answer = await translateRequest([html], target, host);
+                if (answer && answer[0] && typeof answer[0].text === "string" && answer[0].text) return answer[0];
+                last = atoError("empty");
+            } catch (error) { last = error; }
+        }
+        throw last || atoError("network");
+    }
+    // The translation of one message: {text, same, language}. same is true when it was already in that language or nothing in it
+    // needed translating, and then the message goes as it was written.
+    async function atoTranslate(text, target) {
+        const pack = atoProtect(text);
+        if (!TRANSLATE_HAS_LETTER.test(pack.html.replace(/<a i="\d+"\/>/g, ""))) return {text, same:true, language:""};
+        if (pack.html.length > TRANSLATE_MAX_TEXT) throw atoError("long");
+        const answer = await atoRequest(pack.html, target);
+        const restored = atoRestore(answer.text, pack.atoms);
+        const same = !!answer.language && languageBase(answer.language) === languageBase(target) || translateFold(restored) === translateFold(text);
+        return {text:restored, same, language:answer.language || ""};
+    }
+    function atoWhy(error) {
+        const kind = error && error.kind;
+        return tr(kind === "nokey" ? "Add your API key in the Auto-translate settings." : kind === "nourl" ? "Add the LibreTranslate address in the Auto-translate settings." :
+            kind === "key" ? "The translation service refused the key. Check it in the Auto-translate settings." :
+            kind === "limit" ? "The translation service is busy or out of quota. Try again later." :
+            kind === "timeout" ? "The translation service didn't answer in time." :
+            kind === "language" ? "This service doesn't have that language. Pick another language or service." :
+            kind === "long" ? "The message is too long to translate." :
+            kind === "lost" || kind === "empty" ? "The translation came back damaged, so it was not used. Nothing was lost." :
+            "Couldn't reach the translation service. Check your connection.");
+    }
+    // Typing text into the message box again, after you cancel a message that was already cleared from it.
+    function atoKeep(text) {
+        const ui = reviewUI(), api = mdBar.api;
+        if (api && typeof api.replaceRange === "function" && !ato.box) {
+            try { api.replaceRange({location:0, length:0, text}); atoToast("Your message is back in the box."); return; } catch (_) {}
+        }
+        const clip = ui.clipboard || RN && RN.Clipboard;
+        try { clip.setString(text); atoToast("Your message was copied. Paste it in the box."); } catch (_) { atoToast("Couldn't put your message back."); }
+    }
+    function atoSelection(event) {
+        const e = event && event.nativeEvent;
+        if (e && typeof e.text === "string") ato.box = e.text;
+    }
+    function autoTranslateOutgoingProps(props) {
+        if (!props || !enabled("autoTranslateOutgoing")) return props;
+        return Object.assign({}, props, {onSelectionOrTextChange:mdBarWrap(props.onSelectionOrTextChange, atoSelection, "autoTranslateOutgoing")});
+    }
+    // "how" is "translated", "original" (the text as it was written) or "cancel" (nothing is sent and the text comes back to you).
+    function atoFinish(job, how, text) {
+        if (job.done) return;
+        job.done = true;
+        if (job.timer !== undefined && global.clearTimeout) global.clearTimeout(job.timer);
+        ato.jobs.delete(job);
+        if (how === "cancel") {
+            atoKeep(job.text);
+            job.resolve({hasErr:false});
+        } else {
+            const next = Array.from(job.args);
+            next[1] = Object.assign({}, job.args[1], {content:how === "original" ? job.text : text != null ? text : job.result});
+            try { job.resolve(job.orig.apply(job.self, next)); } catch (error) { job.reject(error); }
+        }
+        if (ato.current === job) {
+            hideReviewSheet(reviewUI(), ATO_SHEET);
+            later(() => { if (ato.current === job) atoNext(); }, 300);
+        } else ato.waiting = ato.waiting.filter(item => item !== job);
+    }
+    function atoNext() {
+        ato.current = null;
+        while (ato.waiting.length) {
+            const job = ato.waiting.shift();
+            if (!job.done) { atoShow(job); return; }
+        }
+    }
+    function atoShow(job) {
+        if (job.done) return;
+        if (ato.current && ato.current !== job) { if (ato.waiting.indexOf(job) < 0) ato.waiting.push(job); return; }
+        ato.current = job;
+        if (job.open) { if (job.notify) job.notify(); return; }
+        const ui = reviewUI();
+        if (!React || !RN || typeof ui.showSheet !== "function") { atoFinish(job, "cancel"); return; }
+        try { ui.showSheet({key:ATO_SHEET, content:el(AutoTranslateSheet, {job}), stackingBehavior:"stack"}); } catch (_) { atoFinish(job, "cancel"); }
+    }
+    function atoStart(job) {
+        job.status = "working"; job.error = ""; job.run = (job.run || 0) + 1;
+        const run = job.run;
+        if (job.timer !== undefined && global.clearTimeout) global.clearTimeout(job.timer);
+        job.timer = later(() => { job.timer = undefined; if (!job.done && job.run === run && job.status === "working" && !job.open) atoToast("Translating…"); }, 900, false);
+        if (job.open && job.notify) job.notify();
+        atoTranslate(job.text, job.lang).then(result => {
+            if (job.done || job.run !== run) return;
+            if (!enabled("autoTranslateOutgoing") || result.same) { atoFinish(job, "original"); return; }
+            job.result = result.text; job.detected = result.language;
+            if (settings.autoTranslateOutgoingPreview) { job.status = "preview"; atoShow(job); } else atoFinish(job, "translated");
+        }, error => {
+            if (job.done || job.run !== run) return;
+            if (!enabled("autoTranslateOutgoing")) { atoFinish(job, "original"); return; }
+            job.status = "error"; job.error = atoWhy(error);
+            if (settings.debugLog) dlog("W", "autotranslate", "failed: " + (error && (error.kind || error.message)));
+            atoToast("Couldn't translate your message", null, bcIcon(7629, "CircleXIcon"));
+            atoShow(job);
+        });
+    }
+    function atoCommand(text) {
+        const raw = /^!raw\s+([\s\S]+)$/i.exec(text);
+        if (raw) return {kind:"raw", text:raw[1]};
+        const chat = /^!tr(?:\s+(\S+))?\s*$/i.exec(text);
+        return chat ? {kind:"tr", arg:(chat[1] || "").toLowerCase()} : null;
+    }
+    function atoRunCommand(command, channelId) {
+        const rule = atoRule(channelId), active = !!(rule && rule.on), arg = command.arg;
+        if (!arg) atoToggle(channelId, !active);
+        else if (arg === "on") atoToggle(channelId, true);
+        else if (arg === "off") atoToggle(channelId, false);
+        else if (atoLang(arg)) atoToggle(channelId, true, atoLang(arg));
+        else atoToast("Unknown language: {code}. Try !tr ja, !tr on or !tr off.", {code:arg}, bcIcon(7629, "CircleXIcon"));
+        return Promise.resolve({hasErr:false});
+    }
+    function atoSend(orig, self, args) {
+        const message = args[1];
+        if (!message || typeof message.content !== "string" || !message.content.trim() || !enabled("autoTranslateOutgoing")) return orig.apply(self, args);
+        const text = message.content, channelId = String(args[0]);
+        const command = settings.autoTranslateOutgoingCommands ? atoCommand(text) : null;
+        if (command && command.kind === "raw") { const next = Array.from(args); next[1] = Object.assign({}, message, {content:command.text}); return orig.apply(self, next); }
+        if (command) return atoRunCommand(command, channelId);
+        const rule = atoRule(channelId);
+        if (!rule || !rule.on) return orig.apply(self, args);
+        return new Promise((resolve, reject) => {
+            const job = {id:++ato.seq, channelId, orig, self, args, text, lang:atoLangOf(rule), status:"working", result:"", error:"", detected:"", done:false, open:false, notify:null, timer:undefined, run:0, resolve, reject};
+            ato.jobs.add(job);
+            atoStart(job);
+        });
+    }
+    // Turning the plugin off (or a setting that decides it) lets go of everything waiting: nothing is sent, and the text comes back.
+    function atoSync() {
+        // Settings can change before this block has run, so a missing state is simply nothing to let go of.
+        try {
+            if (enabled("autoTranslateOutgoing")) return;
+            Array.from(ato.jobs).forEach(job => atoFinish(job, "cancel"));
+            ato.waiting = []; ato.current = null;
+        } catch (_) {}
+    }
+    const atoSheet = sheetInnerHook(function (tree, props) {
+        if (!enabled("autoTranslateOutgoing") || !React || !tree || !props) return tree;
+        const given = props.channel || props.thread || props.post, channelId = props.channelId || given && given.id;
+        if (!channelId) return tree;
+        const channel = atoChannel(channelId);
+        if (!channel || ATO_TYPES.indexOf(channel.type) < 0) return tree;
+        const id = String(channel.id), rule = atoRule(id), active = !!(rule && rule.on), key = "ChannelLongPress-" + channelId;
+        const out = sheetAddRow(tree, props, "bettercord-ato-toggle", tr(active ? "Turn off auto-translate" : "Turn on auto-translate"), bcIcon(10505, "LanguageIcon"), () => atoToggle(id, !active), key);
+        return active ? sheetAddRow(out, props, "bettercord-ato-language", tr("Auto-translate language"), bcIcon(10505, "LanguageIcon"), () => atoOpenRule(id), key) : out;
+    });
+    function atoOpenRule(channelId) {
+        const ui = reviewUI();
+        if (!enabled("autoTranslateOutgoing") || !React || !RN || typeof ui.showSheet !== "function") return;
+        try { ui.showSheet({key:ATO_RULE_SHEET, content:el(AutoTranslateRuleSheet, {channelId:String(channelId)}), stackingBehavior:"stack"}); } catch (_) {}
+    }
+    function atoPickLanguage(options) {
+        const ui = reviewUI();
+        if (!React || !RN || typeof ui.showSheet !== "function") return;
+        try { ui.showSheet({key:ATO_LANG_SHEET, content:el(AutoTranslateLanguageSheet, options), stackingBehavior:"stack"}); } catch (_) {}
+    }
+    // The languages to pick from, with a search that looks at the name in Bettercord's language, the name in its own words and the code.
+    function AutoTranslateLanguageSheet(props) {
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const [search, setSearch] = React.useState("");
+        if (!React || !RN) return null;
+        const close = () => hideReviewSheet(ui, ATO_LANG_SHEET), needle = search.trim().toLowerCase();
+        const items = TRANSLATE_LANGUAGES.map(code => ({code, name:atoLangLabel(code), native:TRANSLATE_NATIVE[code] || ""}))
+            .filter(item => !needle || item.name.toLowerCase().indexOf(needle) >= 0 || item.native.toLowerCase().indexOf(needle) >= 0 || item.code.toLowerCase() === needle)
+            .sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+        const pick = code => { haptic("SELECTION"); close(); props.onPick(code); };
+        const rows = Row ? items.map(item => el(Row, {key:item.code, label:(props.current === item.code ? "✓ " : "") + item.name, subLabel:item.native && item.native !== item.name ? item.native : undefined, onPress:() => pick(item.code)})) : [];
+        const header = ui.Header ? el(ui.Header, {title:tr("Language"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:12}},
+            rtrField(ui, "search", search, setSearch, tr("Search languages"), 40),
+            props.allowDefault && Row && !needle ? el(Group, {key:"default"}, el(Row, {key:"defaultRow", label:(!props.current ? "✓ " : "") + tr("Use the default language"), subLabel:atoLangLabel(settings.autoTranslateOutgoingLanguage), onPress:() => pick("")})) : null,
+            rows.length ? el(Group, {key:"languages"}, rows) : footnote("none", "Nothing matches your search."));
+        return serverEditScroll(ui, header, content);
+    }
+    // One chat's rule: the switch, its language, and taking the chat off the list.
+    function AutoTranslateRuleSheet(props) {
+        useSettings("autoTranslateOutgoing");
+        useSettings("autoTranslateOutgoingRules");
+        useSettings("autoTranslateOutgoingLanguage");
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow;
+        if (!React || !RN) return null;
+        const close = () => hideReviewSheet(ui, ATO_RULE_SHEET), rule = atoRule(props.channelId);
+        if (!rule) return serverEditScroll(ui, null, el(RN.View, {style:{padding:16, paddingBottom:32}}, footnote("gone", "This chat is not on the list.")));
+        const header = ui.Header ? el(ui.Header, {title:atoRuleLabel(rule), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:12}},
+            Switch ? el(Group, {key:"on"}, el(Switch, {key:"onRow", label:tr("Auto-translate in this chat"), value:!!rule.on, onValueChange:value => { haptic("SELECTION"); atoToggle(rule.id, !!value); }})) : null,
+            Row ? el(Group, {key:"language"}, el(Row, {key:"languageRow", label:tr("Language"), subLabel:rule.lang ? atoLangLabel(rule.lang) : tr("Default language") + ": " + atoLangLabel(settings.autoTranslateOutgoingLanguage),
+                icon:rowIcon(10505, "LanguageIcon"), onPress:() => { haptic("SELECTION"); atoPickLanguage({current:rule.lang, allowDefault:true, onPick:code => atoSetLang(rule.id, code)}); }})) : null,
+            Row ? el(Group, {key:"remove"}, el(Row, {key:"removeRow", label:tr("Remove this chat"), icon:rowIcon(6030, "TrashIcon"), variant:"danger",
+                onPress:() => { haptic("IMPACT_LIGHT"); atoSaveRules(atoRules().filter(item => item.id !== rule.id)); close(); }})) : null);
+        return serverEditScroll(ui, header, content);
+    }
+    // The sheet of one message being translated: its translation to edit and send, the original, and what else you can do.
+    function AutoTranslateSheet(props) {
+        const job = props.job, ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Text = inspectedExport(5919, "Text");
+        const [, tick] = React.useState(0), [edit, setEdit] = React.useState(null);
+        React.useEffect(() => {
+            job.open = true;
+            job.notify = () => { setEdit(null); tick(count => count + 1); };
+            return () => { job.open = false; job.notify = null; if (!job.done) atoFinish(job, "cancel"); };
+        }, [job]);
+        if (!React || !RN) return null;
+        const status = job.status, shown = edit != null ? edit : job.result, limit = Math.max(2000, job.text.length);
+        const tooLong = status === "preview" && shown.length > limit, empty = !shown.trim();
+        const cancel = () => { haptic("IMPACT_LIGHT"); atoFinish(job, "cancel"); };
+        const send = how => () => { haptic("SELECTION"); atoFinish(job, how, how === "translated" ? shown : undefined); };
+        const header = ui.Header ? el(ui.Header, {title:tr(status === "error" ? "Couldn't translate" : "Translated message"), trailing:ui.Close ? el(ui.Close, {onPress:cancel}) : undefined}) : null;
+        const label = (key, text) => Text ? el(Text, {key, variant:"text-md/medium", color:"text-default"}, text) : el(RN.Text, {key, style:{color:"#dbdee1", fontSize:15}}, text);
+        const box = el(ui.TextInput ? ui.TextInput : RN.TextInput, ui.TextInput ?
+            {key:"edit", value:shown, onChange:value => setEdit(String(value == null ? "" : value)), multiline:true, numberOfLines:6, accessibilityLabel:tr("Translation")} :
+            {key:"edit", value:shown, onChangeText:setEdit, multiline:true, style:{fontSize:16, padding:12, minHeight:120, color:"#f2f3f5"}});
+        const original = el(RN.View, {key:"original", style:{gap:6}}, groupTitle("originalTitle", "Your original text"), el(RN.View, {style:{paddingHorizontal:16}}, label("originalText", job.text)));
+        const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:12}},
+            status === "working" ? footnote("working", "Translating…") : null,
+            status === "error" ? footnote("why", job.error) : null,
+            status === "preview" ? el(RN.View, {key:"translation", style:{gap:6}}, groupTitle("translationTitle", tr("Translation to {language}", {language:atoLangLabel(job.lang)})), box) : null,
+            tooLong ? footnote("long", tr("This is longer than Discord allows ({n} characters). Shorten it to send it.", {n:limit})) : null,
+            status !== "working" ? original : null,
+            Row ? el(Group, {key:"actions"},
+                status === "preview" ? el(Row, {key:"sendTranslation", label:tr("Send translation"), icon:rowIcon(7930, "CircleCheckIcon"), disabled:empty || tooLong, onPress:send("translated")}) : null,
+                status === "error" ? el(Row, {key:"retry", label:tr("Try again"), icon:rowIcon(11095, "RetryIcon"), onPress:() => { haptic("SELECTION"); atoStart(job); }}) : null,
+                status !== "working" ? el(Row, {key:"sendOriginal", label:tr("Send original"), subLabel:tr("Sends your text as you wrote it."), icon:rowIcon(8078, "TextIcon"), onPress:send("original")}) : null,
+                el(Row, {key:"cancel", label:tr("Cancel"), subLabel:tr("Nothing is sent and your text comes back."), icon:rowIcon(7629, "CircleXIcon"), variant:"danger", onPress:cancel})) : null,
+            footnote("note", "The translation can be edited before it is sent."));
+        return serverEditScroll(ui, header, content);
+    }
+    // A text or secret setting with its own Save button: it can't be saved halfway, so typing is never refused.
+    function AutoTranslateField(props) {
+        useSettings(props.setting);
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const [draft, setDraft] = React.useState(String(settings[props.setting] || ""));
+        if (!React || !RN) return null;
+        const saved = String(settings[props.setting] || ""), clean = props.clean(draft);
+        const dirty = clean !== undefined && clean !== saved, valid = clean !== undefined;
+        const save = () => { if (!valid) return; haptic("SELECTION"); if (setSetting(props.setting, clean)) { setDraft(clean); atoToast(props.savedText, null, bcIcon(7930, "CircleCheckIcon")); } };
+        const clear = () => { haptic("IMPACT_LIGHT"); setSetting(props.setting, ""); setDraft(""); };
+        const input = ui.TextInput ? el(ui.TextInput, {key:"input", value:draft, onChange:value => setDraft(String(value == null ? "" : value)), placeholder:tr(props.placeholder), maxLength:props.max, autoCorrect:false, autoCapitalize:"none", secureTextEntry:!!props.secret}) :
+            el(RN.TextInput, {key:"input", value:draft, onChangeText:setDraft, placeholder:tr(props.placeholder), maxLength:props.max, autoCorrect:false, autoCapitalize:"none", secureTextEntry:!!props.secret, style:{fontSize:16, padding:12, color:"#f2f3f5"}});
+        return el(RN.View, {key:props.setting, style:{gap:8}}, groupTitle(props.setting + "Title", props.title),
+            el(RN.View, {style:{paddingHorizontal:4}}, input),
+            !valid ? footnote("bad", props.bad) : null,
+            Row ? el(Group, {key:"actions"}, el(Row, {key:"save", label:tr("Save"), icon:rowIcon(7930, "CircleCheckIcon"), disabled:!dirty, onPress:save}),
+                saved ? el(Row, {key:"clear", label:tr(props.clearText), icon:rowIcon(6030, "TrashIcon"), variant:"danger", onPress:clear}) : null) : null);
+    }
+    async function atoSelfTest() {
+        const target = settings.autoTranslateOutgoingLanguage === "en" ? "es" : settings.autoTranslateOutgoingLanguage;
+        const sample = target === "es" ? "Hello, how are you today? **Nice** to meet you <@123456789012345678>!" : "Hola, ¿cómo estás hoy? **Mucho** gusto <@123456789012345678>!";
+        try {
+            const result = await atoTranslate(sample, target);
+            return {ok:true, text:result.text, target};
+        } catch (error) { return {ok:false, why:atoWhy(error)}; }
+    }
+    function AutoTranslateOutgoingSettings() {
+        ["", "Language", "Preview", "Provider", "Key", "Url", "Rules", "Commands"].forEach(part => useSettings("autoTranslateOutgoing" + part));
+        const ui = reviewUI();
+        const [busy, setBusy] = React.useState(false);
+        if (!React || !RN) return null;
+        const on = enabled("autoTranslateOutgoing"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow;
+        const provider = settings.autoTranslateOutgoingProvider, rules = atoRules();
+        const test = () => {
+            if (busy) return;
+            haptic("SELECTION"); setBusy(true);
+            atoSelfTest().then(result => {
+                setBusy(false);
+                if (result.ok) showProblem("The service works", tr("Test message translated to {language}:", {language:atoLangLabel(result.target)}) + "\n\n" + result.text);
+                else showProblem("The service didn't work", result.why);
+            });
+        };
+        const ruleRows = Row ? rules.map(rule => el(Row, {key:rule.id, label:atoRuleLabel(rule), subLabel:atoLangLabel(atoLangOf(rule)) + " · " + tr(rule.on ? "On" : "Off"),
+            icon:rowIcon(10505, "LanguageIcon"), onPress:() => { haptic("SELECTION"); atoOpenRule(rule.id); }})) : [];
+        const clearAll = () => confirmAction("Remove all chats?", "Auto-translate stops everywhere. Your language and service settings stay.", "Remove", () => { atoSaveRules([]); });
+        return settingsBody(ui, [
+            !on ? offCard("status", bcIcon(10505, "LanguageIcon"), "autoTranslateOutgoing") : null,
+            Row ? el(Group, {key:"language", title:tr("Language")}, el(Row, {key:"languageRow", label:tr("Default language"), subLabel:atoLangLabel(settings.autoTranslateOutgoingLanguage), icon:rowIcon(10505, "LanguageIcon"),
+                disabled:!on, onPress:() => { haptic("SELECTION"); atoPickLanguage({current:settings.autoTranslateOutgoingLanguage, onPick:code => setSetting("autoTranslateOutgoingLanguage", code)}); }})) : null,
+            Switch ? el(RN.View, {key:"options", style:{gap:12}},
+                switchRow(Switch, "autoTranslateOutgoingPreview", "Preview before sending", "Show the translation first, so you can edit it, send it, send your original text or cancel."),
+                switchRow(Switch, "autoTranslateOutgoingCommands", "Chat commands", "Type !tr to turn it on or off in a chat, !tr ja to pick a language, or !raw and a text to send that message as written.")) : null,
+            radioGroup(ui, "provider", "Translation service", "autoTranslateOutgoingProvider", on, ATO_PROVIDERS.map(value => [value, ATO_PROVIDER_LABEL[value],
+                value === "free" ? "Works without a key. Uses Google's free web service." : value === "google" ? "Needs your Google Cloud API key." : value === "deepl" ? "Needs your DeepL API key. Free keys end with :fx." : "Needs the address of a LibreTranslate server.",
+                rowIcon(value === "free" ? 9393 : 9415, value === "free" ? "GlobeEarthIcon" : "LanguageIcon")])),
+            provider === "google" || provider === "deepl" || provider === "libre" ? el(AutoTranslateField, {key:"key", setting:"autoTranslateOutgoingKey", title:"API key", placeholder:"API key", max:ATO_KEY_MAX, secret:true,
+                clean:atoKeyText, bad:"That key can't be used.", clearText:"Remove the key", savedText:"Key saved"}) : null,
+            provider === "libre" ? el(AutoTranslateField, {key:"url", setting:"autoTranslateOutgoingUrl", title:"Server address", placeholder:"https://translate.example.com", max:ATO_URL_MAX,
+                clean:atoUrlText, bad:"The address must start with http:// or https://.", clearText:"Remove the address", savedText:"Address saved"}) : null,
+            Row ? el(Group, {key:"test"}, el(Row, {key:"testRow", label:tr("Test the service"), subLabel:tr("Translates a sample message with the settings above."), icon:rowIcon(10505, "LanguageIcon"), disabled:busy, onPress:test})) : null,
+            ruleRows.length ? el(Group, {key:"rules", title:tr("Chats with auto-translate")}, ruleRows) : footnote("none", "No chats yet. Hold a channel or a DM and tap Turn on auto-translate, or type !tr in a chat."),
+            ruleRows.length && Row ? el(Group, {key:"clear"}, el(Row, {key:"clearRow", label:tr("Remove all chats"), icon:rowIcon(6030, "TrashIcon"), variant:"danger", onPress:clearAll})) : null,
+            footnote("privacy", "The text of the messages you send in these chats goes to the translation service you pick. Mentions, links, emojis and code are not translated and stay as they are."),
+            footnote("keyNote", "A key is saved on this phone with the other Bettercord settings and is only sent to its own service."),
+            footnote("limit", "If a translation comes back damaged, or the service can't be reached, nothing is sent until you choose: send your original text, try again, or cancel and get your text back.")]);
+    }
+    Object.assign(featureTable, {autoTranslateOutgoingLanguage:"autoTranslateOutgoing", autoTranslateOutgoingPreview:"autoTranslateOutgoing", autoTranslateOutgoingCommands:"autoTranslateOutgoing", autoTranslateOutgoingProvider:"autoTranslateOutgoing", autoTranslateOutgoingKey:"autoTranslateOutgoing", autoTranslateOutgoingUrl:"autoTranslateOutgoing", autoTranslateOutgoingRules:"autoTranslateOutgoing"});
+
+    // ---- betterRoleContext ----
+    function roleColorText(role) {
+        if (typeof role.colorString === "string" && /^#[0-9a-f]{6}$/i.test(role.colorString)) return role.colorString.toLowerCase();
+        return typeof role.color === "number" && role.color > 0 ? "#" + (role.color >>> 0).toString(16).padStart(6, "0") : "";
+    }
+    function roleCanEdit(guildId, role) {
+        try {
+            if (!rawId(guildId) || !role || String(role.id) === String(guildId) || role.managed) return false;
+            const me = currentUser(), info = me && showPermsList(guildId, me.id);
+            return !!info && (info.owner || info.admin || info.granted.includes("MANAGE_ROLES"));
+        } catch (_) { return false; }
+    }
+    function roleEditOpen(guildId, roleId) {
+        try {
+            const actions = inspectedExport(8404, "default");
+            if (actions && typeof actions.open === "function") actions.open(guildId, "ROLES", roleId);
+        } catch (_) {}
+    }
+    // Better role menu's page: a little profile that plays what the feature does (hold a role, tap Copy Role Color).
+    const ROLE_PREVIEW_COLOR = "#e67e22";
+    function RoleMenuPreview(props) {
+        useSettings("betterRoleContext");
+        const s = useChatPreviewStyles(), k = usePreviewChrome(), on = !!props.on;
+        const blank = {menu:false, held:false, copied:false, pulse:null};
+        const [state, setState] = React.useState(blank);
+        const update = change => setState(st => Object.assign({}, st, change));
+        const story = useStory(on, () => [
+            [0, () => setState(blank), tr("A person's roles, on their profile")],
+            [1400, () => update({pulse:{who:"chip", id:"hold"}, held:true}), tr("You hold a role")],
+            [700, () => update({menu:true})],
+            [1000, () => {}, tr("The menu now has Copy Role Color, View Role Icon and Edit Role")],
+            [1800, () => update({pulse:{who:"color", id:"tap"}}), tr("Tap Copy Role Color")],
+            [600, () => update({menu:false, held:false, copied:true}), tr("The color is copied: {color}", {color:ROLE_PREVIEW_COLOR})],
+            [800, () => {}]], []);
+        const Press = RN.View;
+        const chip = (key, label, color, held) => el(RN.View, {key, style:[{flexDirection:"row", alignItems:"center", gap:6, borderRadius:8, borderWidth:1,
+                borderColor:k.card.borderColor, paddingHorizontal:8, paddingVertical:5}, held ? k.selected : null]},
+            el(RN.View, {style:{width:12, height:12, borderRadius:6, backgroundColor:color}}),
+            el(RN.Text, {style:[s.text, {fontSize:13, lineHeight:16}]}, label), tapRipple(state.pulse, key, {left:"30%", top:-2}));
+        const Copy = bcIcon(6023, "CopyIcon"), Pencil = bcIcon(10901, "PencilIcon"), Image = bcIcon(13188, "ImagePlusIcon");
+        const rows = [["id", Copy, tr("Copy Role ID")], ["color", Copy, tr("Copy Role Color")], ["icon", Image, tr("View Role Icon")], ["edit", Pencil, tr("Edit Role")]];
+        const sheet = on && state.menu ? el(RN.View, {key:"overlay", style:[k.scrim, {position:"absolute", left:0, right:0, top:0, bottom:0, justifyContent:"flex-end"}]},
+            el(RN.View, {style:{flex:1}}),
+            popIn("sheet", el(RN.View, {key:"sheet", style:[k.sheet, {marginTop:6}]},
+                el(RN.View, {style:{alignSelf:"center", width:36, height:4, borderRadius:2, backgroundColor:"#80848e66", marginBottom:8}}),
+                el(RN.View, {style:[k.sheetRow, {marginHorizontal:16, marginBottom:8, borderRadius:16, overflow:"hidden"}]},
+                    rows.map(([key, Icon, label], i) => el(RN.View, {key, style:[{flexDirection:"row", alignItems:"center", gap:12, paddingHorizontal:16, height:44},
+                            i ? {borderTopWidth:1, borderTopColor:k.sheetRow.borderColor} : null]},
+                        el(Icon, {size:"sm", color:k.icon.color}), el(RN.Text, {style:[s.text, {fontSize:15, fontWeight:"500"}]}, label), tapRipple(state.pulse, key, {left:8, top:5}))))))) : null;
+        const toast = on && state.copied ? popIn("toast", el(RN.View, {key:"toast", style:{position:"absolute", left:0, right:0, bottom:10, alignItems:"center"}},
+            el(RN.View, {style:[k.card, {flexDirection:"row", alignItems:"center", gap:8, borderWidth:1, borderRadius:20, paddingHorizontal:14, paddingVertical:8}]},
+                el(Copy, {size:"xs", color:k.icon.color}), el(RN.Text, {style:[s.text, {fontSize:14}]}, tr("Copied"))))) : null;
+        return el(RN.View, {key:"preview"}, previewScreen(s, "preview", "Role menu preview",
+            [el(RN.View, {key:"stage", style:{height:230, overflow:"hidden", paddingHorizontal:16, paddingTop:12, gap:10}},
+                el(RN.Text, {style:[s.muted, {fontWeight:"700"}]}, tr("Roles").toUpperCase()),
+                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8}},
+                    chip("chip", "Moderator", ROLE_PREVIEW_COLOR, on && state.held), chip("member", "Member", "#80848e", false), chip("artist", "Artist", "#eb459e", false)),
+                sheet, toast)],
+            {header:previewHeader(k, {title:"Lucía", leading:el(RN.View, {style:{width:2}}), icons:[]}), footer:on ? storyStrip(k, s, story) : null}));
+    }
+    function BetterRoleMenuSettings() {
+        useSettings("betterRoleContext");
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("betterRoleContext");
+        return settingsBody(ui, [
+            !on ? offCard("status", bcIcon(8173, "ShieldUserIcon"), "betterRoleContext") : null,
+            el(RoleMenuPreview, {key:"preview", on}),
+            footnote("copy", "Copy Role Color only shows for a role that has a color, and View Role Icon only for one with an icon."),
+            footnote("edit", "Edit Role only shows if you can manage roles in that server.")]);
+    }
+
+    // ---- channelPermissions ----
+    // Channel permissions: hold a server channel and tap Channel permissions to see who can see it, who can send in it and, for a
+    // voice or stage channel, who can connect and speak. It reads what Discord already has on this phone (the channel's overwrites,
+    // the server's roles, and your own roles), so it sends nothing and needs no permission. Roles come first, then people who have
+    // a rule of their own. A role is judged as a person who has only @everyone and that role, so someone with several roles can
+    // end up with more access than that row shows. Long lists are cut after 40 rows, with a button for more, and search looks in all.
+    const CP_TYPES = [0, 2, 4, 5, 13, 15], CP_PAGE = 40, CP_SHEET = "BettercordChannelPermissions";
+    const CP_PERMS = [{key:"view", name:"VIEW_CHANNEL", label:"View channel", shift:10}, {key:"send", name:"SEND_MESSAGES", label:"Send messages", shift:11},
+        {key:"connect", name:"CONNECT", label:"Connect", shift:20, voice:true}, {key:"speak", name:"SPEAK", label:"Speak", shift:21, voice:true}];
+    const CP_FILTERS = [["all", "All"], ["view", "Can view"], ["send", "Can send"], ["denied", "Denied"]];
+    const cpStores = {guilds:null, roles:null, members:null};
+    function cpBit(shift) { return BigInt(1) << BigInt(shift); }
+    function cpHas(bits, bit) { return bits != null && (bits & bit) !== BigInt(0); }
+    // The permissions to show for this channel: the settings and the channel's type decide.
+    function cpPerms(channel) {
+        const voice = channel && (channel.type === 2 || channel.type === 13);
+        return CP_PERMS.filter(perm => !perm.voice || voice && settings.channelPermissionsVoice !== false);
+    }
+    function cpOverwrites(channel) {
+        const raw = channel && channel.permissionOverwrites, out = new Map();
+        const list = Array.isArray(raw) ? raw : raw && typeof raw === "object" ? Object.keys(raw).map(key => raw[key]) : [];
+        list.forEach(item => {
+            if (!item || item.id == null) return;
+            const member = item.type === 1 || item.type === "member";
+            out.set(String(item.id), {member, allow:staffTagBits(item.allow) || BigInt(0), deny:staffTagBits(item.deny) || BigInt(0)});
+        });
+        return out;
+    }
+    // What one person (a member's role ids, or just one role) can do, the way Discord works it out: the roles' permissions, then
+    // the @everyone overwrite, then the roles' overwrites (every deny, then every allow), then the person's own overwrite.
+    function cpEffective(ctx, roleIds, userId, perms) {
+        const zero = BigInt(0), out = {};
+        let base = ctx.everyoneBits;
+        roleIds.forEach(id => { const bits = ctx.roleBits.get(id); if (bits != null) base |= bits; });
+        const everyone = userId && String(ctx.guild.ownerId) === String(userId);
+        const admin = cpHas(base, cpBit(3));
+        let value = base;
+        const every = ctx.overwrites.get(ctx.guildId);
+        if (every) value = (value & ~every.deny) | every.allow;
+        let deny = zero, allow = zero;
+        roleIds.forEach(id => { const item = ctx.overwrites.get(id); if (item && !item.member) { deny |= item.deny; allow |= item.allow; } });
+        value = (value & ~deny) | allow;
+        const own = userId && ctx.overwrites.get(String(userId));
+        if (own && own.member) value = (value & ~own.deny) | own.allow;
+        perms.forEach(perm => { out[perm.key] = everyone || admin || cpHas(value, cpBit(perm.shift)); });
+        return {eff:out, admin:admin || !!everyone};
+    }
+    function cpStates(overwrite, perms) {
+        const out = {};
+        perms.forEach(perm => { const bit = cpBit(perm.shift); out[perm.key] = overwrite && cpHas(overwrite.allow, bit) ? "allow" : overwrite && cpHas(overwrite.deny, bit) ? "deny" : "inherit"; });
+        return out;
+    }
+    // Every row of the sheet for one channel, or null when Discord's stores aren't ready.
+    function cpData(channelId) {
+        const channels = inspectedExport(5155, "default");
+        let channel = null;
+        try { channel = channels && channels.getChannel(String(channelId)); } catch (_) {}
+        if (!channel) return null;
+        const guildId = String(channel.guild_id || channel.guildId || "");
+        cpStores.guilds = cpStores.guilds || inspectedExport(5177, "default");
+        cpStores.roles = cpStores.roles || inspectedExport(5212, "default");
+        cpStores.members = cpStores.members || inspectedExport(5218, "default");
+        const guild = guildId && cpStores.guilds && typeof cpStores.guilds.getGuild === "function" ? cpStores.guilds.getGuild(guildId) : null;
+        if (!guild || !cpStores.roles || typeof cpStores.roles.getRole !== "function") return null;
+        let roles = [];
+        try { roles = typeof cpStores.roles.getSortedRoles === "function" ? cpStores.roles.getSortedRoles(guildId) : Object.keys(guild.roles || {}).map(id => guild.roles[id]); } catch (_) { roles = []; }
+        if (!Array.isArray(roles)) roles = Object.keys(roles || {}).map(id => roles[id]);
+        const everyoneRole = cpStores.roles.getRole(guildId, guildId);
+        const ctx = {guild, guildId, overwrites:cpOverwrites(channel), roleBits:new Map(), everyoneBits:everyoneRole && staffTagBits(everyoneRole.permissions) || BigInt(0)};
+        roles.forEach(role => { if (role && role.id != null) ctx.roleBits.set(String(role.id), staffTagBits(role.permissions) || BigInt(0)); });
+        const perms = cpPerms(channel), items = [];
+        roles.slice().sort((a, b) => (b.position || 0) - (a.position || 0)).forEach(role => {
+            const id = String(role.id), own = ctx.overwrites.get(id), isEveryone = id === guildId;
+            const result = cpEffective(ctx, isEveryone ? [] : [id], null, perms);
+            items.push({key:"r" + id, id, kind:"role", name:isEveryone ? "@everyone" : String(role.name || id), color:role.color || 0, states:cpStates(own && !own.member ? own : null, perms), eff:result.eff, admin:result.admin, own:own && !own.member ? own : null});
+        });
+        const meId = (currentUser() || {}).id, seen = new Set(), users = [];
+        const addMember = (id, own, kind) => {
+            if (seen.has(id) || users.length >= 100) return;
+            seen.add(id);
+            let user = null, member = null;
+            try { user = userStore && userStore.getUser(id); } catch (_) {}
+            try { member = cpStores.members && cpStores.members.getMember(guildId, id); } catch (_) {}
+            const roleIds = member && Array.isArray(member.roles) ? member.roles.map(String) : [];
+            const result = cpEffective(ctx, roleIds, id, perms);
+            users.push({key:"u" + id, id, kind, name:String(member && member.nick || user && (user.globalName || user.username) || id), color:0, states:cpStates(own, perms), eff:result.eff, admin:result.admin, own});
+        };
+        ctx.overwrites.forEach((own, id) => { if (own.member) addMember(id, own, "member"); });
+        users.sort((a, b) => a.name.localeCompare(b.name));
+        const me = meId ? (() => { addMember(String(meId), ctx.overwrites.get(String(meId)) || null, "me"); return users.find(item => item.id === String(meId)); })() : null;
+        const people = users.filter(item => item.kind === "member");
+        return {channel, perms, roles:items, people, me, ctx};
+    }
+    // One row's group: any rule that says no, then any rule that says yes, otherwise it is only what the roles give.
+    function cpGroup(item) {
+        const states = Object.keys(item.states).map(key => item.states[key]);
+        return states.indexOf("deny") >= 0 ? "denied" : states.indexOf("allow") >= 0 ? "allowed" : "inherited";
+    }
+    function cpPass(item, filter, perms) {
+        if (filter === "view") return !!item.eff.view;
+        if (filter === "send") return !!item.eff.send;
+        if (filter === "denied") return perms.some(perm => !item.eff[perm.key]) || cpGroup(item) === "denied";
+        return true;
+    }
+    function cpLine(item, perm) {
+        const state = item.states[perm.key], yes = item.eff[perm.key];
+        const word = state === "allow" ? "Allowed" : state === "deny" ? "Denied" : yes ? "Default: can" : "Default: can't";
+        return tr(perm.label) + ": " + tr(word) + (settings.channelPermissionsRaw ? " (" + perm.name + ")" : "");
+    }
+    function cpRaw(item) {
+        return item.own ? "allow " + item.own.allow.toString() + " · deny " + item.own.deny.toString() : tr("No rule of its own");
+    }
+    function cpOpen(channelId) {
+        const ui = reviewUI();
+        if (!enabled("channelPermissions") || !React || !RN || typeof ui.showSheet !== "function") return;
+        try { ui.showSheet({key:CP_SHEET, content:el(ChannelPermissionsSheet, {channelId}), stackingBehavior:"stack"}); } catch (_) {}
+    }
+    const cpSheet = sheetInnerHook(function (tree, props) {
+        if (!enabled("channelPermissions") || !React || !tree || !props) return tree;
+        const given = props.channel || props.thread || props.post, channelId = props.channelId || given && given.id;
+        if (!channelId) return tree;
+        let channel = null, store = inspectedExport(5155, "default");
+        try { channel = store && store.getChannel(String(channelId)); } catch (_) {}
+        if (!channel || !channel.guild_id || CP_TYPES.indexOf(channel.type) < 0) return tree;
+        return sheetAddRow(tree, props, "bettercord-channel-permissions", tr("Channel permissions"), bcIcon(11224, "ShieldIcon"), () => cpOpen(String(channel.id)), "ChannelLongPress-" + channelId);
+    });
+    const CP_CHIP_DARK = {row:{flexDirection:"row", flexWrap:"wrap", gap:8, paddingHorizontal:4}, chip:{paddingHorizontal:14, paddingVertical:8, borderRadius:16, backgroundColor:"#4e50584d"},
+        on:{backgroundColor:"#5865f2"}, text:{color:"#dbdee1", fontSize:14}, onText:{color:"#ffffff", fontSize:14}};
+    function ChannelPermissionsSheet(props) {
+        useSettings("channelPermissions");
+        useSettings("channelPermissionsVoice");
+        useSettings("channelPermissionsRaw");
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const [search, setSearch] = React.useState(""), [filter, setFilter] = React.useState("all"), [more, setMore] = React.useState(1);
+        const s = useThemed("channelPermissionsChips", c => ({row:CP_CHIP_DARK.row, chip:Object.assign({}, CP_CHIP_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}), on:CP_CHIP_DARK.on, text:Object.assign({}, CP_CHIP_DARK.text, {color:c.TEXT_DEFAULT || CP_CHIP_DARK.text.color}), onText:CP_CHIP_DARK.onText}), CP_CHIP_DARK);
+        if (!React || !RN) return null;
+        const close = () => hideReviewSheet(ui, CP_SHEET);
+        let data = null;
+        try { data = cpData(props.channelId); } catch (_) { data = null; }
+        const name = data && data.channel && data.channel.name ? (data.channel.type === 2 || data.channel.type === 13 ? "" : "#") + data.channel.name : "";
+        const header = ui.Header ? el(ui.Header, {title:tr("Channel permissions") + (name ? " · " + name : ""), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        if (!data) return serverEditScroll(ui, header, el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:12}}, footnote("noData", "Discord hasn't loaded this server's roles yet. Open the server for a moment and try again.")));
+        const needle = search.trim().toLowerCase(), perms = data.perms;
+        const keep = item => (!needle || item.name.toLowerCase().indexOf(needle) >= 0) && cpPass(item, filter, perms);
+        const all = data.roles.concat(data.people).filter(keep);
+        const groups = {allowed:[], denied:[], inherited:[]};
+        all.forEach(item => groups[cpGroup(item)].push(item));
+        const limit = CP_PAGE * more, shownKeys = new Set();
+        let budget = limit;
+        const order = ["allowed", "denied", "inherited"];
+        order.forEach(g => groups[g].forEach(item => { if (budget > 0) { shownKeys.add(item.key); budget -= 1; } }));
+        const rowFor = item => Row ? el(Row, {key:item.key, label:item.name + (item.admin && item.kind !== "me" ? " · " + tr("Administrator") : ""),
+            subLabel:perms.map(perm => cpLine(item, perm)).join("\n") + (settings.channelPermissionsRaw ? "\n" + cpRaw(item) : ""),
+            icon:rowIcon(item.kind === "role" ? 10733 : 4910, item.kind === "role" ? "ShieldIcon" : "FriendsIcon"),
+            onPress:() => { haptic("SELECTION"); roleCopy(item.id, "ID copied"); }}) : null;
+        const sections = order.map(g => {
+            const rows = groups[g].filter(item => shownKeys.has(item.key));
+            if (!groups[g].length) return null;
+            return el(Group, {key:g, title:tr(g === "allowed" ? "Allowed" : g === "denied" ? "Denied" : "Inherited / Default") + " (" + groups[g].length + ")"}, rows.map(rowFor));
+        });
+        const hidden = all.length - shownKeys.size;
+        const chip = ([key, label]) => el(RN.Pressable, {key, onPress:() => { haptic("SELECTION"); setFilter(key); setMore(1); }, accessibilityRole:"button", accessibilityState:{selected:filter === key}, style:[s.chip, filter === key ? s.on : null]},
+            el(RN.Text, {style:filter === key ? s.onText : s.text}, tr(label)));
+        const me = data.me, mine = me ? perms.map(perm => tr(perm.label) + ": " + tr(me.eff[perm.key] ? "Yes" : "No")).join(" · ") : "";
+        const people = data.people.length;
+        const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:12}},
+            me && Row ? el(Group, {key:"me", title:tr("You")}, el(Row, {key:"meRow", label:tr(me.admin ? "Administrator or owner: everything is allowed" : "What you can do here"), subLabel:mine, icon:rowIcon(6008, "FriendsIcon")})) : null,
+            rtrField(ui, "search", search, value => { setSearch(value); setMore(1); }, tr("Search roles and people"), 60),
+            el(RN.View, {key:"chips", style:s.row}, CP_FILTERS.map(chip)),
+            all.length ? sections : footnote("none", needle || filter !== "all" ? "Nothing matches." : "This channel has no rules of its own."),
+            hidden > 0 && Row ? el(Group, {key:"more"}, el(Row, {key:"moreRow", label:tr("Show more"), subLabel:pl(hidden, "{n} more row", "{n} more rows"), icon:rowIcon(10941, "PlusLargeIcon"), onPress:() => { haptic("SELECTION"); setMore(more + 1); }})) : null,
+            footnote("scope", pl(people, "{n} person has a rule of their own in this channel. Roles come first.", "{n} people have a rule of their own in this channel. Roles come first.")),
+            footnote("how", "A role is shown as a person who has only @everyone and that role. Someone with several roles can have more access. Tap a row to copy its ID."));
+        return serverEditScroll(ui, header, content);
+    }
+    function ChannelPermissionsSettings() {
+        useSettings("channelPermissions");
+        useSettings("channelPermissionsVoice");
+        useSettings("channelPermissionsRaw");
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("channelPermissions"), Switch = ui.TableSwitchRow;
+        return settingsBody(ui, [
+            !on ? offCard("status", bcIcon(11224, "ShieldIcon"), "channelPermissions") : null,
+            footnote("how", "Hold a channel in a server and tap Channel permissions."),
+            Switch ? el(RN.View, {key:"options", style:{gap:12}}, switchRow(Switch, "channelPermissionsVoice", "Voice and stage permissions", "For voice and stage channels, also show who can connect and speak."),
+                switchRow(Switch, "channelPermissionsRaw", "Technical details", "Show each permission's name and the numbers of the channel's rule.")) : null,
+            footnote("note", "It only reads what Discord already has on your phone, so nothing is sent. Roles and people you can't see in a server may be missing.")]);
+    }
+    Object.assign(featureTable, {channelPermissionsVoice:"channelPermissions", channelPermissionsRaw:"channelPermissions"});
+
+    // ---- showPerms ----
+    // Show permissions: a card under the roles on a profile (UserProfileRolesCard, 7158) lists what that person's roles let them do
+    // in the server, with a button for the full list. The server owner and anyone with Administrator have every permission.
+    // Only server-wide role permissions are counted, not channel overrides.
+    const SHOW_PERMS_SHEET = "BettercordShowPerms";
+    const showPerms = {guilds:null, members:null, roles:null};
+    function showPermsList(guildId, userId) {
+        const guilds = showPerms.guilds || (showPerms.guilds = inspectedExport(5177, "default"));
+        const members = showPerms.members || (showPerms.members = inspectedExport(5218, "default"));
+        const roles = showPerms.roles || (showPerms.roles = inspectedExport(5212, "default"));
+        const table = inspectedExport(1083, "Permissions");
+        if (!guilds || !members || !roles || !table || typeof guilds.getGuild !== "function" || typeof members.getMember !== "function" ||
+            typeof roles.getRole !== "function") return null;
+        const guild = guilds.getGuild(guildId), member = guild ? members.getMember(guildId, userId) : null;
+        if (!guild) return null;
+        const zero = BigInt(0), owner = String(guild.ownerId) === String(userId);
+        if (!member && !owner) return null;
+        let bits = zero;
+        // Everyone in a server has the @everyone role, whose id is the server's id.
+        const everyone = roles.getRole(guildId, guildId), base = everyone && staffTagBits(everyone.permissions);
+        if (base != null) bits |= base;
+        const list = member && member.roles, held = [];
+        if (everyone && base != null) held.push({role:everyone, bits:base});
+        if (list && list.length) for (let i = 0; i < list.length; i++) {
+            const role = roles.getRole(guildId, list[i]), value = role && staffTagBits(role.permissions);
+            if (value != null) { bits |= value; held.push({role, bits:value}); }
+        }
+        const adminBit = staffTagBits(table.ADMINISTRATOR), admin = adminBit != null && (bits & adminBit) !== zero;
+        const granted = [], real = [], sources = {};
+        for (const name of Object.keys(table)) {
+            const bit = staffTagBits(table[name]);
+            // One bit each, so anything else in that object isn't a permission.
+            if (bit == null || bit === zero || (bit & (bit - BigInt(1))) !== zero) continue;
+            const from = held.filter(item => (item.bits & bit) !== zero).map(item => ({id:String(item.role.id), name:item.role.name, color:item.role.color || 0, position:item.role.position || 0}));
+            from.sort((a, b) => b.position - a.position);
+            if (from.length) { real.push(name); sources[name] = from; }
+            if (owner || admin || from.length) granted.push(name);
+        }
+        return {owner, admin, granted, real, sources};
+    }
+    function showPermsName(name) {
+        const words = String(name).toLowerCase().split("_").join(" ");
+        return words.charAt(0).toUpperCase() + words.slice(1);
+    }
+    function showPermsOpen(userId, guildId, perm) {
+        const ui = reviewUI();
+        if (!enabled("showPerms") || typeof ui.showSheet !== "function") return;
+        try { ui.showSheet({key:SHOW_PERMS_SHEET, content:el(ShowPermsSheet, {userId, guildId, perm}), stackingBehavior:"stack"}); } catch (_) {}
+    }
+    // What to list for a person: the settings decide how an administrator is shown and which way the list runs.
+    const SHOW_PERMS_MOD = ["KICK_MEMBERS", "BAN_MEMBERS", "MANAGE_MESSAGES", "MODERATE_MEMBERS", "MUTE_MEMBERS", "DEAFEN_MEMBERS", "MOVE_MEMBERS"];
+    const SHOW_PERMS_MANAGE = ["MANAGE_GUILD", "MANAGE_ROLES", "MANAGE_CHANNELS", "MANAGE_WEBHOOKS", "MANAGE_GUILD_EXPRESSIONS", "MANAGE_NICKNAMES", "MANAGE_EVENTS", "MANAGE_THREADS", "VIEW_AUDIT_LOG", "MENTION_EVERYONE"];
+    function showPermsElevated(name) { return name === "ADMINISTRATOR" || SHOW_PERMS_MOD.includes(name) || SHOW_PERMS_MANAGE.includes(name); }
+    function showPermsView(info) {
+        let names = info.admin && settings.showPermsOnlyAdmin ? ["ADMINISTRATOR"] : (info.owner || info.admin) && !settings.showPermsAdminAll ? info.real : info.granted;
+        const rank = name => { const from = info.sources[name]; return from && from.length ? from[0].position : -1; };
+        if (settings.showPermsOnlyKey) names = names.filter(name => showPermsElevated(name));
+        names = names.slice().sort((a, b) => rank(b) - rank(a));
+        return settings.showPermsInvert ? names.reverse() : names;
+    }
+    function showPermsColor(color) { return color ? "#" + Number(color).toString(16).padStart(6, "0") : "#99aab5"; }
+    function ShowPermsSheet(props) {
+        useSettings("showPerms");
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const [perm, setPerm] = React.useState(props.perm || null);
+        const close = () => perm ? setPerm(null) : hideReviewSheet(ui, SHOW_PERMS_SHEET);
+        const header = ui.Header ? el(ui.Header, {title:perm ? showPermsName(perm) : tr("Permissions"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        let info = null;
+        try { info = showPermsList(props.guildId, props.userId); } catch (_) {}
+        const dot = color => el(RN.View, {style:{width:10, height:10, borderRadius:5, backgroundColor:showPermsColor(color)}});
+        let body;
+        if (!info) body = footnote("none", "Permissions aren't available for this person right now.");
+        else if (perm) {
+            const from = info.sources[perm] || [];
+            body = el(React.Fragment, null,
+                info.owner ? footnote("owner", "Server owner: can do everything here.") : info.admin ? footnote("admin", "Administrator: can do everything here.") : null,
+                from.length && Row ? el(Group, {key:"roles", title:tr("Given by these roles")}, from.map(role => el(Row, {key:role.id, label:role.name, icon:dot(role.color)}))) :
+                    footnote("noroles", "No role gives this permission."));
+        } else if (!info.granted.length || !Row) body = footnote("empty", "No special permissions in this server.");
+        else {
+            const names = showPermsView(info);
+            body = el(React.Fragment, null,
+                info.owner || info.admin ? footnote("all", info.owner ? "Server owner: can do everything here." : "Administrator: can do everything here.") : null,
+                el(Group, {key:"list"}, names.map(name => el(Row, {key:name, label:showPermsName(name), subLabel:showPermsElevated(name) ? tr("Elevated") : undefined,
+                    icon:rowIcon(showPermsElevated(name) ? 10733 : 6473, showPermsElevated(name) ? "ShieldIcon" : "CheckmarkLargeIcon"), onPress:() => { haptic("SELECTION"); setPerm(name); }}))),
+                Row ? el(Group, {key:"copy"}, el(Row, {key:"copyRow", label:tr("Copy permissions"), icon:bcIcon(6023, "CopyIcon"),
+                    onPress:() => { haptic("SELECTION"); roleCopy(names.map(showPermsName).join(", "), "Copied"); }})) : null,
+                footnote("tap", "Tap a permission to see which roles give it."),
+                info.owner || info.admin ? null : footnote("note", "Only the server's role permissions. Channel settings can change them."));
+        }
+        const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:16}}, body);
+        return serverEditScroll(ui, header, content);
+    }
+    // The server a profile was opened from: what the menu is given, then the channel it was opened in, then the server on screen.
+    function showPermsGuild(props) {
+        let id = props.guildId || props.contextualGuildId || "";
+        if (rawId(String(id))) return String(id);
+        try {
+            const channels = inspectedExport(5155, "default"), channelId = props.contextualChannelId || props.channelId || props.channel && props.channel.id;
+            const channel = props.channel && props.channel.guild_id ? props.channel : channels && channelId ? channels.getChannel(String(channelId)) : null;
+            if (channel && rawId(String(channel.guild_id || ""))) return String(channel.guild_id);
+        } catch (_) {}
+        try {
+            const selected = inspectedExport(5339, "default"), current = selected && typeof selected.getGuildId === "function" ? selected.getGuildId() : "";
+            if (rawId(String(current || ""))) return String(current);
+        } catch (_) {}
+        return "";
+    }
+    // The card under a profile's roles: the first few permissions as chips and a button for the whole list.
+    const SHOW_PERMS_CHIPS = 8;
+    const SHOW_PERMS_DARK = {card:{backgroundColor:"#2b2d31", borderRadius:16, paddingHorizontal:16, paddingVertical:14, gap:10},
+        title:{color:"#dbdee1", fontSize:12, fontWeight:"600"}, chips:{flexDirection:"row", flexWrap:"wrap", gap:6},
+        chip:{flexDirection:"row", alignItems:"center", gap:4, borderRadius:8, borderWidth:1, borderColor:"#ffffff1f", paddingHorizontal:8, paddingVertical:4},
+        chipText:{color:"#dbdee1", fontSize:12}, strong:{backgroundColor:"#5865f229", borderColor:"#5865f2"}, danger:{backgroundColor:"#f2384029", borderColor:"#f23840"}};
+    function useShowPermsStyles() {
+        return useThemed("showPermsCard", c => ({card:Object.assign({}, SHOW_PERMS_DARK.card, {backgroundColor:c.CARD_BACKGROUND_DEFAULT || c.BACKGROUND_BASE_LOWER}),
+            title:Object.assign({}, SHOW_PERMS_DARK.title, {color:c.TEXT_DEFAULT}), chips:SHOW_PERMS_DARK.chips,
+            chip:Object.assign({}, SHOW_PERMS_DARK.chip, {borderColor:c.BORDER_SUBTLE || SHOW_PERMS_DARK.chip.borderColor}),
+            chipText:Object.assign({}, SHOW_PERMS_DARK.chipText, {color:c.TEXT_DEFAULT}), strong:SHOW_PERMS_DARK.strong, danger:SHOW_PERMS_DARK.danger}), SHOW_PERMS_DARK);
+    }
+    function ShowPermsCard(props) {
+        useSettings("showPerms");
+        ["Invert", "OnlyAdmin", "AdminAll", "Dot", "Count", "OnlyKey"].forEach(key => useSettings("showPerms" + key));
+        const s = useShowPermsStyles();
+        let info = null;
+        try { info = enabled("showPerms") ? showPermsList(props.guildId, props.userId) : null; } catch (_) {}
+        if (!info || !info.granted.length || !RN) return null;
+        const Press = RN.Pressable || RN.TouchableOpacity || RN.View, top = info.owner ? "Owner" : "";
+        const names = showPermsView(info), shown = names.slice(0, SHOW_PERMS_CHIPS - (top ? 1 : 0));
+        const chip = (key, label, strong, perm) => {
+            const from = perm && info.sources[perm], color = from && from.length ? from[0].color : 0, high = perm && showPermsElevated(perm);
+            return el(Press, {key, onPress:perm ? () => { haptic("SELECTION"); showPermsOpen(props.userId, props.guildId, perm); } : undefined, accessibilityRole:"button",
+                style:[s.chip, strong ? s.strong : null, high ? s.danger : null]},
+                settings.showPermsDot && from && from.length ? el(RN.View, {style:{width:8, height:8, borderRadius:4, backgroundColor:showPermsColor(color)}}) : null,
+                el(RN.Text, {style:s.chipText}, label));
+        };
+        const chips = (top ? [chip("top", tr("Owner"), true, null)] : []).concat(shown.map(name => chip(name, showPermsName(name), false, name)));
+        const open = () => { haptic("SELECTION"); showPermsOpen(props.userId, props.guildId); };
+        if (names.length > shown.length) chips.push(el(Press, {key:"more", onPress:open, accessibilityRole:"button", style:s.chip}, el(RN.Text, {style:s.chipText}, tr("Show all"))));
+        return el(RN.View, {style:s.card}, el(RN.Text, {style:s.title}, tr("Permissions") + (settings.showPermsCount ? " (" + names.length + ")" : "")), el(RN.View, {style:s.chips}, chips));
+    }
+    function ShowPermsSettings() {
+        useSettings("showPerms");
+        ["Invert", "OnlyAdmin", "AdminAll", "Dot", "Count", "OnlyKey"].forEach(key => useSettings("showPerms" + key));
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("showPerms"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        return settingsBody(ui, [
+            !on ? offCard("status", bcIcon(11224, "ShieldIcon"), "showPerms") : null,
+            el(Group, {key:"admin", title:tr("Administrators")},
+                switchRow(Switch, "showPermsOnlyAdmin", "Show only Administrator", "If the person is an administrator, list just the Administrator permission. This wins over the next one."),
+                switchRow(Switch, "showPermsAdminAll", "Show all permissions for administrators", "List every permission when at least one of their roles is an administrator.")),
+            el(Group, {key:"look", title:tr("Look")},
+                switchRow(Switch, "showPermsInvert", "Invert order", "List permissions from the lowest role to the highest."),
+                switchRow(Switch, "showPermsDot", "Show role dot", "A dot in the color of the highest role that gives the permission."),
+                switchRow(Switch, "showPermsOnlyKey", "Only moderation and management", "Hide ordinary permissions like Send messages. Only the ones marked in red stay."),
+                switchRow(Switch, "showPermsCount", "Show permission count", "Put the number of permissions next to the title.")),
+            footnote("mark", "Permissions that can moderate or manage a server are marked in red."),
+            footnote("tap", "Tap a permission on a profile to see which roles give it.")]);
+    }
+    function showPermsRolesCard(orig, self, args) {
+        const rendered = orig.apply(self, args), props = args[0];
+        if (!enabled("showPerms") || !React || !RN || !rendered || !props || !("guildMemberRoleIds" in props || "roles" in props || "guildId" in props)) return rendered;
+        const userId = String(props.userId || props.user && props.user.id || ""), guildId = showPermsGuild(props);
+        if (!rawId(userId) || !rawId(guildId)) return rendered;
+        return el(React.Fragment, null, rendered, el(ShowPermsCard, {key:"bettercord-show-perms", userId, guildId}));
+    }
+    Object.assign(featureTable, {showPermsInvert:"showPerms", showPermsOnlyAdmin:"showPerms", showPermsAdminAll:"showPerms", showPermsDot:"showPerms", showPermsCount:"showPerms", showPermsOnlyKey:"showPerms"});
+
+    // ---- dmCategories ----
+    // DM categories: your own labels for DMs and group DMs. A category is {id, name, color, channels:[channel ids]}, kept as text on this phone.
+    // A DM row (MessagesItemChannelContent 17165, the one Platform indicators already uses) gets the category name beside its mute icon.
+    const DMC_MAX = 20, DMC_CHANNELS = 300, DMC_COLORS = ["#5865f2", "#3ba55d", "#faa61a", "#ed4245", "#eb459e", "#9b59b6", "#1abc9c", "#80848e"];
+    function dmcNewId(taken) {
+        for (let i = 0; i < 50; i++) {
+            const id = Math.random().toString(36).slice(2, 8);
+            if (id.length >= 3 && !taken.has(id)) return id;
+        }
+        return "c" + Date.now().toString(36);
+    }
+    function dmcText(value) {
+        let raw = null;
+        try { raw = typeof value === "string" ? JSON.parse(value) : null; } catch (_) {}
+        if (!Array.isArray(raw)) return undefined;
+        const out = [], ids = new Set(), used = new Set();
+        raw.slice(0, DMC_MAX).forEach(item => {
+            if (!item || typeof item !== "object") return;
+            const name = typeof item.name === "string" ? item.name.replace(/\s+/g, " ").trim().slice(0, 32) : "";
+            if (!name) return;
+            let id = typeof item.id === "string" && /^[a-z0-9]{3,16}$/.test(item.id) ? item.id : "";
+            if (!id || ids.has(id)) id = dmcNewId(ids);
+            ids.add(id);
+            const color = typeof item.color === "string" && /^#[0-9a-f]{6}$/i.test(item.color) ? item.color.toLowerCase() : DMC_COLORS[0];
+            const channels = [];
+            (Array.isArray(item.channels) ? item.channels : []).forEach(channel => {
+                const text = String(channel);
+                if (/^\d{5,25}$/.test(text) && !used.has(text) && channels.length < DMC_CHANNELS) { used.add(text); channels.push(text); }
+            });
+            out.push({id, name, color, channels, collapsed:item.collapsed === true});
+        });
+        return JSON.stringify(out);
+    }
+    function dmcList() {
+        try { const list = JSON.parse(settings.dmCategoriesList); return Array.isArray(list) ? list : []; } catch (_) { return []; }
+    }
+    function dmcSave(list) { return setSetting("dmCategoriesList", JSON.stringify(list)); }
+    // Channel id -> category, rebuilt only when the saved text changes, so drawing hundreds of rows costs one lookup each.
+    const dmcCache = {text:null, map:new Map()};
+    function dmcMap() {
+        if (dmcCache.text === settings.dmCategoriesList) return dmcCache.map;
+        const map = new Map();
+        dmcList().forEach(category => { if (category && Array.isArray(category.channels)) category.channels.forEach(channel => map.set(String(channel), category)); });
+        dmcCache.text = settings.dmCategoriesList; dmcCache.map = map;
+        return map;
+    }
+    function dmcAdd(text) {
+        const name = String(text || "").replace(/\s+/g, " ").trim().slice(0, 32);
+        if (!name) return "empty";
+        const list = dmcList();
+        if (list.length >= DMC_MAX) return "full";
+        if (list.some(item => item.name.toLowerCase() === name.toLowerCase())) return "same";
+        list.push({id:dmcNewId(new Set(list.map(item => item.id))), name, color:DMC_COLORS[list.length % DMC_COLORS.length], channels:[]});
+        return dmcSave(list) ? "ok" : "failed";
+    }
+    // A chat is in one category at most: adding it here takes it out of any other.
+    function dmcToggle(categoryId, channelId) {
+        const list = dmcList(), id = String(channelId), target = list.find(item => item.id === categoryId);
+        if (!target) return false;
+        const had = target.channels.indexOf(id) >= 0;
+        list.forEach(item => { item.channels = item.channels.filter(other => other !== id); });
+        if (!had) target.channels.push(id);
+        return dmcSave(list);
+    }
+    function dmcChannels() {
+        let list = [];
+        try { list = channelStore && typeof channelStore.getSortedPrivateChannels === "function" ? channelStore.getSortedPrivateChannels() : []; } catch (_) { list = []; }
+        return Array.isArray(list) ? list.filter(channel => channel && channel.id && (channel.type === 1 || channel.type === 3)).slice(0, 300) : [];
+    }
+    function dmcName(channel) {
+        if (channel.name) return String(channel.name);
+        const names = (channel.recipients || []).map(id => { const user = userStore && userStore.getUser(id); return user && (user.globalName || user.username); }).filter(Boolean);
+        return names.length ? names.join(", ") : tr("Direct message");
+    }
+    function dmcRow(orig, self, args) { if (React) useSettings("dmCategoriesList"); return dmcRowDone(orig.apply(self, args), args[0]); }
+    dmcRow.call1 = (orig, self, props) => { if (React) useSettings("dmCategoriesList"); return dmcRowDone(orig.call(self, props), props); };
+    dmcRow.call2 = (orig, self, props, ref) => { if (React) useSettings("dmCategoriesList"); return dmcRowDone(orig.call(self, props, ref), props); };
+    function dmcRowDone(tree, props) {
+        const channel = props && props.channel;
+        if (!enabled("dmCategories") || !settings.dmCategoriesChip || !React || !RN || !tree || !channel || !channel.id) return tree;
+        const category = dmcMap().get(String(channel.id));
+        if (!category) return tree;
+        const isIcon = child => child && child.props && "muted" in child.props && "selected" in child.props && "blocked" in child.props;
+        const chip = el(RN.View, {key:"bettercord-dmc", style:{flexDirection:"row", alignItems:"center", marginRight:4, maxWidth:96}},
+            el(RN.View, {style:{width:8, height:8, borderRadius:4, marginRight:4, backgroundColor:category.color}}),
+            el(RN.Text, {numberOfLines:1, style:{flexShrink:1, color:category.color, fontSize:11, fontWeight:"600"}}, category.name));
+        let added = false;
+        const next = cloneTree(tree, (node, p) => {
+            if (added || node.type === RN.Text) return p;
+            const children = Array.isArray(p.children) ? p.children : [p.children];
+            if (!children.some(isIcon)) return p;
+            added = true;
+            return Object.assign({}, p, {children:children.concat(chip)});
+        }, 0, () => added);
+        return added ? next : tree;
+    }
+    // Hold a chat in your DM list and tap Set Category: a row in the channel's hold menu (10596, the menu View raw data also uses).
+    const DMC_SHEET = "BettercordDmCategories";
+    function dmcAddWith(text, channelId) {
+        const name = String(text || "").replace(/\s+/g, " ").trim().slice(0, 32);
+        if (!name) return "empty";
+        const list = dmcList();
+        if (list.length >= DMC_MAX) return "full";
+        if (list.some(item => item.name.toLowerCase() === name.toLowerCase())) return "same";
+        const id = String(channelId);
+        list.forEach(item => { item.channels = item.channels.filter(other => other !== id); });
+        list.push({id:dmcNewId(new Set(list.map(item => item.id))), name, color:DMC_COLORS[list.length % DMC_COLORS.length], channels:[id]});
+        return dmcSave(list) ? "ok" : "failed";
+    }
+    function dmcOpenSheet(channelId) {
+        const ui = reviewUI();
+        if (!enabled("dmCategories") || !React || !RN || typeof ui.showSheet !== "function") return;
+        try { ui.showSheet({key:DMC_SHEET, content:el(DmcSheet, {channelId}), stackingBehavior:"stack"}); } catch (_) {}
+    }
+    function DmcSheet(props) {
+        useSettings("dmCategoriesList");
+        const ui = reviewUI();
+        const [creating, setCreating] = React.useState(false), [text, setText] = React.useState("");
+        if (!React || !RN) return null;
+        const Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, id = String(props.channelId);
+        const close = () => hideReviewSheet(ui, DMC_SHEET);
+        const list = dmcList(), current = dmcMap().get(id) || null;
+        const header = ui.Header ? el(ui.Header, {title:tr(creating ? "Create Category" : "Categories"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        if (creating) {
+            const confirm = () => {
+                const done = dmcAddWith(text, id);
+                if (done === "empty") return;
+                haptic("SELECTION");
+                if (done === "ok") { reviewToast(ui, "Category created", bcIcon(7930, "CircleCheckIcon")); close(); return; }
+                reviewToast(ui, done === "same" ? "That category already exists" : done === "full" ? "You can have up to 20 categories." : "Couldn't save the category", bcIcon(7629, "CircleXIcon"));
+            };
+            const input = ui.TextInput ? el(ui.TextInput, {key:"name", value:text, onChange:v => setText(String(v || "")), placeholder:tr("Category name"), maxLength:32, autoCorrect:false, autoFocus:true}) :
+                el(RN.TextInput, {key:"name", value:text, onChangeText:setText, placeholder:tr("Category name"), maxLength:32, autoFocus:true, style:{fontSize:16, padding:12, color:"#f2f3f5"}});
+            return serverEditScroll(ui, header, el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:16}},
+                footnote("ask", "Enter a name for the category"), input,
+                Row ? el(Group, {key:"actions"}, el(Row, {key:"confirm", label:tr("Confirm"), icon:rowIcon(7930, "CircleCheckIcon"), onPress:confirm}),
+                    el(Row, {key:"cancel", label:tr("Cancel"), onPress:() => { setCreating(false); setText(""); }})) : null));
+        }
+        const pick = item => {
+            haptic("SELECTION");
+            const had = !!current && current.id === item.id;
+            const done = dmcToggle(item.id, id);
+            reviewToast(ui, done ? (had ? "Removed from the category" : "Added to the category") : "Couldn't save the category", done ? bcIcon(7930, "CircleCheckIcon") : bcIcon(7629, "CircleXIcon"));
+            if (done) close();
+        };
+        const rows = Row ? list.map(item => el(Row, {key:item.id, label:(current && current.id === item.id ? "\u2713 " : "") + item.name,
+            subLabel:pl(item.channels.length, "{n} chat", "{n} chats"), icon:rowIcon(9521, "TagIcon"), onPress:() => pick(item)})) : [];
+        const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:16}},
+            rows.length ? el(Group, {key:"list"}, rows) : null,
+            Row ? el(Group, {key:"create"}, el(Row, {key:"create", label:tr("Create Category"), icon:rowIcon(10941, "PlusLargeIcon"), onPress:() => { haptic("SELECTION"); setCreating(true); }}),
+                current ? el(Row, {key:"remove", label:tr("Remove from category"), icon:rowIcon(6030, "TrashIcon"), variant:"danger", onPress:() => pick(current)}) : null) : null);
+        return serverEditScroll(ui, header, content);
+    }
+    const dmcSheet = sheetInnerHook(function (tree, props) {
+        if (!enabled("dmCategories") || !React || !tree || !props) return tree;
+        const channelId = props.channelId || props.channel && props.channel.id;
+        if (!channelId) return tree;
+        const channel = channelStore && typeof channelStore.getChannel === "function" ? channelStore.getChannel(String(channelId)) : null;
+        if (!channel || channel.guild_id || (channel.type !== 1 && channel.type !== 3)) return tree;
+        return sheetAddRow(tree, props, "bettercord-dm-category", tr("Set Category"), bcIcon(9521, "TagIcon"), () => dmcOpenSheet(String(channel.id)), "ChannelLongPress-" + channelId);
+    });
+    // What Discord's Messages list is built from (useMessagesData 17174), described without any names or text, so the grouped list can be
+    // written against its real shape. Only the first few calls are looked at, and nothing leaves the phone unless you paste it.
+    const dmcShape = {calls:0, text:""};
+    function dmcDescribe(value, depth) {
+        if (value === null) return "null";
+        if (value === undefined) return "undefined";
+        const kind = typeof value;
+        if (kind === "number") return Number.isInteger(value) && Math.abs(value) < 100 ? String(value) : "num";
+        if (kind === "string") return "str(" + value.length + ")";
+        if (kind === "boolean") return String(value);
+        if (kind === "function") return "fn";
+        if (depth >= 4) return kind === "object" ? "{...}" : kind;
+        if (Array.isArray(value)) return "[" + value.length + (value.length ? ": " + value.slice(0, 2).map(item => dmcDescribe(item, depth + 1)).join(" | ") : "") + "]";
+        return "{" + Object.keys(value).slice(0, 24).map(key => { let part; try { part = value[key]; } catch (_) {} return key + "=" + dmcDescribe(part, depth + 1); }).join(", ") + "}";
+    }
+    // The Messages list: useMessagesData (17174) returns {channels:[{channelId, lastMessageId, isFavorite, isRequest}], sections:[count per
+    // section: favorites, channels, ...], dataKey}. Chats of a category are moved together above the rest. Once the rows are known to take a
+    // channelId (dmcRowItem saw one), a divider item goes between the categories and the rest, and with "Show category headers" on every
+    // category also gets a header item. Both are channels entries whose channelId starts with bettercord-dmc:, drawn by DmcHeaderRow.
+    const DMC_HEADER = "bettercord-dmc:";
+    const dmcData = {rows:false, tail:null, sepSeen:false, results:new WeakMap(), lists:new WeakMap()};
+    function dmcHash(text) { let h = 0; for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+    function dmcCollapse(categoryId) {
+        const list = dmcList(), item = list.find(other => other.id === categoryId);
+        if (!item) return false;
+        item.collapsed = !item.collapsed;
+        return dmcSave(list);
+    }
+    const DMC_LINE_FALLBACK = "rgba(156,160,171,0.55)";
+    function useDmcLine() {
+        return useThemed("dmcLine2", c => ({line:{height:1, backgroundColor:c.BORDER_STRONG || c.BORDER_SUBTLE || DMC_LINE_FALLBACK},
+            abs:{position:"absolute", left:16, right:16, bottom:0, height:1, backgroundColor:c.BORDER_STRONG || c.BORDER_SUBTLE || DMC_LINE_FALLBACK}}),
+            {line:{height:1, backgroundColor:DMC_LINE_FALLBACK}, abs:{position:"absolute", left:16, right:16, bottom:0, height:1, backgroundColor:DMC_LINE_FALLBACK}});
+    }
+    function dmcSetTail(tail) {
+        if (dmcData.tail === tail) return;
+        dmcData.tail = tail;
+        // Rows already on screen are told, so the old last chat loses its line and the new one gets it.
+        later(() => notify("dmCategoriesList"), 0);
+    }
+    function dmcGroup(result) {
+        const channels = result && result.channels, sections = result && result.sections;
+        if (!Array.isArray(channels) || !Array.isArray(sections) || sections[1] !== channels.length) return result;
+        const categories = dmcList();
+        if (!categories.length) return result;
+        const divide = dmcData.rows, headers = !!settings.dmCategoriesHeaders && divide;
+        const text = settings.dmCategoriesList + "|" + (headers ? "h" : "g") + (divide ? "d" : "");
+        const cached = dmcData.results.get(result);
+        if (cached && cached.text === text) { dmcSetTail(cached.tail); return cached.out; }
+        let entry = dmcData.lists.get(channels);
+        if (!entry || entry.text !== text) {
+            const map = dmcMap(), groups = new Map(), rest = [];
+            channels.forEach(item => {
+                const category = item && !item.isFavorite && !item.isRequest ? map.get(String(item.channelId)) : null;
+                if (!category) { rest.push(item); return; }
+                const list = groups.get(category.id);
+                if (list) list.push(item); else groups.set(category.id, [item]);
+            });
+            if (!groups.size) entry = {text, changed:false};
+            else {
+                const ordered = [];
+                categories.forEach(category => {
+                    const items = groups.get(category.id);
+                    if (!items) return;
+                    if (headers) ordered.push({channelId:DMC_HEADER + category.id, lastMessageId:"0", isFavorite:false, isRequest:false});
+                    if (!(headers && category.collapsed)) items.forEach(item => ordered.push(item));
+                });
+                // The line between the categories and the other chats is drawn under the last chat (or header) of the categories, by
+                // that row itself (DmcRowShell), so it doesn't depend on an extra list item being drawn.
+                const last = ordered[ordered.length - 1], tail = rest.length && last ? String(last.channelId) : null;
+                // A divider item between the categories and the rest, drawn like a header. Until one has really been drawn, the last row
+                // of the categories draws the line itself (DmcRowShell), so there is a line either way.
+                if (divide && rest.length) ordered.push({channelId:DMC_HEADER + "sep", lastMessageId:"0", isFavorite:false, isRequest:false});
+                rest.forEach(item => ordered.push(item));
+                const next = sections.slice();
+                next[1] = ordered.length;
+                entry = {text, changed:true, ordered, sections:next, tail};
+            }
+            dmcData.lists.set(channels, entry);
+        }
+        dmcSetTail(entry.changed ? entry.tail : null);
+        if (!entry.changed) return result;
+        const out = Object.assign({}, result, {channels:entry.ordered, sections:entry.sections,
+            dataKey:typeof result.dataKey === "string" ? result.dataKey + ":" + dmcHash(text) : result.dataKey});
+        dmcData.results.set(result, {text, out, tail:entry.tail});
+        return out;
+    }
+    function dmcDataCapture(orig, self, args) {
+        useSettings("dmCategoriesList");
+        useSettings("dmCategoriesHeaders");
+        const out = orig.apply(self, args);
+        if (dmcShape.calls < 4) {
+            dmcShape.calls++;
+            try { const text = ("args " + dmcDescribe(args[0], 0) + "\nresult " + dmcDescribe(out, 0)).slice(0, 6000); if (text.length > dmcShape.text.length) dmcShape.text = text; } catch (_) {}
+        }
+        return enabled("dmCategories") ? dmcGroup(out) : out;
+    }
+    // A header or divider drawn in place of a channel row. Every row goes through a child component (dmcPlain) from its first draw, so a
+    // recycled list cell that moves between a header and a chat never changes how many hooks one component runs.
+    function DmcHeaderRow(props) {
+        useSettings("dmCategoriesList");
+        const line = useDmcLine(), isSep = props.categoryId === "sep";
+        React.useEffect(() => {
+            if (isSep && !dmcData.sepSeen) { dmcData.sepSeen = true; later(() => notify("dmCategoriesList"), 0); }
+        }, [isSep]);
+        if (!RN) return null;
+        const Press = RN.Pressable || RN.TouchableOpacity || RN.View;
+        if (isSep) return el(RN.View, {pointerEvents:"none", style:{height:"100%", minHeight:28, justifyContent:"center", marginHorizontal:16}}, el(RN.View, {style:line.line}));
+        const category = dmcList().find(item => item.id === props.categoryId);
+        if (!category) return null;
+        const open = !category.collapsed, underline = dmcData.tail === props.id && category.collapsed && !dmcData.sepSeen;
+        return el(Press, {onPress:() => { haptic("SELECTION"); dmcCollapse(category.id); }, accessibilityRole:"button", accessibilityLabel:category.name,
+            style:{height:"100%", minHeight:40, justifyContent:"flex-end", paddingHorizontal:16, paddingBottom:6, borderBottomWidth:underline ? 1 : 0, borderBottomColor:DMC_LINE_FALLBACK}},
+            el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:6}},
+                el(RN.Text, {style:{color:category.color, fontSize:12, fontWeight:"700"}}, open ? "\u25BE" : "\u25B8"),
+                el(RN.Text, {numberOfLines:1, style:{flexShrink:1, color:category.color, fontSize:12, fontWeight:"700", letterSpacing:0.6}}, category.name.toUpperCase())));
+    }
+    const dmcPlain = new WeakMap();
+    // Every chat row goes through this, so a row can tell whether it is the last one of the categories and draw the line under itself.
+    function DmcRowShell(props) {
+        useSettings("dmCategoriesList");
+        const s = useDmcLine();
+        const row = el(props.Plain, props.rowProps);
+        if (!RN || !enabled("dmCategories") || dmcData.tail !== props.id || dmcData.sepSeen) return row;
+        return el(RN.View, {style:{flex:1}}, row, el(RN.View, {pointerEvents:"none", style:s.abs}));
+    }
+    function dmcRowItem(orig, self, args) {
+        const props = args[0], id = props && typeof props.channelId === "string" ? props.channelId : null;
+        if (id === null || !React) return orig.apply(self, args);
+        if (!dmcData.rows) { dmcData.rows = true; later(() => notify("dmCategoriesList"), 0); }
+        if (id.indexOf(DMC_HEADER) === 0) return el(DmcHeaderRow, {key:"bettercord-dmc-header", categoryId:id.slice(DMC_HEADER.length), id});
+        let Plain = dmcPlain.get(orig);
+        if (!Plain) { Plain = React.forwardRef((p, r) => orig(p, r)); dmcPlain.set(orig, Plain); }
+        return el(DmcRowShell, {Plain, id, rowProps:args[1] ? Object.assign({}, props, {ref:args[1]}) : props});
+    }
+    function dmcRows(exports) {
+        let out = exports;
+        ["MessagesItemChannelFast", "MessagesItemChannelFlash", "MessagesItemChannelLegend"].forEach(name => { if (out && out[name]) out = hookComponent(out, dmcRowItem, name); });
+        return out;
+    }
+    function dmcProbe() {
+        let enums = "";
+        try { const data = global.__r(18768); enums = "sections " + JSON.stringify(data.MessagesDataSections) + "\nheader " + JSON.stringify(data.MessagesDataHeader); } catch (_) {}
+        return "messages data calls " + dmcShape.calls + "\nuseMessagesData\n" + enums + "\n" + (dmcShape.text || "(open the Messages tab first, then copy again)");
+    }
+    function DmCategoriesSettings() {
+        useSettings("dmCategories");
+        useSettings("dmCategoriesList");
+        useSettings("dmCategoriesChip");
+        useSettings("dmCategoriesHeaders");
+        const ui = reviewUI();
+        const [editing, setEditing] = React.useState(null), [text, setText] = React.useState("");
+        if (!React || !RN) return null;
+        const on = enabled("dmCategories"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow, Press = RN.Pressable || RN.TouchableOpacity || RN.View;
+        const list = dmcList(), current = editing ? list.find(item => item.id === editing) : null;
+        const field = (key, value, change, placeholder, max) => ui.TextInput ? el(ui.TextInput, {key, value, onChange:v => change(String(v || "")), placeholder, maxLength:max, autoCorrect:false}) :
+            el(RN.TextInput, {key, value, onChangeText:change, placeholder, maxLength:max, style:{fontSize:16, padding:12, color:"#f2f3f5"}});
+        const toast = (message, icon) => reviewToast(ui, message, icon || bcIcon(7930, "CircleCheckIcon"));
+        if (current) {
+            const channels = dmcChannels();
+            const rename = () => {
+                const clean = text.replace(/\s+/g, " ").trim().slice(0, 32);
+                if (!clean || clean === current.name) return;
+                const next = dmcList(), item = next.find(other => other.id === current.id);
+                if (!item) return;
+                if (next.some(other => other.id !== item.id && other.name.toLowerCase() === clean.toLowerCase())) { toast("That category already exists", bcIcon(7629, "CircleXIcon")); return; }
+                item.name = clean; haptic("SELECTION");
+                toast(dmcSave(next) ? "Category renamed" : "Couldn't save the category");
+            };
+            const recolor = color => {
+                const next = dmcList(), item = next.find(other => other.id === current.id);
+                if (!item || item.color === color) return;
+                item.color = color; haptic("SELECTION"); dmcSave(next);
+            };
+            const move = step => {
+                const next = dmcList(), at = next.findIndex(other => other.id === current.id), to = at + step;
+                if (at < 0 || to < 0 || to >= next.length) return;
+                next.splice(to, 0, next.splice(at, 1)[0]); haptic("SELECTION");
+                toast(dmcSave(next) ? "Category moved" : "Couldn't save the category");
+            };
+            const empty = () => {
+                const next = dmcList(), item = next.find(other => other.id === current.id);
+                if (!item) return;
+                item.channels = []; haptic("SELECTION");
+                toast(dmcSave(next) ? "Chats taken out" : "Couldn't save the category");
+            };
+            const drop = () => confirmAction("Delete category?", "The chats stay where they are. Only the category goes.", "Delete category",
+                () => { dmcSave(dmcList().filter(other => other.id !== current.id)); setEditing(null); setText(""); });
+            const swatches = el(RN.View, {key:"swatches", style:{flexDirection:"row", flexWrap:"wrap", gap:10, paddingHorizontal:16}},
+                DMC_COLORS.map(color => el(Press, {key:color, onPress:() => recolor(color), accessibilityRole:"button", accessibilityLabel:color,
+                    style:{width:34, height:34, borderRadius:17, backgroundColor:color, borderWidth:current.color === color ? 3 : 0, borderColor:"#ffffff"}})));
+            return settingsBody(ui, [
+                el(Group, {key:"back"}, actionRow(ui, "back", "Back to categories", null, () => { setEditing(null); setText(""); })),
+                el(RN.View, {key:"name", style:{gap:12}}, groupTitle("nameTitle", "Category name"),
+                    el(RN.View, {style:{paddingHorizontal:16}}, field("name", text, setText, tr("Category name"), 32)),
+                    Row ? el(Group, {key:"renameRow"}, el(Row, {key:"rename", label:tr("Rename"), icon:rowIcon(10901, "PencilIcon"), onPress:rename})) : null),
+                el(RN.View, {key:"color", style:{gap:12}}, groupTitle("colorTitle", "Color"), swatches),
+                el(RN.View, {key:"chats", style:{gap:4}}, groupTitle("chatsTitle", "Pick the chats"),
+                    channels.length ? el(Group, {key:"chatRows"}, channels.map(channel => el(Row, {key:String(channel.id),
+                        label:(current.channels.indexOf(String(channel.id)) >= 0 ? "\u2713 " : "") + dmcName(channel),
+                        onPress:() => { haptic("SELECTION"); dmcToggle(current.id, channel.id); }}))) : footnote("none", "No chats yet")),
+                footnote("how", "Tap a chat to add it to this category or take it out. A chat can only be in one category."),
+                el(Group, {key:"arrange", title:tr("Arrange")},
+                    actionRow(ui, "up", "Move up", null, () => move(-1), false, false, rowIcon(9521, "TagIcon")),
+                    actionRow(ui, "down", "Move down", null, () => move(1), false, false, rowIcon(9521, "TagIcon")),
+                    actionRow(ui, "empty", "Take all chats out", "The category stays, with no chats in it.", empty, !current.channels.length, false, rowIcon(6030, "TrashIcon"))),
+                el(Group, {key:"danger"}, actionRow(ui, "delete", "Delete category", null, drop, false, true, rowIcon(6030, "TrashIcon")))]);
+        }
+        const add = () => {
+            const done = dmcAdd(text);
+            if (done === "empty") return;
+            haptic("SELECTION");
+            if (done === "ok") { setText(""); toast("Category added"); return; }
+            toast(done === "same" ? "That category already exists" : done === "full" ? "You can have up to 20 categories." : "Couldn't save the category", bcIcon(7629, "CircleXIcon"));
+        };
+        const open = item => { haptic("SELECTION"); setEditing(item.id); setText(item.name); };
+        return settingsBody(ui, [
+            !on ? offCard("status", bcIcon(9521, "TagIcon"), "dmCategories") : null,
+            list.length ? el(Group, {key:"list", title:tr("Categories")}, list.map(item => el(Row, {key:item.id, label:item.name,
+                subLabel:pl(item.channels.length, "{n} chat", "{n} chats"), icon:rowIcon(9521, "TagIcon"), onPress:() => open(item)}))) : null,
+            el(RN.View, {key:"add", style:{gap:12}}, groupTitle("addTitle", "Add a category"),
+                el(RN.View, {style:{paddingHorizontal:16}}, field("new", text, setText, tr("Category name"), 32)),
+                Row ? el(Group, {key:"addRow"}, el(Row, {key:"add", label:tr("Add category"), icon:rowIcon(10941, "PlusLargeIcon"), onPress:add})) : null),
+            el(Group, {key:"options", title:tr("Options")},
+                switchRow(Switch, "dmCategoriesHeaders", "Show category headers", "Puts a header above each category's chats. Tap it to fold them.", rowIcon(9521, "TagIcon")),
+                switchRow(Switch, "dmCategoriesChip", "Show the category on each chat", "Writes the category name next to the chat in your DM list.", rowIcon(8069, "ChatIcon"))),
+            footnote("how", "Hold a chat in your DM list and tap Set Category. You can also pick chats here."),
+            footnote("note", "The chats of a category move together to the top of your list.")]);
+    }
+    Object.assign(featureTable, {dmCategoriesList:"dmCategories", dmCategoriesChip:"dmCategories", dmCategoriesHeaders:"dmCategories"});
+
+    // ---- dialectSlang ----
+    const DSE_LANGS = ["both", "ar", "en"], DSE_PROVIDERS = ["urban", "dictionary"], DSE_MAX = 300, DSE_TERM_MAX = 40;
+    // Dialect and slang explainer: hold a message and tap Explain slang to see what the slang and abbreviations in it mean.
+    //  - The dictionary is on the phone (DSE_DATA below): each entry has its words, whether it is clear enough to underline in chat,
+    //    its meaning in Arabic and English, and an example. Your own entries (settings) come first and always win over the built-in ones.
+    //  - The sheet lists every known term found in the message, and has a search box for any word or phrase. A word that isn't known
+    //    can be added to your own entries from there. With "Look it up online" on, a word that isn't known can also be looked up on
+    //    a public site (Urban Dictionary or dictionaryapi.dev); the word you typed is the only thing that is sent. When Arabic is
+    //    shown, the English definition is also translated with Google's free web endpoint (the one Translate messages uses).
+    //  - "Highlight slang in messages" underlines the clear terms in chat the way Text replace changes a row's text before Discord draws
+    //    it: __term__ in the displayed copy of the message. The message itself, copying it and replying are untouched. Words that are
+    //    also ordinary words (bet, cap, based, w, l, ratio) are only found from the menu, never underlined.
+    //  - Code, links, mentions and emojis are never touched. Nothing is saved or sent except your own entries and what you search online.
+    const DSE_SHEET = "BettercordDialectSlang", DSE_ENTRY_SHEET = "BettercordDialectSlangEntry";
+    const DSE_TERM_CHARS = "A-Za-z0-9_\\u0600-\\u06FF:@#/\\\\";
+    // [words (| between them), underline in chat (1) or only in the menu (0), Arabic, English, example]
+    const DSE_DATA = [
+        ["fr|fr fr|frfr", 1, "اختصار for real: بجد، فعلاً. تُكرَّر للتأكيد.", "Short for \"for real\": seriously, truly. Doubled for emphasis.", "that game was so good fr fr"],
+        ["ngl", 1, "اختصار not gonna lie: بصراحة، ما راح أكذب عليك.", "Short for \"not gonna lie\": to be honest.", "ngl I didn't expect that ending"],
+        ["tbh", 1, "اختصار to be honest: بصراحة.", "Short for \"to be honest\".", "tbh I like the old version more"],
+        ["afaik", 1, "اختصار as far as I know: على حد علمي.", "Short for \"as far as I know\".", "afaik the server is down for maintenance"],
+        ["imo", 1, "اختصار in my opinion: برأيي.", "Short for \"in my opinion\".", "imo the second one looks better"],
+        ["imho", 1, "اختصار in my humble opinion: برأيي المتواضع. غالباً يُقال بشكل مبالغ فيه أو ساخر.", "Short for \"in my humble (or honest) opinion\". Often a bit sarcastic.", "imho that's overrated"],
+        ["smh", 1, "اختصار shaking my head: هز الرأس استنكاراً أو خيبة أمل.", "Short for \"shaking my head\": disappointment or disbelief.", "he forgot the password again smh"],
+        ["idk", 1, "اختصار I don't know: ما أدري.", "Short for \"I don't know\".", "idk what to play tonight"],
+        ["idc", 1, "اختصار I don't care: ما يهمني.", "Short for \"I don't care\".", "idc which one we pick"],
+        ["idgaf", 1, "نسخة أقوى (وفيها لفظ نابي) من idc: ما أبالي أبداً.", "A stronger (rude) version of idc: I really don't care.", "idgaf what they think"],
+        ["fyi", 1, "اختصار for your information: للعلم.", "Short for \"for your information\".", "fyi the event starts at 8"],
+        ["iykyk", 1, "اختصار if you know, you know: اللي يعرف يعرف. نكتة داخلية لا يفهمها الجميع.", "Short for \"if you know, you know\": an inside joke only some people get.", "that one server meme... iykyk"],
+        ["rn", 1, "اختصار right now: هسه، حالياً.", "Short for \"right now\".", "I'm busy rn"],
+        ["irl", 1, "اختصار in real life: بالحياة الحقيقية خارج الإنترنت.", "Short for \"in real life\": outside the internet.", "we should meet irl someday"],
+        ["pov", 1, "اختصار point of view: وجهة نظر. يُستعمل كبداية ميم أو مشهد تخيّلي: \"POV: ...\".", "Short for \"point of view\". Often starts a meme or imagined scene: \"POV: ...\".", "pov: you hear the alarm on a Monday"],
+        ["no cap|nocap", 1, "يعني بدون كذب، صدق. (cap = كذب)", "Means no lie, I'm serious. (cap = a lie)", "that was the best pizza ever, no cap"],
+        ["cap", 0, "يعني كذب أو مبالغة. \"That's cap\" = هذا كذب.", "Means a lie or an exaggeration. \"That's cap\" = that's a lie.", "you finished it in one hour? cap"],
+        ["bet", 0, "تعني: تمام، اتفقنا، أو موافق. وأحياناً تحدّي: \"أثبت لي\".", "Means okay, deal, sure. Sometimes a challenge: \"prove it\".", "\"meet at 9?\" \"bet\""],
+        ["lowkey", 1, "يعني بشكل سري أو بخفة: نوعاً ما، بيني وبينك.", "Means secretly or a little: kind of, quietly.", "I lowkey want to stay home"],
+        ["highkey", 1, "عكس lowkey: بشكل واضح وصريح، كثير.", "The opposite of lowkey: openly, a lot.", "I highkey love this song"],
+        ["ratio|ratioed", 0, "يعني إن الردود على رسالة أكثر من الإعجابات عليها، فتعتبر رأياً غير محبوب. تُكتب \"ratio\" كرد ساخر.", "When replies to a message outnumber its likes, so it counts as unpopular. People reply \"ratio\" as a joke.", "bad take, ratio"],
+        ["based", 0, "يعني واثق وأصيل ولا يهمه رأي الناس. تُقال أيضاً كموافقة على رأي.", "Means confident, authentic and not caring what others think. Also used to agree with someone.", "he said what everyone thinks. based"],
+        ["w|big w|dub", 0, "W = Win: فوز أو شي حلو. \"Big W\" = إنجاز كبير.", "W = win: something good or a success. \"Big W\" = a great win.", "got the day off, W"],
+        ["l|big l|took an l", 0, "L = Loss: خسارة أو شي سيئ.", "L = loss: a failure or something bad.", "missed the bus again, big L"],
+        ["brb", 1, "اختصار be right back: راجع بسرعة.", "Short for \"be right back\".", "brb getting water"],
+        ["bbl", 1, "اختصار be back later: راجع بعدين.", "Short for \"be back later\".", "bbl, dinner time"],
+        ["gtg|g2g", 1, "اختصار got to go: لازم أروح.", "Short for \"got to go\".", "gtg, talk tomorrow"],
+        ["ttyl", 1, "اختصار talk to you later: نحجي بعدين.", "Short for \"talk to you later\".", "ttyl, bye"],
+        ["afk", 1, "اختصار away from keyboard: مو موجود قدام الجهاز مؤقتاً.", "Short for \"away from keyboard\": not here for a moment.", "afk for 5 min"],
+        ["ily", 1, "اختصار I love you: أحبك.", "Short for \"I love you\".", "ily guys"],
+        ["ilysm", 1, "اختصار I love you so much: أحبك مرة.", "Short for \"I love you so much\".", "thanks for everything, ilysm"],
+        ["omw", 1, "اختصار on my way: بالطريق.", "Short for \"on my way\".", "omw, 5 minutes"],
+        ["wyd", 1, "اختصار what are you doing: شتسوي؟", "Short for \"what are you doing?\"", "hey, wyd tonight?"],
+        ["wbu|hbu", 1, "اختصار what/how about you: وانت؟ شكو عندك؟", "Short for \"what/how about you?\"", "I'm good, hbu?"],
+        ["hmu", 1, "اختصار hit me up: كلمني أو راسلني.", "Short for \"hit me up\": contact me.", "hmu if you want to play"],
+        ["dm|dms", 0, "رسالة خاصة (Direct Message).", "A direct (private) message.", "dm me the link"],
+        ["tl;dr|tldr", 1, "اختصار too long; didn't read: طويل ولم أقرأه. يُكتب قبل ملخص قصير.", "Short for \"too long; didn't read\". Introduces a short summary.", "tldr: the update fixes the bug"],
+        ["tfw", 1, "اختصار that feeling when: ذاك الشعور لما...", "Short for \"that feeling when...\".", "tfw the code finally works"],
+        ["mfw", 1, "اختصار my face when: وجهي لما...", "Short for \"my face when...\".", "mfw I see the bill"],
+        ["ikr", 1, "اختصار I know, right: أدري، صح؟ (موافقة بحماس)", "Short for \"I know, right?\": enthusiastic agreement.", "this song is amazing. ikr!"],
+        ["icymi", 1, "اختصار in case you missed it: إذا فاتك.", "Short for \"in case you missed it\".", "icymi, the stream is tomorrow"],
+        ["nvm", 1, "اختصار never mind: لا تهتم، انسَ الموضوع.", "Short for \"never mind\".", "nvm, I found it"],
+        ["np", 0, "اختصار no problem: ولا يهمك.", "Short for \"no problem\".", "thanks! np"],
+        ["ty|tysm", 0, "اختصار thank you / thank you so much: شكراً.", "Short for \"thank you\" / \"thank you so much\".", "tysm for the help"],
+        ["thx", 0, "اختصار thanks: شكراً.", "Short for \"thanks\".", "thx!"],
+        ["pls|plz", 0, "اختصار please: من فضلك.", "Short for \"please\".", "pls help"],
+        ["ofc", 0, "اختصار of course: أكيد.", "Short for \"of course\".", "ofc I'll join"],
+        ["obv", 1, "اختصار obviously: واضح، طبعاً.", "Short for \"obviously\".", "obv he won"],
+        ["jk", 0, "اختصار just kidding: أمزح.", "Short for \"just kidding\".", "you're late. jk"],
+        ["lol", 0, "اختصار laughing out loud: أضحك (ضحك عادي).", "Short for \"laughing out loud\".", "that was funny lol"],
+        ["lmao|lmfao", 0, "ضحك قوي (فيها لفظ نابي مخفي): أموت من الضحك.", "Strong laughter (the full form is rude): laughing very hard.", "lmao what a clip"],
+        ["rofl", 1, "اختصار rolling on the floor laughing: أتمرغ من الضحك.", "Short for \"rolling on the floor laughing\".", "rofl that fail"],
+        ["omg", 0, "اختصار oh my god: يا إلهي. للدهشة.", "Short for \"oh my god\": surprise.", "omg you won!"],
+        ["oml", 1, "اختصار oh my lord / oh my life: يا إلهي. نسخة أخف.", "Short for \"oh my lord\": a lighter omg.", "oml I can't believe it"],
+        ["wtf", 1, "تعبير استنكار قوي (فيه لفظ نابي): شنو هذا؟!", "A strong (rude) \"what the f***\": shock or anger.", "wtf happened here"],
+        ["wth", 1, "نسخة مهذبة من wtf: شنو هذا بحق الله؟", "A politer wtf: \"what the heck\".", "wth is going on"],
+        ["ffs", 1, "تعبير انزعاج (فيه لفظ نابي): من أجل الله!", "An annoyed (rude) \"for f***'s sake\".", "ffs not again"],
+        ["rip", 1, "اختصار rest in peace: رحمه الله. يُقال أيضاً بسخرية عند خسارة شي.", "Short for \"rest in peace\". Also joking when something is lost.", "my phone battery, rip"],
+        ["gg|ggs", 1, "اختصار good game: لعبة حلوة. تُقال بنهاية اللعبة، وأحياناً بسخرية.", "Short for \"good game\". Said at the end of a match, sometimes sarcastically.", "gg, well played"],
+        ["wp", 1, "اختصار well played: لعب ممتاز.", "Short for \"well played\".", "wp everyone"],
+        ["ez", 1, "اختصار easy: سهل. أحياناً تُقال استفزازاً للخصم.", "Short for \"easy\". Sometimes said to taunt the other team.", "that round was ez"],
+        ["glhf", 1, "اختصار good luck, have fun: حظ سعيد واستمتع.", "Short for \"good luck, have fun\".", "glhf everyone"],
+        ["gn", 0, "اختصار good night: تصبح على خير.", "Short for \"good night\".", "gn guys"],
+        ["gm", 0, "اختصار good morning: صباح الخير.", "Short for \"good morning\".", "gm everyone"],
+        ["bruh", 1, "كلمة استغراب أو خيبة أمل أو ضحك: يا أخي!", "A word for disbelief, disappointment or laughter: \"man...\".", "bruh, you did that again"],
+        ["sus", 1, "اختصار suspicious: مشبوه. من لعبة Among Us.", "Short for \"suspicious\". Popular from Among Us.", "that move was sus"],
+        ["yeet", 1, "يعني رمي شي بقوة. تُقال أيضاً بحماس.", "Means to throw something with force. Also shouted for fun.", "yeet the box out of the window"],
+        ["vibe~|vibes~", 0, "الجو أو الإحساس العام لمكان أو شخص. \"vibing\" = مستمتع بالجو.", "The mood or feeling of a place or person. \"Vibing\" = enjoying the mood.", "this playlist has good vibes"],
+        ["slay|slaying", 1, "يعني أبدعت أو كان أداؤك رائعاً.", "Means you did great or looked amazing.", "new profile picture? slay"],
+        ["rizz", 1, "الكاريزما والقدرة على جذب الناس (خصوصاً بالمغازلة). من كلمة charisma.", "Charm and the ability to attract people (especially flirting). From \"charisma\".", "he has unspoken rizz"],
+        ["sigma", 0, "ميم عن شخصية قوية ومستقلة. تُستعمل بسخرية كثيراً.", "A meme about a strong, independent personality. Often used jokingly.", "sigma grindset"],
+        ["skibidi", 0, "كلمة بلا معنى محدد، من ميم Skibidi Toilet. تُستعمل للمزح.", "A word with no fixed meaning, from the Skibidi Toilet meme. Used as a joke.", "what the skibidi is that"],
+        ["mid~", 0, "يعني عادي أو متوسط، مو حلو. فيها ازدراء خفيف.", "Means average or mediocre, not good. A little dismissive.", "the movie was mid"],
+        ["goat", 0, "اختصار greatest of all time: الأفضل على الإطلاق.", "Short for \"greatest of all time\".", "he's the goat"],
+        ["simp", 0, "شخص يبالغ في الاهتمام بشخص يعجبه بطريقة تُحرجه. غالباً للسخرية.", "Someone who over-does attention for someone they like. Usually teasing.", "stop simping"],
+        ["stan", 0, "معجب متحمس جداً بشخص أو شي. من أغنية Stan.", "A very enthusiastic fan. From the song \"Stan\".", "I stan this band"],
+        ["salty~", 0, "منزعج أو معصّب من شي بسيط، خصوصاً بعد خسارة.", "Annoyed or bitter, often after losing.", "he's salty about the loss"],
+        ["flex~", 0, "التباهي بشي تملكه أو تقدر عليه.", "To show off something you have or can do.", "nice flex"],
+        ["drip~", 0, "ستايل ملابس أنيق وجذاب.", "Stylish, impressive clothing.", "new drip, check it out"],
+        ["cringe", 0, "شي محرج أو مزعج بشكل غير مريح.", "Something embarrassing or awkward to watch.", "that video is cringe"],
+        ["cope|coping", 0, "تبرير لتخفيف خيبة أمل، وغالباً تُقال لشخص يخادع نفسه.", "Making excuses to feel better about a letdown. Said about someone fooling themselves.", "that's just cope"],
+        ["copium", 0, "مادة خيالية يستنشقها اللي يتعزى بتفاؤل غير واقعي. (cope + opium)", "An imaginary drug of unrealistic comfort. (cope + opium)", "huffing copium"],
+        ["hopium", 0, "أمل مبالغ فيه بشي غير مرجّح.", "Over-hopeful belief in something unlikely.", "pure hopium"],
+        ["seethe", 0, "يعني يغلي من الغضب. تُقال ساخرة: \"cope and seethe\".", "Means boiling with anger. Said mockingly: \"cope and seethe\".", "cope and seethe"],
+        ["mald|malding", 0, "يعني يغضب بشدة بشكل مبالغ (كأنه يصير أصلع من العصبية).", "Means getting extremely angry (as if going bald from rage).", "he's malding rn"],
+        ["ate~|ate that|ate and left no crumbs", 0, "يعني أبدع بشكل كامل وما ترك مجالاً للنقد.", "Means someone did something perfectly, with nothing to criticize.", "her performance? she ate"],
+        ["periodt|period~", 0, "كلمة تأكيد للنهاية: هذا قراري وما فيه نقاش.", "Adds finality: that's it, no arguing.", "I'm not going, periodt"],
+        ["bffr", 1, "اختصار be for f***ing real: كن جاداً! (فيها لفظ نابي)", "Short for \"be for real\" (rude version): get serious.", "bffr, that's not true"],
+        ["deadass", 1, "يعني بجد وبدون مزح (عامية نيويورك).", "Means seriously, no joke (New York slang).", "deadass the best burger"],
+        ["bussin", 1, "يعني لذيذ جداً أو ممتاز جداً.", "Means extremely tasty or excellent.", "this food is bussin"],
+        ["sheesh", 1, "تعبير إعجاب أو دهشة.", "An exclamation of admiration or surprise.", "sheesh, nice play"],
+        ["yap|yapping|yapper", 0, "الكلام الكثير بلا فائدة. \"yapper\" = ثرثار.", "Talking a lot without saying much. \"Yapper\" = someone who talks too much.", "stop yapping"],
+        ["touch grass", 1, "نصيحة ساخرة لمن يقضي وقتاً طويلاً بالإنترنت: اطلع برا واستمتع بالطبيعة.", "A joking tip for someone too online: go outside.", "you need to touch grass"],
+        ["chronically online", 1, "شخص يقضي وقتاً طويلاً بالإنترنت فصار كلامه وتفكيره بنفس جو المنصات.", "Someone who spends so much time online that they think like the internet.", "that take is chronically online"],
+        ["npc", 0, "شخصية غير لاعبة. يُقال للشخص الذي يتصرف بشكل آلي ويكرر كلام غيره.", "Non-player character. Said about someone acting robotic or repeating others.", "he's acting like an npc"],
+        ["main character", 0, "شخص يتصرف وكأن كل شي يدور حوله. \"main character energy\".", "Someone acting like everything revolves around them. \"Main character energy\".", "she has main character energy"],
+        ["the ick|ick", 0, "شعور مفاجئ بالنفور من شخص كنت معجباً به بسبب تصرف بسيط.", "A sudden turn-off about someone you liked, caused by a small thing.", "he chewed loudly and I got the ick"],
+        ["situationship", 0, "علاقة غير محددة: أكثر من صداقة وأقل من ارتباط رسمي.", "An undefined relationship: more than friends, less than official.", "it's a situationship"],
+        ["ghosting|ghosted", 0, "قطع التواصل فجأة بدون تفسير.", "Cutting off contact suddenly without explanation.", "she ghosted me"],
+        ["spill the tea|tea~", 0, "يعني احكِ الأخبار أو الفضائح. \"tea\" = قيل وقال أو معلومات مثيرة.", "Means share the gossip. \"Tea\" = gossip or juicy information.", "spill the tea!"],
+        ["shook~", 0, "مصدوم أو متفاجئ جداً.", "Shocked or very surprised.", "I'm shook"],
+        ["snatched", 0, "يعني منظره رائع ومرتب.", "Means looking great and put-together.", "that outfit is snatched"],
+        ["no shot", 1, "يعني مستحيل، ما أصدق.", "Means no way, I don't believe it.", "no shot you did that"],
+        ["fam~", 0, "اختصار family: صديق مقرّب. تُقال للأصدقاء.", "Short for \"family\": a close friend.", "hey fam"],
+        ["bro~|bruv", 0, "أخي. تُقال للأصدقاء ولو كانوا بنات أحياناً.", "Brother. Used for friends, sometimes of any gender.", "bro what"],
+        ["ong|on god", 1, "اختصار on god: أقسم، صدق. (للتأكيد)", "Short for \"on god\": I swear, for real.", "I'm not lying, on god"],
+        ["istg", 1, "اختصار I swear to god: أقسم.", "Short for \"I swear to god\".", "istg I'll leave"],
+        ["fomo", 1, "اختصار fear of missing out: الخوف من تفويت شي ممتع.", "Short for \"fear of missing out\".", "I joined because of fomo"],
+        ["yolo", 1, "اختصار you only live once: تعيش مرة وحدة بس.", "Short for \"you only live once\".", "let's go, yolo"],
+        ["ftw", 1, "اختصار for the win: يحيا... (تأييد).", "Short for \"for the win\": hooray for...", "pizza ftw"],
+        ["fml", 1, "اختصار f*** my life: يا حظي (فيها لفظ نابي).", "Short for \"f*** my life\" (rude): my luck is terrible.", "missed the train again, fml"],
+        ["smth", 1, "اختصار something: شي.", "Short for \"something\".", "I need smth to eat"],
+        ["ppl", 1, "اختصار people: ناس.", "Short for \"people\".", "ppl are online now"],
+        ["tho", 1, "اختصار though: لكن، مع ذلك.", "Short for \"though\".", "it's fine tho"],
+        ["bc~|cuz", 0, "اختصار because: لأن.", "Short for \"because\".", "I stayed bc it was fun"],
+        ["b4", 1, "اختصار before: قبل.", "Short for \"before\".", "see you b4 the game"],
+        ["tmr|tmrw", 1, "اختصار tomorrow: بكرة.", "Short for \"tomorrow\".", "tmrw at 6"],
+        ["wya", 1, "اختصار where you at: وين انت؟", "Short for \"where you at?\"", "wya? we're waiting"],
+        ["ig~", 0, "اختصار I guess: أظن. وأحياناً Instagram.", "Short for \"I guess\". Sometimes Instagram.", "it's fine ig"],
+        ["ts~|tspmo", 0, "ts = this shit، وهي كلمة نابية تُستعمل بدل \"هذا\". tspmo = this shit pisses me off.", "ts = \"this s***\" (rude), used instead of \"this\". tspmo = \"this s*** pisses me off\".", "ts is so annoying"],
+        ["lfg", 0, "في الألعاب: looking for group: أبحث عن فريق. وأحياناً \"Let's f***ing go\" للحماس.", "In games: \"looking for group\". Sometimes \"let's f***ing go\" as a cheer.", "lfg! we won"],
+        ["vc", 0, "قناة صوتية أو محادثة صوتية (Voice Chat).", "A voice channel or voice chat.", "join vc"],
+        ["ping~|pinged~", 0, "منشن أو إشعار شخص. وبالشبكات: سرعة الاستجابة.", "To mention or notify someone. In networks: response delay.", "ping me when you're ready"],
+        ["pog|poggers|pogchamp", 0, "تعبير حماس وإعجاب من منصة Twitch.", "An expression of excitement and praise, from Twitch.", "that play was poggers"],
+        ["kek|kekw", 0, "ضحك. kekw إيموجي ضحك من Twitch.", "Laughter. KEKW is a Twitch laughing emote.", "kek that was funny"],
+        ["sadge", 0, "إيموجي حزين من Twitch.", "A sad Twitch emote.", "no more pizza. sadge"],
+        ["noob|newb", 0, "لاعب جديد أو ضعيف المستوى.", "A beginner or weak player.", "don't be a noob"],
+        ["nerf", 0, "تقليل قوة شخصية أو سلاح بتحديث اللعبة.", "To weaken a character or item in a game update.", "they nerfed my main"],
+        ["buff~", 0, "تقوية شخصية أو سلاح بتحديث اللعبة.", "To strengthen a character or item in a game update.", "the sword got buffed"],
+        ["op~", 0, "اختصار overpowered: قوي بشكل غير عادل. وفي المنتديات: original poster صاحب المنشور.", "Short for \"overpowered\". In forums: \"original poster\".", "this weapon is op"],
+        ["smurf", 0, "حساب ثانٍ للاعب محترف ليلعب ضد مبتدئين.", "A second account used by a strong player to face weaker ones.", "he's a smurf"],
+        ["carry~|carried~", 0, "يتحمل الفريق ويفوز بفضله.", "To win a game for the team by playing very well.", "you carried us"],
+        ["tilt|tilted", 0, "الانفعال أو العصبية التي تضعف اللعب بعد خسارة.", "Being emotional after losing, which makes you play worse.", "I'm tilted"],
+        ["clutch", 0, "أداء حاسم بلحظة صعبة تنقذ الموقف.", "A decisive play in a tense moment that saves the game.", "that clutch was insane"],
+        ["throw~|throwing~", 0, "تعمّد الخسارة أو التفريط بفوز مضمون.", "Losing a game you should have won, on purpose or by carelessness.", "he threw the match"],
+        ["wallah|wlh", 1, "كلمة عربية تكتب بحروف لاتينية: والله، للتأكيد.", "Arabic chat word: \"I swear by God\", used for emphasis.", "wallah it's true"],
+        ["yalla|yala", 1, "كلمة عربية: يلا، هيّا، خلينا نبدي.", "Arabic chat word: come on, let's go.", "yalla let's play"],
+        ["habibi|habibti", 1, "كلمة عربية: حبيبي أو حبيبتي. تُقال للأصدقاء أيضاً.", "Arabic word: \"my dear\" (m/f). Also said to friends.", "thanks habibi"],
+        ["inshallah|inshaallah", 1, "كلمة عربية: إن شاء الله.", "Arabic phrase: \"God willing\".", "inshallah see you tomorrow"],
+        ["mashallah|masha'allah", 1, "كلمة عربية: ما شاء الله. للإعجاب أو الدعاء ضد الحسد.", "Arabic phrase: \"as God willed\", for admiration.", "mashallah, great work"],
+        ["khalas|khallas", 1, "كلمة عربية: خلاص، انتهى، كفى.", "Arabic word: enough, finished, done.", "khalas, let's stop"],
+        ["akhi|akhy|ya akhi", 1, "كلمة عربية: أخي. تُقال للأصدقاء.", "Arabic word: \"my brother\". Said to friends.", "akhi, help me"]
+    ];
+    const dseCache = {key:null, builtin:null, all:null, inline:null, map:null};
+    function dseText(value) {
+        let raw = null;
+        try { raw = typeof value === "string" ? JSON.parse(value) : null; } catch (_) {}
+        if (!Array.isArray(raw)) return undefined;
+        const out = [], seen = new Set();
+        raw.forEach(item => {
+            if (out.length >= DSE_MAX || !item || typeof item !== "object") return;
+            const term = typeof item.term === "string" ? item.term.replace(/\s+/g, " ").trim().slice(0, DSE_TERM_MAX) : "";
+            const ar = typeof item.ar === "string" ? item.ar.trim().slice(0, 400) : "", en = typeof item.en === "string" ? item.en.trim().slice(0, 400) : "";
+            const key = term.toLowerCase();
+            if (!term || !(ar || en) || seen.has(key)) return;
+            seen.add(key);
+            let id = typeof item.id === "string" && /^[a-z0-9]{4,12}$/.test(item.id) ? item.id : "";
+            while (!id || out.some(entry => entry.id === id)) id = Math.random().toString(36).slice(2, 8);
+            out.push({id, term, ar, en, ex:typeof item.ex === "string" ? item.ex.trim().slice(0, 240) : ""});
+        });
+        return JSON.stringify(out);
+    }
+    const dseCustomCache = {text:null, list:[]};
+    function dseCustom() {
+        if (dseCustomCache.text === settings.dialectSlangCustom) return dseCustomCache.list;
+        let list = [];
+        try { const parsed = JSON.parse(settings.dialectSlangCustom); if (Array.isArray(parsed)) list = parsed; } catch (_) {}
+        dseCustomCache.text = settings.dialectSlangCustom; dseCustomCache.list = list;
+        return list;
+    }
+    function dseSaveCustom(list) { return setSetting("dialectSlangCustom", JSON.stringify(list)); }
+    function dseEscape(text) { return text.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&"); }
+    // Every entry (yours first), the table from a word to its entry, and the two patterns that find words in a message.
+    function dseIndex() {
+        const key = String(settings.dialectSlangCustom);
+        if (dseCache.key === key && dseCache.all) return dseCache;
+        if (!dseCache.builtin) dseCache.builtin = DSE_DATA.map(row => {
+            const raw = row[0].split("|");
+            return {terms:raw.map(term => term.replace(/~$/, "")), weak:new Set(raw.filter(term => /~$/.test(term)).map(term => term.slice(0, -1))), inline:row[1] === 1, ar:row[2], en:row[3], ex:row[4], custom:false};
+        });
+        const custom = dseCustom().map(item => ({id:item.id, terms:[item.term], weak:new Set(), inline:true, ar:item.ar, en:item.en, ex:item.ex, custom:true}));
+        const all = custom.concat(dseCache.builtin), map = new Map();
+        all.forEach(entry => entry.terms.forEach(term => { const low = term.toLowerCase(); if (!map.has(low)) map.set(low, entry); }));
+        const pattern = inlineOnly => {
+            const words = [];
+            all.forEach(entry => { if (!inlineOnly || entry.inline) entry.terms.forEach(term => { if (!entry.weak.has(term)) words.push(term); }); });
+            const unique = Array.from(new Set(words.map(word => word.toLowerCase()))).sort((a, b) => b.length - a.length);
+            if (!unique.length) return null;
+            return new RegExp("(^|[^" + DSE_TERM_CHARS + "])(" + unique.map(word => dseEscape(word).replace(/ /g, "\\s+")).join("|") + ")(?=$|[^" + DSE_TERM_CHARS + "])", "gi");
+        };
+        dseCache.key = key; dseCache.all = all; dseCache.map = map; dseCache.find = pattern(false); dseCache.inline = pattern(true);
+        return dseCache;
+    }
+    // The text with code, links, mentions and emojis cut out: [piece, isText] in order.
+    const DSE_SKIP = /(```[\s\S]*?```|`[^`\n]+`|<[^>\s]+>|https?:\/\/\S+)/;
+    // Every known term in a text, once each, in the order they appear: [{entry, word}].
+    function dseFind(text) {
+        const index = dseIndex(), out = [], seen = new Set();
+        if (!index.find || typeof text !== "string") return out;
+        text.split(DSE_SKIP).forEach((piece, i) => {
+            if (i % 2 || !piece) return;
+            index.find.lastIndex = 0;
+            let hit;
+            while ((hit = index.find.exec(piece))) {
+                const entry = index.map.get(hit[2].toLowerCase().replace(/\s+/g, " "));
+                if (entry && !seen.has(entry)) { seen.add(entry); out.push({entry, word:hit[2].replace(/\s+/g, " ")}); }
+                if (hit[0].length === 0) index.find.lastIndex++;
+            }
+        });
+        return out;
+    }
+    // A word marked with ~ in the data is a normal word too (ate, tea, flex): it is found by search, but never picked out of a message.
+    // Search by word: the exact word first, then words that start with it, then words or English meanings that contain it.
+    function dseSearch(query) {
+        const low = query.trim().toLowerCase().replace(/\s+/g, " "), index = dseIndex(), out = [];
+        if (!low) return out;
+        const add = (entry, rank) => { if (!out.some(item => item.entry === entry)) out.push({entry, word:entry.terms[0], rank}); };
+        index.all.forEach(entry => { if (entry.terms.some(term => term.toLowerCase() === low)) add(entry, 0); });
+        index.all.forEach(entry => { if (entry.terms.some(term => term.toLowerCase().indexOf(low) === 0)) add(entry, 1); });
+        index.all.forEach(entry => { if (entry.terms.some(term => term.toLowerCase().indexOf(low) >= 0) || low.length > 3 && (entry.en.toLowerCase().indexOf(low) >= 0 || entry.ar.indexOf(low) >= 0)) add(entry, 2); });
+        return out.slice(0, 25);
+    }
+    // The text with the clear terms underlined (__term__), for the chat row. The same text back when there is nothing to underline.
+    function dseUnderline(text) {
+        const index = dseIndex();
+        if (!index.inline || typeof text !== "string" || text.length < 2) return text;
+        const parts = text.split(DSE_SKIP);
+        let changed = false;
+        for (let i = 0; i < parts.length; i += 2) {
+            index.inline.lastIndex = 0;
+            const next = parts[i].replace(index.inline, (all, before, word) => "" + before + "__" + word + "__");
+            if (next !== parts[i]) { parts[i] = next; changed = true; }
+        }
+        return changed ? parts.join("") : text;
+    }
+    const dseRows = new WeakMap();
+    function dseRow(row) {
+        if (!row || row.rowType !== 1 || !row.message || !enabled("dialectSlang") || !settings.dialectSlangInline) return row;
+        const stamp = settings.dialectSlangCustom, hit = dseRows.get(row);
+        if (hit && hit.stamp === stamp) return hit.row;
+        let message = row.message;
+        try {
+            if (typeof message.content === "string" && message.content) {
+                const content = dseUnderline(message.content);
+                if (content !== message.content) message = copyWith(message, "content", content);
+            }
+        } catch (_) { message = row.message; }
+        const out = message === row.message ? row : copyWith(row, "message", message);
+        dseRows.set(row, {stamp, row:out});
+        return out;
+    }
+    function dseSheetRow(orig, self, args) {
+        const tree = orig.apply(self, args), props = args[0], message = props && props.message;
+        if (!enabled("dialectSlang") || !React || !tree || !message || !message.id) return tree;
+        if (message.type !== 0 && message.type !== 19 || typeof message.content !== "string" || !message.content.trim()) return tree;
+        return sheetAddRow(tree, props, "bettercord-dialect-slang", tr("Explain slang"), bcIcon(10505, "LanguageIcon"), () => dseOpen(message.content));
+    }
+    function dseOpen(text) {
+        const ui = reviewUI();
+        if (!enabled("dialectSlang") || !React || !RN || typeof ui.showSheet !== "function") return;
+        try { ui.showSheet({key:DSE_SHEET, content:el(DialectSlangSheet, {text:typeof text === "string" ? text : ""}), stackingBehavior:"stack"}); } catch (_) {}
+    }
+    function dseOpenEntry(id, term) {
+        const ui = reviewUI();
+        if (!enabled("dialectSlang") || !React || !RN || typeof ui.showSheet !== "function") return;
+        try { ui.showSheet({key:DSE_ENTRY_SHEET, content:el(DialectSlangEntrySheet, {id, term:term || ""}), stackingBehavior:"stack"}); } catch (_) {}
+    }
+    // One online answer for a word: {definition, example, source, ar} or null when the site has nothing. Kept until Discord restarts.
+    const dseOnlineCache = new Map();
+    function dseClean(text, max) { return String(text || "").replace(/[\[\]]/g, "").replace(/\s+/g, " ").trim().slice(0, max); }
+    async function dseOnline(term) {
+        const provider = settings.dialectSlangProvider, key = provider + "\u0000" + term.toLowerCase();
+        if (dseOnlineCache.has(key)) return dseOnlineCache.get(key);
+        let result = null;
+        try {
+            if (provider === "dictionary") {
+                if (/\s/.test(term.trim())) return null;
+                const data = await atoFetchJson("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(term.trim()), {method:"GET", headers:{accept:"application/json"}});
+                const meaning = Array.isArray(data) && data[0] && Array.isArray(data[0].meanings) ? data[0].meanings[0] : null;
+                const def = meaning && Array.isArray(meaning.definitions) ? meaning.definitions[0] : null;
+                if (def && def.definition) result = {definition:dseClean(def.definition, 400), example:dseClean(def.example, 240), source:"dictionaryapi.dev", ar:""};
+            } else {
+                const data = await atoFetchJson("https://api.urbandictionary.com/v0/define?term=" + encodeURIComponent(term.trim()), {method:"GET", headers:{accept:"application/json"}});
+                const list = data && Array.isArray(data.list) ? data.list.slice(0, 5) : [];
+                list.sort((a, b) => ((b.thumbs_up || 0) - (b.thumbs_down || 0)) - ((a.thumbs_up || 0) - (a.thumbs_down || 0)));
+                if (list[0] && list[0].definition) result = {definition:dseClean(list[0].definition, 400), example:dseClean(list[0].example, 240), source:"Urban Dictionary", ar:""};
+            }
+        } catch (error) {
+            if (!(error && error.message === "HTTP 404")) throw error;
+            result = null;
+        }
+        // Arabic: the English definition through the free web translation. If it fails, the English is still shown.
+        if (result && settings.dialectSlangLanguage !== "en") {
+            try {
+                const answer = await translateRequest([escapeTranslate(result.definition)], "ar", 0);
+                if (answer && answer[0] && typeof answer[0].text === "string") result.ar = atoDecode(answer[0].text).trim();
+            } catch (_) {}
+        }
+        dseOnlineCache.set(key, result);
+        return result;
+    }
+    function dseCard(Text, key, title, lines, example, note) {
+        const line = (k, text, variant, color) => Text ? el(Text, {key:k, variant, color}, text) : el(RN.Text, {key:k, style:{color:color === "text-muted" ? "#949ba4" : "#dbdee1", fontSize:variant === "text-md/semibold" ? 16 : 14, fontWeight:variant === "text-md/semibold" ? "600" : "400"}}, text);
+        return el(RN.View, {key, style:{padding:12, borderRadius:12, gap:6, backgroundColor:"#4e50584d"}},
+            line("title", title, "text-md/semibold", "text-default"),
+            note ? line("note", note, "text-xs/medium", "text-muted") : null,
+            lines.map((text, i) => line("l" + i, text, "text-sm/medium", "text-default")),
+            example ? line("example", tr("Example:") + " " + example, "text-sm/medium", "text-muted") : null);
+    }
+    function dseEntryCard(Text, item) {
+        const mode = settings.dialectSlangLanguage, entry = item.entry, lines = [];
+        if (mode !== "en" && entry.ar) lines.push(entry.ar);
+        if (mode !== "ar" && entry.en) lines.push(entry.en);
+        const others = entry.terms.filter(term => term.toLowerCase() !== item.word.toLowerCase());
+        const note = (entry.custom ? tr("Your entry") : "") + (entry.custom && others.length ? " · " : "") + (others.length ? tr("Also:") + " " + others.join(", ") : "");
+        return dseCard(Text, entry.terms.join("|") + item.word, item.word, lines, entry.ex, note || undefined);
+    }
+    function DialectSlangSheet(props) {
+        ["", "Language", "Custom", "Online", "Provider"].forEach(part => useSettings("dialectSlang" + part));
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Text = inspectedExport(5919, "Text");
+        const [search, setSearch] = React.useState(""), [online, setOnline] = React.useState(null);
+        if (!React || !RN) return null;
+        const close = () => hideReviewSheet(ui, DSE_SHEET), needle = search.trim();
+        const items = needle ? dseSearch(needle) : dseFind(props.text);
+        const lookup = () => {
+            if (!needle) return;
+            haptic("SELECTION");
+            const term = needle;
+            setOnline({term, status:"loading"});
+            dseOnline(term).then(result => setOnline({term, status:result ? "done" : "none", result}), () => setOnline({term, status:"error"}));
+        };
+        const header = ui.Header ? el(ui.Header, {title:tr("Explain slang"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        const showOnline = online && online.term === needle ? online : null;
+        const onlineCard = showOnline && showOnline.status === "done" ? dseCard(Text, "online", showOnline.term,
+            (settings.dialectSlangLanguage !== "en" && showOnline.result.ar ? [showOnline.result.ar] : []).concat(settings.dialectSlangLanguage !== "ar" || !showOnline.result.ar ? [showOnline.result.definition] : []),
+            showOnline.result.example, tr("Online: {source}. Not checked by anyone here.", {source:showOnline.result.source})) : null;
+        const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:12}},
+            rtrField(ui, "search", search, text => { setSearch(text); setOnline(null); }, tr("Look up a word or phrase"), 60),
+            items.length ? el(RN.View, {key:"cards", style:{gap:10}}, items.map(item => dseEntryCard(Text, item))) :
+                footnote("none", needle ? "Not in the dictionary." : props.text ? "No known slang was found in this message. Type a word above to look it up." : "Type a word above to look it up."),
+            Row && settings.dialectSlangOnline && needle ? el(Group, {key:"online"}, el(Row, {key:"onlineRow", label:tr("Look it up online"), subLabel:tr("Sends only the word you typed."), icon:rowIcon(8163, "GlobeEarthIcon"),
+                disabled:!!showOnline && showOnline.status === "loading", onPress:lookup})) : null,
+            showOnline && showOnline.status === "loading" ? footnote("loading", "Looking it up…") : null,
+            showOnline && showOnline.status === "none" ? footnote("noOnline", "The site has nothing for this word.") : null,
+            showOnline && showOnline.status === "error" ? footnote("onlineError", "Couldn't reach the site. Check your connection.") : null,
+            onlineCard,
+            needle && !items.length && Row ? el(Group, {key:"add"}, el(Row, {key:"addRow", label:tr("Add to my entries"), subLabel:tr("Save your own meaning for this word."), icon:rowIcon(10941, "PlusLargeIcon"),
+                onPress:() => { haptic("SELECTION"); dseOpenEntry(null, needle); }})) : null,
+            !settings.dialectSlangOnline && needle ? footnote("onlineOff", "Turn on \"Look it up online\" in the settings to search words that are not here.") : null);
+        return serverEditScroll(ui, header, content);
+    }
+    function DialectSlangEntrySheet(props) {
+        useSettings("dialectSlang");
+        useSettings("dialectSlangCustom");
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const old = props.id ? dseCustom().find(item => item.id === props.id) || null : null;
+        const [entry, setEntry] = React.useState(() => old ? Object.assign({}, old) : {id:"", term:props.term || "", ar:"", en:"", ex:""});
+        if (!React || !RN) return null;
+        const close = () => hideReviewSheet(ui, DSE_ENTRY_SHEET), set = patch => setEntry(Object.assign({}, entry, patch));
+        const term = entry.term.replace(/\s+/g, " ").trim();
+        const taken = !!term && dseCustom().some(item => item.id !== entry.id && item.term.toLowerCase() === term.toLowerCase());
+        const ready = !!term && !!(entry.ar.trim() || entry.en.trim()) && !taken;
+        const save = () => {
+            if (!ready) return;
+            haptic("SELECTION");
+            const list = dseCustom().slice(), next = Object.assign({}, entry, {term}), at = next.id ? list.findIndex(item => item.id === next.id) : -1;
+            if (at >= 0) list[at] = next;
+            else if (list.length >= DSE_MAX) { reviewToast(ui, "You can have up to 300 entries.", bcIcon(7629, "CircleXIcon")); return; }
+            else list.push(Object.assign(next, {id:Math.random().toString(36).slice(2, 8)}));
+            reviewToast(ui, dseSaveCustom(list) ? "Entry saved" : "Couldn't save the entry", bcIcon(7930, "CircleCheckIcon"));
+            close();
+        };
+        const remove = () => { haptic("IMPACT_LIGHT"); dseSaveCustom(dseCustom().filter(item => item.id !== entry.id)); close(); };
+        const header = ui.Header ? el(ui.Header, {title:tr(old ? "Edit entry" : "New entry"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:12}},
+            rtrField(ui, "term", entry.term, value => set({term:value}), tr("The word or phrase"), DSE_TERM_MAX),
+            taken ? footnote("taken", "You already have an entry for this word.") : null,
+            rtrField(ui, "ar", entry.ar, value => set({ar:value}), tr("Meaning in Arabic"), 400),
+            rtrField(ui, "en", entry.en, value => set({en:value}), tr("Meaning in English"), 400),
+            rtrField(ui, "ex", entry.ex, value => set({ex:value}), tr("Example (optional)"), 240),
+            footnote("note", "Your entries are underlined in chat too when highlighting is on, and they win over the built-in ones."),
+            Row ? el(Group, {key:"actions"}, el(Row, {key:"save", label:tr("Save"), icon:rowIcon(7930, "CircleCheckIcon"), disabled:!ready, onPress:save}),
+                old ? el(Row, {key:"remove", label:tr("Delete entry"), icon:rowIcon(6030, "TrashIcon"), variant:"danger", onPress:remove}) : null) : null);
+        return serverEditScroll(ui, header, content);
+    }
+    function dseImport() {
+        const ui = reviewUI(), clip = ui.clipboard || RN && RN.Clipboard;
+        if (!clip || typeof clip.getString !== "function") return;
+        Promise.resolve().then(() => clip.getString()).then(text => {
+            const parsed = typeof text === "string" ? dseText(text.trim()) : undefined, add = parsed ? JSON.parse(parsed) : [];
+            if (!add.length) { showProblem("Couldn't import", tr("Your clipboard has no entries. Copy some first.")); return; }
+            const list = dseCustom().slice(), terms = new Set(list.map(item => item.term.toLowerCase()));
+            let added = 0;
+            add.forEach(item => { if (list.length >= DSE_MAX || terms.has(item.term.toLowerCase())) return; terms.add(item.term.toLowerCase()); list.push(item); added += 1; });
+            if (!added) { showProblem("Couldn't import", tr("Those entries are already here.")); return; }
+            dseSaveCustom(list);
+            reviewToast(ui, "Entries imported", bcIcon(7930, "CircleCheckIcon"));
+        }).catch(() => showProblem("Couldn't import", tr("Your clipboard has no entries. Copy some first.")));
+    }
+    function dseExport() {
+        const ui = reviewUI(), clip = ui.clipboard || RN && RN.Clipboard;
+        try { clip.setString(JSON.stringify(dseCustom(), null, 2)); } catch (_) { return; }
+        reviewToast(ui, "Entries copied", bcIcon(7930, "CircleCheckIcon"));
+    }
+    function DialectSlangSettings() {
+        ["", "Inline", "Language", "Online", "Provider", "Custom"].forEach(part => useSettings("dialectSlang" + part));
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("dialectSlang"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow, list = dseCustom();
+        const rows = Row ? list.map(item => el(Row, {key:item.id, label:item.term, subLabel:(item.ar || item.en).slice(0, 70), icon:rowIcon(10505, "LanguageIcon"), onPress:() => { haptic("SELECTION"); dseOpenEntry(item.id); }})) : [];
+        return settingsBody(ui, [
+            !on ? offCard("status", bcIcon(10505, "LanguageIcon"), "dialectSlang") : null,
+            Switch ? el(Group, {key:"inline", title:tr("Where it shows")}, switchRow(Switch, "dialectSlangInline", "Highlight slang in messages", "Underline known slang and abbreviations in chat. With it off, slang is explained only from the message menu.")) : null,
+            footnote("inlineNote", "Only clear terms like ngl, tbh or iykyk are underlined. Words that are also normal words, like bet, cap, based, W and L, are explained from the menu only. Messages already on screen change when you reopen the chat."),
+            radioGroup(ui, "language", "Explanation language", "dialectSlangLanguage", on, [["both", "Arabic and English", undefined, rowIcon(10505, "LanguageIcon")], ["ar", "Arabic", undefined, rowIcon(10505, "LanguageIcon")], ["en", "English", undefined, rowIcon(10505, "LanguageIcon")]]),
+            Switch ? el(Group, {key:"online", title:tr("Look it up online")}, switchRow(Switch, "dialectSlangOnline", "Look it up online", "For a word that is not in the dictionary, show a \"Look it up online\" button in the sheet.")) : null,
+            settings.dialectSlangOnline ? radioGroup(ui, "provider", "Online source", "dialectSlangProvider", on, [["urban", "Urban Dictionary", "Best for slang. Written by its users, so it can be rude or wrong.", rowIcon(8163, "GlobeEarthIcon")],
+                ["dictionary", "dictionaryapi.dev", "Plain English dictionary. One word at a time.", rowIcon(8163, "GlobeEarthIcon")]]) : null,
+            settings.dialectSlangOnline ? footnote("onlineNote", "Only the word you typed is sent, and only when you tap the button. With Arabic on, the English meaning is also sent to Google's free translation to get an Arabic one.") : null,
+            Row ? el(Group, {key:"lookup"}, el(Row, {key:"lookupRow", label:tr("Look up a word"), subLabel:tr("Open the lookup without a message."), icon:rowIcon(10505, "LanguageIcon"), disabled:!on, onPress:() => { haptic("SELECTION"); dseOpen(""); }})) : null,
+            rows.length ? el(Group, {key:"entries", title:tr("My entries")}, rows) : footnote("none", "No entries yet. Add your own slang or dialect words with their meaning."),
+            Row ? el(Group, {key:"actions"}, el(Row, {key:"add", label:tr("Add entry"), icon:rowIcon(10941, "PlusLargeIcon"), disabled:!on || list.length >= DSE_MAX, onPress:() => { haptic("SELECTION"); dseOpenEntry(null, ""); }}),
+                el(Row, {key:"import", label:tr("Import from clipboard"), subLabel:tr("Entries copied from here, as a backup or from a friend."), icon:rowIcon(6023, "CopyIcon"), disabled:!on, onPress:dseImport}),
+                list.length ? el(Row, {key:"export", label:tr("Copy my entries"), icon:rowIcon(6023, "CopyIcon"), onPress:dseExport}) : null) : null,
+            footnote("how", "Hold a message and tap Explain slang. The dictionary is on your phone and works without internet.")]);
+    }
+    Object.assign(featureTable, {dialectSlangInline:"dialectSlang", dialectSlangLanguage:"dialectSlang", dialectSlangOnline:"dialectSlang", dialectSlangProvider:"dialectSlang", dialectSlangCustom:"dialectSlang"});
+
+    // ---- requestFilter ----
+    const RF_ACTIONS_EARLY = ["notify", "decline"];
+    // Request filter: checks each friend request you get against rules you choose (no mutual servers, too few of them, a new account,
+    // no mutual friends) and either only tells you, or declines it, the same as pressing Decline. It runs only while Discord is open,
+    // and only on requests that come in while it's on, or ones you check yourself with "Check waiting requests". Test mode is on at
+    // first: it says what it would decline and declines nothing. The account's age comes from its ID (no request needed); servers and
+    // friends in common come from the same profile request Discord makes when you open a profile. When that fails, the rule it needed
+    // is skipped and nothing is declined for it. Every filtered request is kept in a log of the last 100.
+    const RF_ACTIONS = ["notify", "decline"], RF_LOG_MAX = 100, RF_SHEET = "BettercordRequestFilterLog";
+    const RF_KINDS = ["declined", "would", "flagged", "skipped", "failed"];
+    const rf = {dispatcher:null, subscribed:false, busy:new Set(), done:new Map(), cache:{text:null, list:[]}};
+    // The log is stored as text: [{id, name, why:[codes], kind, at}], newest first. A code is "servers:0", "fewservers:2:3" (has 2, needs 3),
+    // "age:4:30" (4 days old, needs 30), "friends:0" or "unchecked:0".
+    function rfText(value) {
+        let raw = null;
+        try { raw = typeof value === "string" ? JSON.parse(value) : null; } catch (_) {}
+        if (!Array.isArray(raw)) return undefined;
+        const out = [];
+        raw.forEach(item => {
+            if (out.length >= RF_LOG_MAX || !item || typeof item !== "object" || typeof item.id !== "string" || !/^\d{15,25}$/.test(item.id)) return;
+            if (RF_KINDS.indexOf(item.kind) < 0 || typeof item.at !== "number" || !isFinite(item.at)) return;
+            const why = Array.isArray(item.why) ? item.why.filter(code => typeof code === "string" && /^[a-z]+:\d{1,7}(:\d{1,7})?$/.test(code)).slice(0, 6) : [];
+            out.push({id:item.id, name:typeof item.name === "string" ? item.name.slice(0, 64) : "", why, kind:item.kind, at:Math.floor(item.at)});
+        });
+        return JSON.stringify(out);
+    }
+    function rfLog() {
+        if (rf.cache.text === settings.requestFilterLog) return rf.cache.list;
+        let list = [];
+        try { const parsed = JSON.parse(settings.requestFilterLog); if (Array.isArray(parsed)) list = parsed; } catch (_) {}
+        rf.cache.text = settings.requestFilterLog; rf.cache.list = list;
+        return list;
+    }
+    function rfAdd(entry) { setSetting("requestFilterLog", JSON.stringify([entry].concat(rfLog()).slice(0, RF_LOG_MAX))); }
+    function rfWhy(code) {
+        const part = String(code).split(":"), n = Number(part[1]), m = Number(part[2]);
+        switch (part[0]) {
+            case "servers": return tr("No mutual servers");
+            case "fewservers": return tr("{n} mutual servers, you asked for {m}", {n, m});
+            case "age": return tr("Account is {n} days old, you asked for {m}", {n, m});
+            case "friends": return tr("No mutual friends");
+            default: return tr("Couldn't check mutual servers or friends");
+        }
+    }
+    const RF_KIND_LABEL = {declined:"Declined", would:"Would decline (test mode)", flagged:"Matched, left for you", skipped:"Not checked", failed:"Couldn't decline"};
+    // The account's age in whole days, from when its ID was made, or null.
+    function rfAgeDays(id) {
+        try {
+            const made = Number((BigInt(id) >> BigInt(22)) + BigInt(1420070400000));
+            return made > 0 && made <= Date.now() ? Math.floor((Date.now() - made) / 86400000) : null;
+        } catch (_) { return null; }
+    }
+    // Servers and friends in common, or nulls when Discord doesn't say.
+    function rfProfile(userId) {
+        const http = inspectedExport(1285, "HTTP");
+        if (!http || typeof http.get !== "function") return Promise.resolve({servers:null, friends:null});
+        return Promise.resolve().then(() => http.get({url:"/users/" + userId + "/profile", query:{with_mutual_guilds:true, with_mutual_friends_count:true}})).then(response => {
+            const body = response && response.body || {};
+            return {servers:Array.isArray(body.mutual_guilds) ? body.mutual_guilds.length : null, friends:typeof body.mutual_friends_count === "number" ? body.mutual_friends_count : null};
+        }, () => ({servers:null, friends:null}));
+    }
+    function rfNeedsProfile() { return !!(settings.requestFilterNoMutualServers || settings.requestFilterMinMutual > 0 || settings.requestFilterNoMutualFriends); }
+    function rfAnyRule() { return rfNeedsProfile() || settings.requestFilterMinAge > 0; }
+    // The codes of every rule this request breaks, and whether a rule couldn't be checked.
+    function rfEvaluate(userId) {
+        const why = [];
+        const days = settings.requestFilterMinAge > 0 ? rfAgeDays(userId) : null;
+        if (days !== null && days < settings.requestFilterMinAge) why.push("age:" + days + ":" + settings.requestFilterMinAge);
+        if (!rfNeedsProfile()) return Promise.resolve({why, unknown:false});
+        return rfProfile(userId).then(profile => {
+            let unknown = false;
+            if (settings.requestFilterNoMutualServers || settings.requestFilterMinMutual > 0) {
+                if (profile.servers === null) unknown = true;
+                else {
+                    if (settings.requestFilterNoMutualServers && profile.servers === 0) why.push("servers:0");
+                    else if (settings.requestFilterMinMutual > 0 && profile.servers < settings.requestFilterMinMutual) why.push("fewservers:" + profile.servers + ":" + settings.requestFilterMinMutual);
+                }
+            }
+            if (settings.requestFilterNoMutualFriends) {
+                if (profile.friends === null) unknown = true;
+                else if (profile.friends === 0) why.push("friends:0");
+            }
+            return {why, unknown};
+        });
+    }
+    function rfStillWaiting(userId) {
+        const store = inspectedExport(5248, "default");
+        try { return !!store && store.getRelationshipType(userId) === 3; } catch (_) { return false; }
+    }
+    function rfName(userId, user) {
+        let found = user;
+        try { found = found || userStore && userStore.getUser(userId); } catch (_) {}
+        return found && (found.globalName || found.username) || userId;
+    }
+    function rfDecline(userId) {
+        const actions = inspectedExport(8137, "default"), http = inspectedExport(1285, "HTTP");
+        if (actions && typeof actions.removeRelationship === "function") return Promise.resolve(actions.removeRelationship(userId, {location:"Request Filter"}));
+        if (http && typeof http.del === "function") return Promise.resolve(http.del({url:"/users/@me/relationships/" + userId}));
+        return Promise.reject(new Error("unavailable"));
+    }
+    // One request: judged once, whatever happens, and acted on only while it is still waiting and the plugin is still on.
+    function rfProcess(userId, user) {
+        if (!enabled("requestFilter") || !rfAnyRule() || rf.busy.has(userId)) return Promise.resolve();
+        const last = rf.done.get(userId);
+        if (last && Date.now() - last < 600000) return Promise.resolve();
+        rf.busy.add(userId);
+        const ui = reviewUI(), name = rfName(userId, user), icon = bcIcon(7629, "CircleXIcon");
+        return rfEvaluate(userId).then(result => {
+            if (!enabled("requestFilter") || !rfStillWaiting(userId)) return;
+            rf.done.set(userId, Date.now());
+            const at = Date.now();
+            if (!result.why.length) {
+                if (result.unknown) rfAdd({id:userId, name, why:["unchecked:0"], kind:"skipped", at});
+                return;
+            }
+            if (settings.requestFilterAction !== "decline") {
+                rfAdd({id:userId, name, why:result.why, kind:"flagged", at});
+                reviewToast(ui, tr("Friend request from {name} matches your filter", {name}), icon);
+                return;
+            }
+            if (settings.requestFilterDryRun) {
+                rfAdd({id:userId, name, why:result.why, kind:"would", at});
+                reviewToast(ui, tr("Test mode: would decline {name}", {name}), icon);
+                return;
+            }
+            return rfDecline(userId).then(() => {
+                rfAdd({id:userId, name, why:result.why, kind:"declined", at});
+                reviewToast(ui, tr("Declined a friend request from {name}", {name}), icon);
+            }, () => {
+                rfAdd({id:userId, name, why:result.why, kind:"failed", at});
+                reviewToast(ui, tr("Couldn't decline {name}", {name}), icon);
+            });
+        }).catch(() => {}).then(() => { rf.busy.delete(userId); });
+    }
+    function rfOnEvent(event) {
+        const rel = event && event.relationship;
+        if (!rel || rel.type !== 3 || typeof rel.id !== "string" || !enabled("requestFilter")) return;
+        later(() => { rfProcess(rel.id, rel.user); }, 1500);
+    }
+    // Listens while the plugin is on, and stops listening when it is turned off.
+    function rfSync() {
+        const d = rf.dispatcher;
+        if (!d) return;
+        const on = enabled("requestFilter");
+        if (on && !rf.subscribed) { d.subscribe("RELATIONSHIP_ADD", rfOnEvent); rf.subscribed = true; }
+        else if (!on && rf.subscribed) {
+            try { if (typeof d.unsubscribe === "function") d.unsubscribe("RELATIONSHIP_ADD", rfOnEvent); } catch (_) {}
+            rf.subscribed = false; rf.busy.clear();
+        }
+    }
+    function rfInit(d) {
+        if (rf.dispatcher || !d || typeof d.subscribe !== "function") return;
+        rf.dispatcher = d;
+        rfSync();
+    }
+    // The requests waiting for you now, checked one after another.
+    function rfWaiting() {
+        const store = inspectedExport(5248, "default");
+        let all = null;
+        try { all = store && (typeof store.getMutableRelationships === "function" ? store.getMutableRelationships() : store.getRelationships()); } catch (_) {}
+        const ids = [];
+        if (all instanceof Map) all.forEach((type, id) => { if (type === 3) ids.push(String(id)); });
+        else if (all && typeof all === "object") Object.keys(all).forEach(id => { if (all[id] === 3) ids.push(id); });
+        return ids;
+    }
+    function rfScan() {
+        const ui = reviewUI(), ids = rfWaiting().slice(0, 50);
+        if (!enabled("requestFilter") || !rfAnyRule()) { reviewToast(ui, "Turn on a rule first.", bcIcon(7629, "CircleXIcon")); return; }
+        if (!ids.length) { reviewToast(ui, "No friend requests are waiting.", bcIcon(7930, "CircleCheckIcon")); return; }
+        reviewToast(ui, tr("Checking {n} friend requests…", {n:ids.length}), bcIcon(7930, "CircleCheckIcon"));
+        ids.forEach((id, index) => later(() => { rf.done.delete(id); rfProcess(id, null); }, index * 900));
+    }
+    function rfScanAsk() {
+        if (settings.requestFilterAction === "decline" && !settings.requestFilterDryRun) {
+            confirmAction("Check waiting requests?", "Requests that break your rules will be declined now.", "Check", rfScan);
+            return;
+        }
+        rfScan();
+    }
+    function rfOpenLog() {
+        const ui = reviewUI();
+        if (!React || !RN || typeof ui.showSheet !== "function") return;
+        try { ui.showSheet({key:RF_SHEET, content:el(RequestFilterLogSheet, {}), stackingBehavior:"stack"}); } catch (_) {}
+    }
+    function RequestFilterLogSheet() {
+        useSettings("requestFilterLog");
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        if (!React || !RN) return null;
+        const close = () => hideReviewSheet(ui, RF_SHEET), list = rfLog();
+        const header = ui.Header ? el(ui.Header, {title:tr("Filtered requests"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        const rows = Row ? list.map((item, index) => el(Row, {key:item.id + ":" + item.at + ":" + index, label:item.name || item.id,
+            subLabel:tr(RF_KIND_LABEL[item.kind] || "Not checked") + "\n" + item.why.map(rfWhy).join(" · ") + "\n" + new Date(item.at).toLocaleString() + " · " + item.id,
+            icon:rowIcon(6008, "FriendsIcon"), onPress:() => { haptic("SELECTION"); roleCopy(item.id, "ID copied"); }})) : [];
+        const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:12}},
+            rows.length ? el(Group, {key:"log"}, rows) : footnote("none", "Nothing has been filtered yet."),
+            footnote("copy", "Tap a row to copy the person's ID. The last 100 are kept."),
+            Row && list.length ? el(Group, {key:"clear"}, el(Row, {key:"clearRow", label:tr("Clear the log"), icon:rowIcon(6030, "TrashIcon"), variant:"danger", onPress:() => { haptic("IMPACT_LIGHT"); setSetting("requestFilterLog", "[]"); }})) : null);
+        return serverEditScroll(ui, header, content);
+    }
+    function RequestFilterSettings() {
+        useSettings("requestFilter");
+        useSettings("requestFilterAction");
+        useSettings("requestFilterDryRun");
+        useSettings("requestFilterLog");
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("requestFilter"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow, Icon = bcIcon(6008, "FriendsIcon");
+        const live = settings.requestFilterAction === "decline" && !settings.requestFilterDryRun;
+        const groups = [
+            !on ? offCard("status", Icon, "requestFilter") : live ? statusCard("live", "Matching requests are declined for real. The person isn't told, but can send another request.", {title:tr("Declining is on"), IconComponent:bcIcon(7629, "CircleXIcon")}) :
+                settings.requestFilterAction === "decline" ? statusCard("test", "Test mode is on: it only says what it would decline. Turn it off when the log shows what you expect.", {title:tr("Test mode"), IconComponent:bcIcon(7930, "CircleCheckIcon")}) : null,
+            radioGroup(ui, "action", "When a request breaks a rule", "requestFilterAction", on, [
+                ["notify", "Only tell me", "Shows a notice and adds it to the log. You decide.", rowIcon(6008, "FriendsIcon")],
+                ["decline", "Decline it", "Declines the request, like pressing Decline.", rowIcon(6030, "TrashIcon")]]),
+            settings.requestFilterAction === "decline" ? el(Group, {key:"test"}, switchRow(Switch, "requestFilterDryRun", "Test mode", "Nothing is declined. It only logs what it would have declined. Leave it on until the log looks right.")) : null,
+            el(Group, {key:"servers", title:tr("Servers in common")}, switchRow(Switch, "requestFilterNoMutualServers", "No mutual servers", "Breaks the rule when you share no server with them.")),
+            el(PresetOrCustom, {key:"minMutual", title:"At least this many mutual servers", value:settings.requestFilterMinMutual, disabled:!on, placeholder:2, min:0, max:100,
+                inputLabel:tr("Servers, 0 to 100"), format:n => n ? tr("{n} servers", {n}) : tr("Off"), presets:[0, 2, 3, 5].map(n => ({value:n, label:n ? String(n) : tr("Off")})),
+                onChange:value => setSetting("requestFilterMinMutual", value), hint:"0 turns it off."}),
+            el(PresetOrCustom, {key:"minAge", title:"Minimum account age", value:settings.requestFilterMinAge, disabled:!on, placeholder:7, min:0, max:3650,
+                inputLabel:tr("Days, 0 to 3650"), format:n => n ? tr("{n} days", {n}) : tr("Off"), presets:[0, 1, 7, 30, 90].map(n => ({value:n, label:n ? tr("{n} d", {n}) : tr("Off")})),
+                onChange:value => setSetting("requestFilterMinAge", value), hint:"Requests from accounts younger than this break the rule. 0 turns it off."}),
+            el(Group, {key:"friends", title:tr("Friends in common")}, switchRow(Switch, "requestFilterNoMutualFriends", "No mutual friends", "Breaks the rule when you have no friend in common.")),
+            Row ? el(Group, {key:"actions"},
+                el(Row, {key:"scan", label:tr("Check waiting requests now"), subLabel:tr("Runs your rules on the requests you already have."), icon:rowIcon(7930, "CircleCheckIcon"), disabled:!on, onPress:() => { haptic("SELECTION"); rfScanAsk(); }}),
+                el(Row, {key:"log", label:tr("Filtered requests"), subLabel:pl(rfLog().length, "{n} request in the log", "{n} requests in the log"), icon:rowIcon(6008, "FriendsIcon"), onPress:() => { haptic("SELECTION"); rfOpenLog(); }})) : null,
+            footnote("how", "It works only while Discord is open. If Discord can't tell how many servers or friends you share, that rule is skipped and nothing is declined because of it."),
+            footnote("safe", "Start in test mode. A declined request can't be brought back, though the person can send it again.")];
+        return settingsBody(ui, groups);
+    }
+    Object.assign(featureTable, {requestFilterAction:"requestFilter", requestFilterDryRun:"requestFilter", requestFilterNoMutualServers:"requestFilter", requestFilterMinMutual:"requestFilter", requestFilterMinAge:"requestFilter", requestFilterNoMutualFriends:"requestFilter", requestFilterLog:"requestFilter"});
+
+    // ---- chatExport2 ----
+    // Chat export: saves a chat or channel as text or JSON. It reads Discord's own message history the way the app does when you scroll
+    // back, one page of 100 at a time, oldest first, slowly (about one page every 1-1.6 s), waits as long as Discord asks when it says
+    // slow down, and can be stopped at any moment. Messages are written to files as it goes (a part about every 1.2 million characters),
+    // so a long chat never sits whole in memory. The parts are then saved through Android's Save screen.
+    const CEX_PAGE = 100, CEX_PART = 1200000, CEX_PART_IMAGES = 6000000, CEX_IMAGE_CAP = 3145728, CEX_VIDEO_CAP = 8388608, CEX_EPOCH = 1420070400000;
+    const cex = {images:0, imageFailed:0, avatars:new Map(), loaded:false, at:0, span:null, running:false, stop:false, cancel:false, phase:"", count:0, last:"", error:"", parts:[], channelId:"", saved:0, prefs:{author:"all", embedImages:true, embedVideos:false, partSize:"normal", keyword:"", format:"txt", range:"all", limit:5000, from:"", to:"",
+        text:true, images:true, videos:true, files:true, links:true, embeds:true, reactions:true}};
+    // What you chose last time, kept as JSON: only values that make sense are accepted.
+    function cexPrefsText(value) {
+        let raw = null;
+        try { raw = typeof value === "string" ? JSON.parse(value) : null; } catch (_) {}
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+        const out = {};
+        if (raw.format === "txt" || raw.format === "json" || raw.format === "html") out.format = raw.format;
+        if (["all", "day", "week", "month", "custom"].indexOf(raw.range) >= 0) out.range = raw.range;
+        if ([1000, 5000, 20000, 0].indexOf(raw.limit) >= 0) out.limit = raw.limit;
+        if (typeof raw.from === "string") out.from = raw.from.slice(0, 10);
+        if (typeof raw.to === "string") out.to = raw.to.slice(0, 10);
+        if (typeof raw.keyword === "string") out.keyword = raw.keyword.slice(0, 60);
+        if (raw.partSize === "normal" || raw.partSize === "large" || raw.partSize === "one") out.partSize = raw.partSize;
+        if (raw.author === "all" || raw.author === "me" || raw.author === "others") out.author = raw.author;
+        if (raw.videoMode === "links" || raw.videoMode === "keep") out.videoMode = raw.videoMode;
+        if ([8, 25, 50].indexOf(raw.videoCap) >= 0) out.videoCap = raw.videoCap;
+        ["text", "images", "videos", "files", "links", "embeds", "reactions", "embedImages", "embedVideos"].forEach(k => { if (typeof raw[k] === "boolean") out[k] = raw[k]; });
+        return JSON.stringify(out);
+    }
+    function cexLoadPrefs() {
+        if (cex.loaded) return;
+        cex.loaded = true;
+        try { const saved = JSON.parse(settings.chatExport2Prefs); if (saved && typeof saved === "object") Object.assign(cex.prefs, saved); } catch (_) {}
+    }
+    // HTML files: videos stay as links (they stop working after a while) or are saved inside the file (up to a size you pick).
+    function cexKeepVideos() { return cex.prefs.videoMode === "keep" || (cex.prefs.videoMode === undefined && cex.prefs.embedVideos === true); }
+    function cexVideoCap() { return (cex.prefs.videoCap || 25) * 1048576; }
+    function cexSavePrefs() { try { setSetting("chatExport2Prefs", JSON.stringify(cex.prefs)); } catch (_) {} }
+    const CEX_RANGES = ["all", "day", "week", "month", "custom"], CEX_LIMITS = [1000, 5000, 20000, 0];
+    const CEX_RANGE_LABEL = {all:"All time", day:"Last 24 hours", week:"Last 7 days", month:"Last 30 days", custom:"Custom range"};
+    function cexSleep(ms) { return new Promise(resolve => later(resolve, ms)); }
+    function cexSnowflake(ms) {
+        if (typeof BigInt !== "function") return "0";
+        const at = Math.max(0, ms - CEX_EPOCH);
+        return (BigInt(Math.floor(at)) * BigInt(4194304)).toString();
+    }
+    function cexDay(text, end) {
+        const m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(String(text).trim());
+        if (!m) return null;
+        const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]), date = new Date(y, mo - 1, d, end ? 23 : 0, end ? 59 : 0, end ? 59 : 0, end ? 999 : 0);
+        // 2026-2-31 would roll over to March: not a date.
+        if (isNaN(date.getTime()) || date.getMonth() !== mo - 1 || date.getDate() !== d) return null;
+        return date.getTime();
+    }
+    // The span asked for, as {from, to} in ms ({0, Infinity} for everything), or null when a custom date isn't a date.
+    function cexSpan(prefs) {
+        const now = Date.now(), day = 86400000;
+        if (prefs.range === "day") return {from:now - day, to:Infinity};
+        if (prefs.range === "week") return {from:now - 7 * day, to:Infinity};
+        if (prefs.range === "month") return {from:now - 30 * day, to:Infinity};
+        if (prefs.range === "custom") {
+            const from = prefs.from ? cexDay(prefs.from, false) : 0, to = prefs.to ? cexDay(prefs.to, true) : Infinity;
+            if (from === null || to === null || from > to) return null;
+            return {from, to};
+        }
+        return {from:0, to:Infinity};
+    }
+    function cexName(channelId) {
+        let channel = null, store = inspectedExport(5155, "default");
+        try { channel = store && store.getChannel(channelId); } catch (_) {}
+        if (!channel) return {name:"chat", title:"chat", guild:null, type:0};
+        let title = typeof channel.name === "string" && channel.name ? channel.name : "";
+        if (!title) {
+            const users = inspectedExport(1388, "default"), ids = Array.isArray(channel.recipients) ? channel.recipients : [];
+            title = ids.map(id => { try { const u = users && users.getUser(id); return u && (u.globalName || u.username); } catch (_) { return null; } }).filter(Boolean).join(", ") || "chat";
+        }
+        return {name:title.replace(/[^\w؀-ۿ-]+/g, "_").slice(0, 40) || "chat", title, guild:channel.guild_id || null, type:channel.type};
+    }
+    const CEX_IMAGE = /\.(png|jpe?g|gif|webp|bmp|heic|avif)(\?|$)/i, CEX_VIDEO = /\.(mp4|mov|webm|mkv|avi|m4v)(\?|$)/i, CEX_URL = /https?:\/\/[^\s<>()]+/g;
+    function cexKind(file) {
+        const type = String(file.content_type || ""), name = String(file.filename || file.url || "");
+        if (type.indexOf("image/") === 0 || CEX_IMAGE.test(name)) return "images";
+        if (type.indexOf("video/") === 0 || CEX_VIDEO.test(name)) return "videos";
+        return "files";
+    }
+    // Discord's raw text made readable: mentions, channels, custom emoji and timestamps become words.
+    function cexClean(text, message, names) {
+        if (!text) return text;
+        const people = {};
+        (message.mentions || []).forEach(user => { if (user && user.id) people[user.id] = user.global_name || user.username || user.id; });
+        return text
+            .replace(/<@!?(\d+)>/g, (m, id) => "@" + (people[id] || "user"))
+            .replace(/<@&(\d+)>/g, "@role")
+            .replace(/<#(\d+)>/g, (m, id) => { let c = null; try { c = names && names.getChannel(id); } catch (_) {} return "#" + (c && c.name || "channel"); })
+            .replace(/<a?:(\w+):\d+>/g, ":$1:")
+            .replace(/<t:(\d+)(?::[a-zA-Z])?>/g, (m, sec) => cexStamp(Number(sec) * 1000));
+    }
+    // One message as {id, time, edited, who, userId, text, replyTo, attachments, embeds, stickers, reactions, links} with only what the filters
+    // keep, or null when nothing is left.
+    function cexKeep(message, prefs, names) {
+        const content = typeof message.content === "string" ? message.content : "";
+        const author = message.author || {}, ref = message.referenced_message;
+        const out = {id:message.id, time:message.timestamp, edited:message.edited_timestamp || null, who:author.global_name || author.username || "?", userId:author.id || null,
+            avatar:author.id && author.avatar ? "https://cdn.discordapp.com/avatars/" + author.id + "/" + author.avatar + ".webp?size=64" : null,
+            text:"", replyTo:ref && ref.author ? {id:ref.id, who:ref.author.global_name || ref.author.username || "?"} : null,
+            attachments:[], embeds:[], stickers:[], reactions:[], links:[]};
+        if (prefs.text) out.text = cexClean(content, message, names);
+        else if (prefs.links) out.links = content.match(CEX_URL) || [];
+        (message.attachments || []).forEach(file => { if (file && file.url && prefs[cexKind(file)]) out.attachments.push({name:file.filename || "", url:file.url, size:file.size || 0, kind:cexKind(file)}); });
+        if (prefs.images) (message.sticker_items || []).forEach(sticker => { if (sticker && sticker.name) out.stickers.push(sticker.name); });
+        if (prefs.embeds) (message.embeds || []).forEach(embed => {
+            if (embed && (embed.title || embed.description || embed.url)) out.embeds.push({title:embed.title || "", description:cexClean(embed.description || "", message, names), url:embed.url || ""});
+        });
+        const hasContent = out.text || out.attachments.length || out.embeds.length || out.links.length || out.stickers.length;
+        if (!hasContent) return null;
+        // Reactions only ride along with a message that is kept.
+        if (prefs.reactions) (message.reactions || []).forEach(reaction => { if (reaction && reaction.emoji) out.reactions.push({emoji:reaction.emoji.name || "?", count:reaction.count || 0}); });
+        return out;
+    }
+    function cexStamp(iso) {
+        const d = new Date(iso), pad = n => (n < 10 ? "0" : "") + n;
+        return isNaN(d.getTime()) ? String(iso) : d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
+    const CEX_HTML_CSS = ":root{--bg:#1b1c20;--card:#25262b;--line:#34363d;--text:#e3e5e8;--muted:#8e939c;--accent:#6c7cff}*{box-sizing:border-box}" +
+        "body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,'Segoe UI',Tahoma,sans-serif}" +
+        "header{position:sticky;top:0;z-index:1;background:var(--card);border-bottom:1px solid var(--line);padding:14px 18px}header h1{margin:0 0 4px;font-size:18px}header p{margin:0;color:var(--muted);font-size:12px}" +
+        ".chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px}" +
+        "input[type=search]{width:100%;max-width:380px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px}" +
+        "ul{list-style:none;margin:0 auto;padding:12px;max-width:860px}li{display:flex;gap:12px;padding:8px;border-radius:8px}li:hover{background:var(--card)}li.hide{display:none}" +
+        ".avatar{width:36px;height:36px;border-radius:50%;flex:none;background:var(--line)}.body{min-width:0;flex:1}.who{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}time{color:var(--muted);font-size:11px}" +
+        ".reply{color:var(--muted);font-size:12px}.text{white-space:pre-wrap;word-break:break-word}.text a,.file a{color:var(--accent)}mark{background:#6c7cff55;color:inherit;border-radius:3px}" +
+        ".media{display:block;max-width:360px;max-height:260px;margin-top:6px;border-radius:8px}.file{margin:6px 0 0;font-size:12px;color:var(--muted)}" +
+        ".embed{border-left:4px solid var(--line);background:var(--card);padding:6px 10px;margin:6px 0;border-radius:4px}.embed b{display:block}.react{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 6px;margin:4px 4px 0 0;font-size:12px}" +
+        "#none{display:none;text-align:center;color:var(--muted);padding:30px}";
+    const CEX_HTML_JS = "const box=document.getElementById('q'),rows=[...document.querySelectorAll('#list li')],none=document.getElementById('none'),count=document.getElementById('shown');" +
+        "box.addEventListener('input',()=>{const q=box.value.trim().toLowerCase();let n=0;for(const li of rows){const ok=!q||li.dataset.q.includes(q);li.classList.toggle('hide',!ok);if(ok)n++}" +
+        "none.style.display=n?'none':'block';count.textContent=q?n+' shown':''});";
+    function cexEsc(text) { return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function cexLink(text) {
+        let out = "", last = 0;
+        String(text).replace(CEX_URL, (url, at) => { out += cexEsc(text.slice(last, at)) + '<a href="' + cexEsc(url) + '">' + cexEsc(url) + "</a>"; last = at + url.length; return url; });
+        return out + cexEsc(String(text).slice(last));
+    }
+    // The whole page for one part, like a bot's transcript: a sticky header with counts and a search box that filters the messages by
+    // text, name or file name. Images show inline (as links to Discord's copy, which stops working after a while). Opens in any browser.
+    function cexHtml(items, meta) {
+        let images = 0, videos = 0;
+        items.forEach(item => item.attachments.forEach(file => { if (file.kind === "images") images++; else if (file.kind === "videos") videos++; }));
+        // Each picture is stored once, as a style, however many messages the person wrote.
+        const avatarNames = [];
+        items.forEach(item => { if (item.avatar && cex.avatars.get(item.avatar) && avatarNames.indexOf(item.avatar) < 0) avatarNames.push(item.avatar); });
+        const avatarCss = avatarNames.map((url, index) => ".a" + index + '{background:url("' + cex.avatars.get(url) + '") center/cover}').join("");
+        const out = ['<!doctype html><html lang="en" dir="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + cexEsc(meta.chat.name) + " \u2014 chat export</title><style>" + CEX_HTML_CSS + avatarCss + "</style></head><body>",
+            "<header><h1>" + cexEsc(meta.chat.name) + "</h1><p>Chat export \u00b7 times are in your phone's time zone</p><div class=\"chips\"><span>" + meta.messages + " messages</span><span>Part " + meta.part + "</span><span>" +
+            cexEsc(cexStamp(meta.from)) + " \u2192 " + cexEsc(cexStamp(meta.to)) + "</span><span>" + images + " image(s)</span><span>" + videos + " video(s)</span><span id=\"shown\"></span></div>" +
+            '<input type="search" id="q" placeholder="Search text or author"></header><ul id="list">'];
+        items.forEach(item => {
+            const key = [item.text, item.who, item.attachments.map(f => f.name).join(" "), item.embeds.map(e => e.title + " " + e.description).join(" "), item.links.join(" ")].join(" ").toLowerCase();
+            const avatarData = item.avatar && cex.avatars.get(item.avatar), avatarClass = avatarData ? "a" + avatarNames.indexOf(item.avatar) : "";
+            let html = '<li data-q="' + cexEsc(key) + '">' + (avatarClass ? '<span class="avatar ' + avatarClass + '"></span>' : item.avatar ? '<img class="avatar" src="' + cexEsc(item.avatar) + '" alt="" loading="lazy">' : '<span class="avatar"></span>') + '<div class="body"><div class="who"><b>' + cexEsc(item.who) + "</b><time>" +
+                cexEsc(cexStamp(item.time)) + (item.edited ? " (edited)" : "") + "</time></div>";
+            if (item.replyTo) html += '<div class="reply">\u21b3 in reply to ' + cexEsc(item.replyTo.who) + "</div>";
+            if (item.text) html += '<div class="text" dir="auto">' + cexLink(item.text) + "</div>";
+            item.links.forEach(url => { html += '<div class="text"><a href="' + cexEsc(url) + '">' + cexEsc(url) + "</a></div>"; });
+            item.attachments.forEach(file => {
+                html += file.kind === "videos" ? '<video class="media" controls preload="metadata" src="' + cexEsc(file.data || file.url) + '"></video><div class="file">video: <a href="' + cexEsc(file.url) + '">' + cexEsc(file.name) + "</a> (" + cexSize(file.size) + ")</div>" :
+                    /\.(mp3|ogg|oga|wav|m4a|aac|opus|flac)(\?|$)/i.test(String(file.name || file.url)) ? '<audio controls preload="none" src="' + cexEsc(file.url) + '"></audio><div class="file">audio: <a href="' + cexEsc(file.url) + '">' + cexEsc(file.name) + "</a> (" + cexSize(file.size) + ")</div>" :
+                    file.kind === "images" ? '<a href="' + cexEsc(file.url) + '"><img class="media" loading="lazy" src="' + cexEsc(file.data || file.url) + '" alt="' + cexEsc(file.name) + '"></a>' :
+                    '<div class="file">' + file.kind.replace(/s$/, "") + ': <a href="' + cexEsc(file.url) + '">' + cexEsc(file.name) + "</a> (" + cexSize(file.size) + ")</div>";
+            });
+            item.stickers.forEach(name => { html += '<div class="file">sticker: ' + cexEsc(name) + "</div>"; });
+            item.embeds.forEach(embed => { html += '<div class="embed" dir="auto">' + (embed.title ? "<b>" + cexEsc(embed.title) + "</b>" : "") + (embed.description ? cexLink(embed.description) : "") + (embed.url ? '<div><a href="' + cexEsc(embed.url) + '">' + cexEsc(embed.url) + "</a></div>" : "") + "</div>"; });
+            item.reactions.forEach(r => { html += '<span class="react">' + cexEsc(r.emoji) + " " + r.count + "</span>"; });
+            out.push(html + "</div></li>");
+        });
+        out.push('</ul><div id="none">No match</div><script>' + CEX_HTML_JS + "</script></body></html>");
+        return out.join("\n");
+    }
+    const CEX_MIME = {png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", gif:"image/gif", webp:"image/webp", bmp:"image/bmp", avif:"image/avif", heic:"image/heic", mp4:"video/mp4", m4v:"video/mp4", mov:"video/quicktime", webm:"video/webm", mkv:"video/x-matroska"};
+    function cexBase64(bytes) {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", parts = [];
+        for (let i = 0; i < bytes.length; i += 3) {
+            const n = bytes[i] << 16 | (bytes[i + 1] || 0) << 8 | (bytes[i + 2] || 0);
+            parts.push(chars[n >> 18 & 63] + chars[n >> 12 & 63] + (i + 1 < bytes.length ? chars[n >> 6 & 63] : "=") + (i + 2 < bytes.length ? chars[n & 63] : "="));
+        }
+        return parts.join("");
+    }
+    // One image as a data: address (so the file keeps it for good), or null when it can't be read or is too big. Goes through the phone's
+    // own network, to Discord's CDN, one image at a time.
+    async function cexFetchData(url, name, cap) {
+        cap = cap || CEX_IMAGE_CAP;
+        if (typeof global.fetch !== "function") return null;
+        const response = await global.fetch(url, {method:"GET", credentials:"omit"});
+        if (!response || !response.ok) return null;
+        const length = Number(response.headers && typeof response.headers.get === "function" ? response.headers.get("content-length") : 0);
+        if (length && length > cap) return null;
+        const ext = (/\.([a-z0-9]+)(?:\?|$)/i.exec(name || url) || [])[1], guess = CEX_MIME[String(ext || "").toLowerCase()] || "image/png";
+        if (typeof response.blob === "function" && typeof global.FileReader === "function") {
+            const blob = await response.blob();
+            if (!blob || blob.size > cap) return null;
+            const data = await new Promise(resolve => { const reader = new global.FileReader(); reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : null); reader.onerror = () => resolve(null); reader.readAsDataURL(blob); });
+            if (!data) return null;
+            return /^data:(application\/octet-stream|;)/.test(data) ? "data:" + guess + data.slice(data.indexOf(";")) : data;
+        }
+        if (typeof response.arrayBuffer === "function") {
+            const buffer = await response.arrayBuffer();
+            if (!buffer || buffer.byteLength > cap) return null;
+            return "data:" + guess + ";base64," + cexBase64(new Uint8Array(buffer));
+        }
+        return null;
+    }
+    // Saves the images of one message (and the author's picture, once per person) inside the item.
+    async function cexEmbed(item) {
+        for (let i = 0; i < item.attachments.length; i++) {
+            const file = item.attachments[i];
+            const video = file.kind === "videos" && cexKeepVideos();
+            if ((file.kind !== "images" && !video) || cex.stop || cex.cancel) continue;
+            cex.phase = "images"; notify("chatExport2");
+            let data = null;
+            try { data = await cexFetchData(file.url, file.name, video ? cexVideoCap() : CEX_IMAGE_CAP); } catch (_) { data = null; }
+            if (data) { file.data = data; cex.images++; } else cex.imageFailed++;
+            await cexSleep(250 + Math.floor(Math.random() * 200));
+        }
+        if (item.avatar && !cex.avatars.has(item.avatar) && !cex.stop && !cex.cancel) {
+            let data = null;
+            try { data = await cexFetchData(item.avatar, "a.webp"); } catch (_) { data = null; }
+            cex.avatars.set(item.avatar, data);
+            await cexSleep(150);
+        }
+        cex.phase = "reading";
+    }
+    function cexClock(iso) {
+        const d = new Date(iso), pad = n => (n < 10 ? "0" : "") + n;
+        return isNaN(d.getTime()) ? "" : pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
+    // One message for the text file: a time and a name, then the words, then what was attached, indented under it.
+    function cexLine(item) {
+        const pad = "    ", lines = [];
+        const head = "[" + cexClock(item.time) + "] " + item.who + (item.edited ? " (edited)" : "") + ":";
+        if (item.replyTo) lines.push(pad + "\u21b3 in reply to " + item.replyTo.who);
+        const text = item.text ? item.text.replace(/\r?\n/g, "\n" + pad) : "";
+        let first = head + (text ? " " + text : "");
+        if (!text && !item.replyTo && (item.attachments.length || item.embeds.length || item.links.length || item.stickers.length)) first = head;
+        const extra = [];
+        item.links.forEach(url => extra.push(pad + url));
+        item.attachments.forEach(file => extra.push(pad + "[" + file.kind.replace(/s$/, "") + "] " + file.name + (file.size ? " (" + cexSize(file.size) + ")" : "") + "\n" + pad + "  " + file.url));
+        item.stickers.forEach(name => extra.push(pad + "[sticker] " + name));
+        item.embeds.forEach(embed => extra.push(pad + "[embed] " + [embed.title, embed.description.replace(/\r?\n/g, " "), embed.url].filter(Boolean).join(" | ")));
+        if (item.reactions.length) extra.push(pad + "reactions: " + item.reactions.map(r => r.emoji + " " + r.count).join("  "));
+        return (item.replyTo ? lines[0] + "\n" : "") + first + (extra.length ? "\n" + extra.join("\n") : "");
+    }
+    function cexSize(bytes) { return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB"; }
+    // The text file's body: a heading for each day, and a blank line when the same person stops talking.
+    function cexBody(items) {
+        const out = []; let day = "", who = "";
+        items.forEach(item => {
+            const d = backupDate(new Date(item.time).getTime());
+            if (d !== day) { day = d; who = ""; out.push((out.length ? "\n" : "") + "== " + d + " ==\n"); }
+            else if (item.who !== who && out.length) out.push("");
+            who = item.who;
+            out.push(cexLine(item));
+        });
+        return out.join("\n");
+    }
+    // Writes the buffered messages as one self-contained file named after the dates it covers.
+    async function cexFlush(buffer, info) {
+        if (!buffer.items.length) return;
+        const first = buffer.items[0], last = buffer.items[buffer.items.length - 1], number = cex.parts.length + 1;
+        const day = iso => backupDate(new Date(iso).getTime()), ext = cex.prefs.format === "json" ? "json" : cex.prefs.format === "html" ? "html" : "txt";
+        const name = "chat-" + info.name + "-" + day(first.time) + "_" + day(last.time) + "-p" + (number < 10 ? "0" : "") + number + "." + ext;
+        const meta = {app:"Bettercord Chat export", chat:{id:info.id, name:info.title, type:info.type, guildId:info.guild}, part:number, messages:buffer.items.length,
+            from:first.time, to:last.time, exportedAt:new Date().toISOString(), includes:["text", "images", "videos", "files", "links", "embeds", "reactions"].filter(k => cex.prefs[k])};
+        let text;
+        if (ext === "json") text = '{"meta":' + JSON.stringify(meta) + ',"messages":[\n' + buffer.items.map(item => JSON.stringify(item, (key, value) => key === "data" ? undefined : value)).join(",\n") + "\n]}";
+        else if (ext === "html") text = cexHtml(buffer.items, meta);
+        else text = "Chat export: " + info.title + "\nPart " + number + " \u00b7 " + buffer.items.length + " messages \u00b7 " + cexStamp(first.time) + " to " + cexStamp(last.time) +
+            "\nTimes are in your phone's time zone.\n" + "=".repeat(32) + "\n\n" + cexBody(buffer.items) + "\n";
+        await files.writeFile("cache", name, text, "utf8");
+        cex.parts.push(name);
+        buffer.items = []; buffer.size = 0;
+    }
+    function cexCleanup() {
+        const dir = cacheDir();
+        if (!files || !dir || typeof files.removeFile !== "function") { cex.parts = []; return; }
+        const names = cex.parts.slice(); cex.parts = [];
+        names.forEach(name => { try { Promise.resolve(files.removeFile(dir + "/" + name)).catch(() => {}); } catch (_) {} });
+    }
+    function cexLimits() {
+        // 0 means no limit; everything else is a message count.
+        return cex.prefs.limit || Infinity;
+    }
+    async function cexRun(channelId) {
+        const prefs = Object.assign({}, cex.prefs), me = currentUser(), mine = me && me.id && prefs.author !== "all" ? me.id : null, embed = cex.prefs.format === "html" && cex.prefs.embedImages !== false, partSize = (embed ? (cexKeepVideos() ? CEX_PART_IMAGES * 2 : CEX_PART_IMAGES) : CEX_PART) * (prefs.partSize === "one" ? 30 : prefs.partSize === "large" ? 4 : 1), keyword = String(cex.prefs.keyword || "").trim().toLowerCase(), names = inspectedExport(5155, "default"), span = cexSpan(prefs), info = Object.assign({id:channelId}, cexName(channelId)), limit = cexLimits();
+        cex.running = true; cex.stop = false; cex.cancel = false; cex.error = ""; cex.count = 0; cex.images = 0; cex.imageFailed = 0; cex.avatars = new Map(); cex.last = ""; cex.at = 0; cex.span = span; cex.parts = []; cex.saved = 0; cex.channelId = channelId; cex.phase = "reading";
+        notify("chatExport2");
+        const buffer = {items:[], size:0};
+        let after = cexSnowflake(span.from), finished = false, failures = 0, tooMany = 0, scanned = 0;
+        try {
+            while (!finished && !cex.stop && !cex.cancel) {
+                let page;
+                try {
+                    const response = await questRequest("/channels/" + channelId + "/messages?limit=" + CEX_PAGE + "&after=" + after, undefined, false, "get", () => !cex.stop && !cex.cancel);
+                    page = response && response.body;
+                    if (!Array.isArray(page)) throw new Error("bad page");
+                    failures = 0; tooMany = 0;
+                } catch (error) {
+                    const status = error && error.status, body = error && error.body;
+                    if (cex.stop || cex.cancel) break;
+                    if (status === 429) {
+                        if (++tooMany > 6) { cex.error = "Discord keeps asking to slow down. Try again later."; break; }
+                        const wait = (body && Number(body.retry_after) || 5) * 1000 + 1500 + tooMany * 1000;
+                        cex.phase = "waiting"; notify("chatExport2");
+                        await cexSleep(Math.min(wait, 120000));
+                        cex.phase = "reading"; notify("chatExport2");
+                        continue;
+                    }
+                    if (status === 401 || status === 403 || status === 404) { cex.error = status === 404 ? "This chat can't be found." : "You can't read the history of this chat."; break; }
+                    if (++failures > 3) { cex.error = "The connection failed. What was read so far is kept."; break; }
+                    await cexSleep(3000 * failures);
+                    continue;
+                }
+                if (!page.length) break;
+                // Pages come newest first; the next page starts after the newest message of this one.
+                const ordered = page.slice().reverse();
+                after = ordered[ordered.length - 1].id;
+                for (let i = 0; i < ordered.length; i++) {
+                    if (cex.stop || cex.cancel) { finished = true; break; }
+                    const message = ordered[i], at = new Date(message.timestamp).getTime();
+                    if (at > span.to) { finished = true; break; }
+                    if (at < span.from) continue;
+                    scanned++;
+                    if (keyword && String(message.content || "").toLowerCase().indexOf(keyword) < 0) continue;
+                    if (mine && (prefs.author === "me") !== (message.author && message.author.id === mine) && prefs.author !== "all") continue;
+                    const item = cexKeep(message, prefs, names);
+                    if (!item) continue;
+                    if (embed) await cexEmbed(item);
+                    buffer.items.push(item); if (embed) item.attachments.forEach(file => { if (file.data) buffer.size += file.data.length; }); buffer.size += cex.prefs.format === "json" ? JSON.stringify(item).length : cex.prefs.format === "html" ? cexLine(item).length * 3 : cexLine(item).length;
+                    cex.count++; cex.last = backupDate(at); cex.at = at;
+                    if (cex.count >= limit) { finished = true; break; }
+                    if (buffer.size >= partSize) { cex.phase = "writing"; notify("chatExport2"); await cexFlush(buffer, info); cex.phase = "reading"; }
+                    notify("chatExport2");
+                }
+                if (buffer.size >= partSize) { cex.phase = "writing"; notify("chatExport2"); await cexFlush(buffer, info); cex.phase = "reading"; }
+                notify("chatExport2");
+                if (page.length < CEX_PAGE) finished = true;
+                if (!finished && !cex.stop && !cex.cancel) await cexSleep(1100 + Math.floor(Math.random() * 500));
+            }
+            if (cex.cancel) { cexCleanup(); cex.running = false; cex.phase = ""; notify("chatExport2"); return; }
+            await cexFlush(buffer, info);
+        } catch (error) {
+            cex.error = cex.error || "Couldn't write the file. Check the free space on your phone.";
+        }
+        cex.running = false; cex.phase = cex.parts.length ? "done" : ""; notify("chatExport2");
+        if (cex.parts.length) cexDeliver();
+        else if (!cex.error) cex.error = "No messages matched.";
+        notify("chatExport2");
+    }
+    // Android's Save screen: one call for all parts, or one part at a time when that isn't accepted.
+    async function cexDeliver() {
+        const saveDocuments = inspectedExport(11113, "saveDocuments"), dir = cacheDir(), ui = reviewUI();
+        if (!files || typeof saveDocuments !== "function" || !dir) { cex.error = "Saving files isn't available here."; notify("chatExport2"); return; }
+        const mime = cex.prefs.format === "json" ? "application/json" : cex.prefs.format === "html" ? "text/html" : "text/plain", names = cex.parts.slice();
+        const attempt = list => saveDocuments(list.length === 1 ? {sourceUris:["file://" + dir + "/" + list[0]], fileName:list[0], mimeType:mime} : {sourceUris:list.map(n => "file://" + dir + "/" + n), mimeType:mime});
+        try {
+            let ok = false;
+            try { const result = await attempt(names), first = Array.isArray(result) ? result[0] : result; ok = !(first && first.error); } catch (error) { if (pickerCancelled(error)) throw error; }
+            if (!ok) for (let i = 0; i < names.length; i++) { const result = await attempt([names[i]]), first = Array.isArray(result) ? result[0] : result; if (first && first.error) throw new Error(String(first.error)); }
+            cex.saved = names.length;
+            reviewToast(ui, "Chat saved", bcIcon(7930, "CircleCheckIcon"));
+            cexCleanup();
+        } catch (error) {
+            if (!pickerCancelled(error)) cex.error = "Couldn't save the files.";
+            else cex.error = "Saving was cancelled. Export again to save.";
+            cexCleanup();
+        }
+        notify("chatExport2");
+    }
+    function cexStart(channelId) { if (!cex.running) cexRun(channelId); }
+    const CEX_SHEET = "BettercordChatExport2";
+    function cexOpen(channelId) {
+        const ui = reviewUI();
+        if (!enabled("chatExport2") || !React || !RN || typeof ui.showSheet !== "function") return;
+        if (!cex.running) { cex.error = ""; cex.phase = cex.phase === "done" ? "" : cex.phase; cex.saved = 0; }
+        try { ui.showSheet({key:CEX_SHEET, content:el(ChatExport2Sheet, {channelId}), stackingBehavior:"stack"}); } catch (_) {}
+    }
+    // The menu row, for DMs and group DMs, text and announcement channels (the channel menu) and threads and forum posts (their own menus).
+    function cexHook(sheetKey, types) {
+        return sheetInnerHook(function (tree, props) {
+            if (!enabled("chatExport2") || !React || !tree || !props) return tree;
+            const given = props.channel || props.thread || props.post, channelId = props.channelId || given && given.id;
+            if (!channelId) return tree;
+            let channel = null, store = inspectedExport(5155, "default");
+            try { channel = store && store.getChannel(String(channelId)); } catch (_) {}
+            if (!channel || types.indexOf(channel.type) < 0) return tree;
+            return sheetAddRow(tree, props, "bettercord-chat-export", tr("Export chat"), bcIcon(14029, "SaveIcon"), () => cexOpen(String(channel.id)), sheetKey(channelId));
+        });
+    }
+    const cexSheet = cexHook(id => "ChannelLongPress-" + id, [0, 1, 3, 5]);
+    const cexThreadSheet = cexHook(() => "ThreadLongPressActionSheet", [10, 11, 12]);
+    const cexPostSheet = cexHook(() => "ForumPostLongPressActionSheet", [10, 11, 12]);
+    const CEX_PART_SIZES = ["normal", "large", "one"], CEX_PART_LABEL = {normal:"Normal parts", large:"Larger parts", one:"One big file"};
+    const CEX_AUTHORS = ["all", "me", "others"], CEX_AUTHOR_LABEL = {all:"Everyone", me:"Only me", others:"Only others"};
+    function cexCycle(list, value) { return list[(list.indexOf(value) + 1) % list.length]; }
+    function cexLimitLabel(limit) { return limit ? pl(limit, "{n} message", "{n} messages") : tr("No limit"); }
+    function ChatExport2Sheet(props) {
+        useSettings("chatExport2");
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow;
+        const [, update] = React.useState(0);
+        if (!React || !RN) return null;
+        const prefs = cex.prefs, close = () => hideReviewSheet(ui, CEX_SHEET), busy = cex.running, mine = cex.channelId === props.channelId;
+        cexLoadPrefs();
+        const set = patch => { Object.assign(prefs, patch); cexSavePrefs(); update(n => n + 1); };
+        const span = cexSpan(prefs), info = cexName(props.channelId);
+        const header = ui.Header ? el(ui.Header, {title:tr("Export chat"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        const toggle = (key, label) => Switch ? el(Switch, {key, label:tr(label), value:!!prefs[key], disabled:busy, onValueChange:value => set({[key]:!!value})}) : null;
+        const progress = (busy || cex.phase === "done" || cex.error) && mine;
+        const status = !progress ? null : busy ? (cex.phase === "waiting" ? tr("Discord asked to slow down. Waiting a moment…") : cex.phase === "writing" ? tr("Writing the file…") : cex.phase === "images" ? tr("Saving images…") : tr("Reading…")) + "\n" +
+                pl(cex.count, "{n} message", "{n} messages") + (cex.last ? " · " + tr("Reached {date}", {date:cex.last}) : "") + (cex.images ? "\n" + pl(cex.images, "{n} image saved", "{n} images saved") : "") + (cex.imageFailed ? " · " + pl(cex.imageFailed, "{n} image couldn't be saved", "{n} images couldn't be saved") : "") :
+            cex.error ? tr(cex.error) + (cex.count ? "\n" + pl(cex.count, "{n} message", "{n} messages") : "") : cex.saved ? pl(cex.saved, "Saved {n} file", "Saved {n} files") + " · " + pl(cex.count, "{n} message", "{n} messages") + (cex.imageFailed ? "\n" + pl(cex.imageFailed, "{n} image couldn't be saved", "{n} images couldn't be saved") : "") : null;
+        const start = () => {
+            if (!span) { showProblem("Check the dates", tr("Write dates like 2026-11-23, with From before To.")); return; }
+            haptic("SELECTION");
+            if (!prefs.text && !prefs.images && !prefs.videos && !prefs.files && !prefs.links && !prefs.embeds) { showProblem("Nothing to export", tr("Turn on at least one thing to include.")); return; }
+            if (prefs.format === "html" && prefs.embedImages !== false && (prefs.images || prefs.videos)) {
+                const videos = cexKeepVideos() && prefs.videos;
+                confirmAction("This can be a big file", tr(videos ? "Saving images and videos inside the file takes a long time, uses a lot of data and storage, and makes the file very big (up to {n} MB per video). Keep Discord open until it finishes." : "Saving images inside the file takes longer and makes the file bigger. Keep Discord open until it finishes.", {n:prefs.videoCap || 25}), "Export", () => cexStart(props.channelId));
+                return;
+            }
+            cexStart(props.channelId);
+        };
+        const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:12}},
+            el(Group, {key:"top"},
+                Row ? el(Row, {key:"chat", label:info.title, subLabel:tr("Chat to export"), icon:rowIcon(14029, "SaveIcon")}) : null,
+                Row ? el(Row, {key:"format", label:tr("Format"), subLabel:prefs.format === "json" ? "JSON" : prefs.format === "html" ? "HTML" : "TXT", disabled:busy, onPress:() => { haptic("SELECTION"); set({format:cexCycle(["txt", "html", "json"], prefs.format)}); }}) : null,
+                Row ? el(Row, {key:"range", label:tr("Dates"), subLabel:tr(CEX_RANGE_LABEL[prefs.range]), disabled:busy, onPress:() => { haptic("SELECTION"); set({range:cexCycle(CEX_RANGES, prefs.range)}); }}) : null,
+                Row ? el(Row, {key:"author", label:tr("Messages from"), subLabel:tr(CEX_AUTHOR_LABEL[prefs.author || "all"]), disabled:busy, onPress:() => { haptic("SELECTION"); set({author:cexCycle(CEX_AUTHORS, prefs.author || "all")}); }}) : null,
+                Row ? el(Row, {key:"limit", label:tr("Up to"), subLabel:cexLimitLabel(prefs.limit), disabled:busy, onPress:() => { haptic("SELECTION"); set({limit:cexCycle(CEX_LIMITS, prefs.limit)}); }}) : null),
+            prefs.range === "custom" ? el(RN.View, {key:"custom", style:{gap:8}}, rtrField(ui, "from", prefs.from, v => set({from:v}), tr("From (YYYY-MM-DD)"), 10), rtrField(ui, "to", prefs.to, v => set({to:v}), tr("To (YYYY-MM-DD)"), 10)) : null,
+            rtrField(ui, "keyword", prefs.keyword || "", v => set({keyword:v}), tr("Only messages containing (optional)"), 60),
+            Row ? el(Row, {key:"partSize", label:tr("File size"), subLabel:tr(CEX_PART_LABEL[prefs.partSize || "normal"]), disabled:busy, onPress:() => { haptic("SELECTION"); set({partSize:cexCycle(CEX_PART_SIZES, prefs.partSize || "normal")}); }}) : null,
+            prefs.format === "html" && Switch ? el(Group, {key:"keep"}, Row ? el(Row, {key:"videoMode", label:tr("Videos in the file"), subLabel:cexKeepVideos() ? tr("Saved inside the file, so they never disappear. The file gets much bigger.") : tr("Links only. Discord removes them after a while, so they stop playing."), disabled:busy || prefs.embedImages === false, onPress:() => { haptic("SELECTION"); set({videoMode:cexKeepVideos() ? "links" : "keep"}); }}) : null, cexKeepVideos() && prefs.embedImages !== false && Row ? el(Row, {key:"videoCap", label:tr("Biggest video to save"), subLabel:tr("{n} MB", {n:prefs.videoCap || 25}) + " · " + tr("Bigger videos stay as links."), disabled:busy, onPress:() => { haptic("SELECTION"); set({videoCap:cexCycle([8, 25, 50], prefs.videoCap || 25)}); }}) : null, el(Switch, {key:"embedImages", label:tr("Keep images in the file"), subLabel:tr("Saves each image inside the HTML so it never expires. Takes longer and makes the file bigger."), value:prefs.embedImages !== false, disabled:busy, onValueChange:value => set({embedImages:!!value})})) : null,
+            Switch ? el(Group, {key:"what", title:tr("Include")}, toggle("text", "Message text"), toggle("images", "Images"), toggle("videos", "Videos"), toggle("files", "Files"), toggle("links", "Links"), toggle("embeds", "Embeds"), toggle("reactions", "Reactions")) : null,
+            busy && mine && cex.span && cex.span.from > 0 && cex.at ? null : null,
+            status ? el(RN.Text, {key:"status", style:{color:cex.error && !busy ? "#f23f43" : "#b5bac1", fontSize:15, paddingHorizontal:4}}, status) : null,
+            Row ? el(Group, {key:"go"},
+                busy ? el(Row, {key:"stop", label:tr("Stop and save"), icon:rowIcon(7930, "CircleCheckIcon"), onPress:() => { cex.stop = true; notify("chatExport2"); }}) :
+                    el(Row, {key:"start", label:tr("Export"), icon:rowIcon(14029, "SaveIcon"), onPress:start}),
+                busy ? el(Row, {key:"cancel", label:tr("Cancel"), icon:rowIcon(7629, "CircleXIcon"), variant:"danger", onPress:() => { cex.cancel = true; notify("chatExport2"); }}) : null) : null,
+            footnote("slow", "It reads about 100 messages every second or so, on purpose, so Discord doesn't see it as abuse. A long chat takes a while: keep Discord open."),
+            footnote("privacy", "The file holds other people's messages and links. Keep it private. Large exports are split into several files."));
+        return serverEditScroll(ui, header, content);
+    }
+    function ChatExport2Settings() {
+        useSettings("chatExport2");
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("chatExport2");
+        return settingsBody(ui, [
+            !on ? offCard("status", bcIcon(14029, "SaveIcon"), "chatExport2") : null,
+            footnote("how", "Hold a chat in your DM list, or a text channel in a server, and tap Export chat."),
+            footnote("what", "You choose TXT or JSON, the dates, how many messages, and what to include. It goes slowly and you can stop it at any time."),
+            footnote("limits", "Reading many messages from your own account is not something Discord allows in bulk, so keep exports small and rare. Use it at your own risk."),
+            footnote("parts", "Long chats are saved as several files, each named with the dates it covers. In an HTML file, images are saved inside it (up to 3 MB each). Videos stay as links that stop working after a while, unless you choose to save them inside the file. Other files stay as links.")]);
+    }
+    Object.assign(featureTable, {chatExport2Prefs:"chatExport2"});
+
     // 75. Unread & Mentions Inbox (unreadJump): #7015 ReadStateStore + #5155 ChannelStore + #5177 GuildStore + #1099 transitionTo.
     function unreadJumpCollect() {
         const items = [];
@@ -31029,12 +34745,21 @@
                 const id = String(role.id), guildId = props.guildId ? String(props.guildId) : "";
                 openViewRaw({kind:"role", id, guildId:rawId(guildId) ? guildId : "", role});
             };
+            // Holding a chip Discord gave no menu to (Developer Mode off): Better role menu opens the same small menu itself.
+            const holdRole = function () {
+                if (!enabled("betterRoleContext")) { openRaw(); return; }
+                const sheet = inspectedExport(7948, "showSimpleActionSheet");
+                if (typeof sheet !== "function") { openRaw(); return; }
+                haptic("IMPACT_LIGHT");
+                viewRawRole = {guildId:props.guildId, role};
+                try { sheet({key:"RoleItem", options:[]}); } finally { viewRawRole = null; }
+            };
             let done = false;
             const tree = cloneTree(out, (node, nodeProps) => {
                 if (done || !("onLongPress" in nodeProps) || !("onPress" in nodeProps)) return nodeProps;
                 done = true;
                 const press = nodeProps.onLongPress;
-                if (typeof press !== "function") return Object.assign({}, nodeProps, {onLongPress:openRaw});
+                if (typeof press !== "function") return Object.assign({}, nodeProps, {onLongPress:holdRole});
                 return Object.assign({}, nodeProps, {onLongPress:function () {
                     viewRawRole = {guildId:props.guildId, role};
                     try { return press.apply(this, arguments); } finally { viewRawRole = null; }
@@ -31048,9 +34773,9 @@
             // content, so holding a role shows the same pressed highlight.
             const Highlight = inspectedExport(7428, "PressableHighlight");
             if (Highlight && out && typeof out === "object" && out.props && (out.type === RN.View || typeof out.type === "string")) {
-                return el(Highlight, {onLongPress:openRaw, accessibilityRole:"button", style:out.props.style}, out.props.children);
+                return el(Highlight, {onLongPress:holdRole, accessibilityRole:"button", style:out.props.style}, out.props.children);
             }
-            return el(RN.Pressable, {onLongPress:openRaw, delayLongPress:350, accessible:false, style:state => state && state.pressed ? {opacity:0.6} : null}, out);
+            return el(RN.Pressable, {onLongPress:holdRole, delayLongPress:350, accessible:false, style:state => state && state.pressed ? {opacity:0.6} : null}, out);
         };
     }
     function viewRawRoleList(type) {
@@ -31060,17 +34785,33 @@
     }
     function viewRawRolesCard(orig, self, args) {
         const rendered = orig.apply(self, args);
-        if (!enabled("viewRaw") || !settings.viewRawRoles || !React || !rendered) return rendered;
+        if (!(enabled("viewRaw") && settings.viewRawRoles || enabled("betterRoleContext")) || !React || !rendered) return rendered;
         return viewRawSwap(rendered, p => "guildMemberRoleIds" in p, viewRawRoleList, 0);
     }
     function viewRawSimpleSheet(orig, self, args) {
         const ctx = viewRawRole, params = args[0];
-        if (!ctx || !params || params.key !== "RoleItem" || !Array.isArray(params.options) || !enabled("viewRaw") || !settings.viewRawRoles) return orig.apply(self, args);
+        const raw = enabled("viewRaw") && settings.viewRawRoles, better = enabled("betterRoleContext");
+        if (!ctx || !params || params.key !== "RoleItem" || !Array.isArray(params.options) || !(raw || better)) return orig.apply(self, args);
         viewRawRole = null;
-        const id = String(ctx.role.id), guildId = ctx.guildId ? String(ctx.guildId) : "";
-        const option = {label:tr("View raw data"), icon:params.options.some(o => o && o.icon) ? bcIcon(11073, "FileIcon") : undefined, onPress:() => later(() => openViewRaw({kind:"role", id, guildId:rawId(guildId) ? guildId : "", role:ctx.role}), 60)};
+        const id = String(ctx.role.id), guildId = ctx.guildId ? String(ctx.guildId) : "", role = ctx.role;
+        const icon = params.options.some(o => o && o.icon);
+        const extra = [], native = params.options.length;
+        // Better role menu: Discord's own menu has Copy Role ID (and the icon when there is one). Without Developer Mode it has nothing.
+        if (better) {
+            if (!native) extra.push({label:tr("Copy Role ID"), icon:icon ? bcIcon(6023, "CopyIcon") : undefined, onPress:() => later(() => roleCopy(id, "Copied"), 60)});
+            if (/^\d{5,25}$/.test(id)) extra.push({label:tr("Copy Role Mention"), icon:icon ? bcIcon(6023, "CopyIcon") : undefined, onPress:() => later(() => roleCopy("<@&" + id + ">", "Copied"), 60)});
+            if (typeof role.name === "string" && role.name) extra.push({label:tr("Copy Role Name"), icon:icon ? bcIcon(6023, "CopyIcon") : undefined, onPress:() => later(() => roleCopy(role.name, "Copied"), 60)});
+            const color = roleColorText(role);
+            if (color) extra.push({label:tr("Copy Role Color"), icon:icon ? bcIcon(6023, "CopyIcon") : undefined, onPress:() => later(() => roleCopy(color, "Copied"), 60)});
+            if (native < 2 && typeof role.icon === "string" && /^[\w-]{3,64}$/.test(role.icon))
+                extra.push({label:tr("View Role Icon"), icon:icon ? bcIcon(11073, "FileIcon") : undefined, onPress:() => later(() => openLink("https://cdn.discordapp.com/role-icons/" + id + "/" + role.icon + ".png?size=512"), 60)});
+        }
+        if (better && roleCanEdit(guildId, role))
+            extra.push({label:tr("Edit Role"), icon:icon ? bcIcon(10901, "PencilIcon") : undefined, onPress:() => later(() => roleEditOpen(guildId, id), 60)});
+        if (raw) extra.push({label:tr("View raw data"), icon:icon ? bcIcon(11073, "FileIcon") : undefined, onPress:() => later(() => openViewRaw({kind:"role", id, guildId:rawId(guildId) ? guildId : "", role}), 60)});
+        if (!extra.length) return orig.apply(self, args);
         const next = Array.from(args);
-        next[0] = Object.assign({}, params, {options:params.options.concat([option])});
+        next[0] = Object.assign({}, params, {options:params.options.concat(extra)});
         return orig.apply(self, next);
     }
     const VIEW_RAW_SAMPLE = "{\n  \"id\": \"1234567890123456789\",\n  \"type\": 0,\n  \"content\": \"Hello!\",\n  \"author\": {\n    \"username\": \"sam\",\n    \"globalName\": \"Sam\"\n  }\n}";
@@ -32805,6 +36546,8 @@
                 if (features.localEdit) exports = hookComponent(exports, localEditSheet);
                 if (features.localBookmarks) exports = hookComponent(exports, localBookmarksSheet);
                 if (features.partialCopy) exports = hookComponent(exports, partialCopySheet);
+                if (features.quoteSelection) exports = hookComponent(exports, qsSheetRow);
+                if (features.dialectSlang) exports = hookComponent(exports, dseSheetRow);
                 if (features.textTransforms) exports = hookComponent(exports, textTransformsSheet);
                 if (features.whoReacted) exports = hookComponent(exports, whoReactedSheet);
                 if (features.copyEmbeds) exports = hookComponent(exports, copyEmbedsSheet);
@@ -32828,10 +36571,10 @@
             case 1251: if (features.pastelize) pastelHash = typeof exports === "function" ? exports : exports.default; return exports;
             case 5218: if (features.pastelize || features.roleMembers) guildMembers = exports.default; if (features.timeoutDuration && exports && exports.default) timeoutTag.members = exports.default; return exports;
             case 9159:
-                if ((features.pastelize || features.noDelete || features.translate || features.messageHighlight || features.bulkDelete || features.staffTag || features.timeoutDuration || features.voiceDownload || features.localEdit || features.messageTimestamps || features.hideCosmetics || features.cleanUsernames || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.showMeYourName || features.localNicknames || features.userTimezones || features.noteIndicators) && exports.default && exports.default.prototype)
+                if ((features.dialectSlang || features.textReplace || features.pastelize || features.noDelete || features.translate || features.messageHighlight || features.bulkDelete || features.staffTag || features.timeoutDuration || features.voiceDownload || features.localEdit || features.messageTimestamps || features.hideCosmetics || features.cleanUsernames || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.showMeYourName || features.localNicknames || features.userTimezones || features.noteIndicators) && exports.default && exports.default.prototype)
                     hookExport(exports.default.prototype, "generate", messageRow);
                 return exports;
-            case 6058: if (features.platformIndicators || features.userNotif || features.spotifyShare) { presenceStore = exports.default; if (features.userNotif) userNotifSeedStatuses(); } return exports;
+            case 6058: if (features.platformIndicators || features.userNotif || features.spotifyShare || features.radialStatus) { presenceStore = exports.default; if (features.userNotif) userNotifSeedStatuses(); } return exports;
             case 6063: if (features.platformIndicators) sessionsStore = exports.default; return exports;
             case 15469:
                 if (features.cleanUsernames) exports = hookComponent(exports, cleanUsernamesPrimaryInfo);
@@ -32840,7 +36583,14 @@
                 exports = hookExport(exports, "DisplayName", platformName);
                 return hookComponent(exports, (orig, self, args) => wrapProfileTree(orig.apply(self, args), displayNameType, platformName, platformWrappers));
             case 15643: return features.platformIndicators ? hookComponent(exports, platformHeader) : exports;
-            case 18759: return features.platformIndicators ? hookComponent(exports, platformDmRow) : exports;
+            case 18759: {
+                let dmRow = exports;
+                if (features.platformIndicators) dmRow = hookComponent(dmRow, platformDmRow);
+                if (features.dmCategories) dmRow = hookComponent(dmRow, dmcRow);
+                return dmRow;
+            }
+            case 18768: return features.dmCategories ? hookExport(exports, "default", dmcDataCapture) : exports;
+            case 18754: return features.dmCategories ? dmcRows(exports) : exports;
             // User list rows (UserRow, default export) and voice panel rows (FormComponents' named MemberRowItem).
             case 10581: return features.platformIndicators ? hookComponent(exports, platformPlacementHook("piUserList")) : exports;
             case 10594: return features.platformIndicators ? hookComponent(exports, platformPlacementHook("piUserList"), "MemberRowItem") : exports;
@@ -32872,6 +36622,7 @@
                 return hookExport(hookExport(exports, "default", plain), "StatusWithTyping", plain);
             }
             case 16619: {
+                if (features.radialStatus) exports = hookComponent(exports, radialAvatar);
                 if (!features.platformIndicators) return exports;
                 const plainAvatar = (orig, self, args) => {
                     const props = args[0];
@@ -33134,7 +36885,7 @@
             case 12408:
                 if (features.voiceVolumeBoost) exports = hookExport(exports, "createVolumeSlider", voiceVolumeBoostBuilder);
                 return hookExport(exports, "createList", settingsSections);
-            case 17216: SettingsList = exports.SettingsList; return exports;
+            case 17216: SettingsList = exports.SettingsList; if (features.restartButton) { exports = hookComponent(exports, settingsHeaderList, "SettingsList"); exports = hookComponent(exports, settingsHeaderSearchable, "SearchableSettingsList"); } return exports;
             case 15481: return (features.copyBios || features.expandBios) ? hookComponent(exports, copyBio) : exports;
             case 5944:
                 if (!features.hiddenChannels && !features.cleanChannels) return exports;
@@ -33173,11 +36924,21 @@
                 if (features.recentChannels) exports = hookComponent(exports, recentChannelsChannelSheet);
                 if (features.favoriteChannels) exports = hookComponent(exports, favoriteChannelsChannelSheet);
                 if (features.chatExport) exports = hookComponent(exports, chatExportChannelSheet);
+                if (features.chatExport2) exports = hookComponent(exports, cexSheet);
+                if (features.dmCategories) exports = hookComponent(exports, dmcSheet);
+                if (features.channelPermissions) exports = hookComponent(exports, cpSheet);
+                if (features.autoTranslateOutgoing) exports = hookComponent(exports, atoSheet);
                 if (features.customWallpaper) exports = hookComponent(exports, customWallpaperChannelSheet);
                 if (features.alwaysDeveloperMode) exports = hookComponent(exports, devModeChannelSheet);
                 return features.viewRaw ? hookComponent(exports, viewRawChannelMenu) : exports;
-            case 18839: return features.viewRaw ? hookComponent(exports, viewRawThreadMenu) : exports;
-            case 11148: return features.viewRaw ? hookComponent(exports, viewRawPostMenu) : exports;
+            case 18839: {
+                const menu = features.chatExport2 ? hookComponent(exports, cexThreadSheet) : exports;
+                return features.viewRaw ? hookComponent(menu, viewRawThreadMenu) : menu;
+            }
+            case 11148: {
+                const menu = features.chatExport2 ? hookComponent(exports, cexPostSheet) : exports;
+                return features.viewRaw ? hookComponent(menu, viewRawPostMenu) : menu;
+            }
             case 15675:
                 if (features.saveMediaAssets) exports = hookComponent(exports, saveMediaProfileMenu);
                 if (features.spotifyShare) exports = hookComponent(exports, spotifyShareMenu);
@@ -33190,8 +36951,9 @@
                 return features.viewRaw ? hookComponent(exports, viewRawProfileMenu) : exports;
             case 7940:
                 if (features.roleMembers) exports = hookComponent(exports, roleMembersCardHook);
-                return features.viewRaw ? hookComponent(exports, viewRawRolesCard) : exports;
-            case 7948: return features.viewRaw ? hookExport(exports, "showSimpleActionSheet", viewRawSimpleSheet) : exports;
+                if (features.viewRaw || features.betterRoleContext) exports = hookComponent(exports, viewRawRolesCard);
+                return features.showPerms ? hookComponent(exports, showPermsRolesCard) : exports;
+            case 7948: return features.viewRaw || features.betterRoleContext ? hookExport(exports, "showSimpleActionSheet", viewRawSimpleSheet) : exports;
             case 1113: if (features.quickDelete || features.noConfirmPin || features.fastDeleteChannels) locale = exports; return exports;
             case 15751:
                 if (features.listenAlong) exports = hookComponent(exports, listenAlongButton, "PlayOnSpotifyButton");
@@ -33237,13 +36999,17 @@
             }
             case 13808: {
                 if (features.inAppBranding && exports && exports.default) exports = replaceValue(exports, "default", propsComponent(exports.default, inAppBrandingComposerProps));
+                if ((features.markdownBar || features.quoteSelection || features.autoTranslateOutgoing) && exports && exports.default) exports = replaceValue(exports, "default", propsComponent(exports.default, bcChatInputProps));
                 if (features.charCounter && exports && exports.default) exports = replaceValue(exports, "default", propsComponent(exports.default, charCounterComposerProps));
                 if (features.clickableMentions && exports && exports.default) exports = replaceValue(exports, "default", propsComponent(exports.default, clickableMentionsProps));
                 return features.expandBar && exports && typeof exports.default === "function" ? replaceValue(exports, "default", expandBarWrap(exports.default)) : exports;
             }
+            case 9536: return features.customStatusPresets ? hookComponent(exports, cspModal) : exports;
+            case 14602: return features.markdownBar || features.quoteSelection || features.autoTranslateOutgoing ? hookExport(exports, "default", markdownBarRefs) : exports;
             case 13809: return features.expandBar ? expandBarHeights(exports) : exports;
             case 14641: return features.expandBar ? hookExport(exports, "default", expandBarHeightHook) : exports;
             case 14570:
+                if (features.markdownBar) exports = hookComponent(exports, markdownBarChatInput);
                 if (features.expandBar) exports = hookComponent(exports, expandBarPill);
                 if (features.charCounter) exports = hookComponent(exports, charCounterPill);
                 return exports;
@@ -33294,6 +37060,7 @@
                     initFlux(features.messageReminders, messageRemindersInit);
                     initFlux(features.voiceSleepTimer, voiceSleepInit);
                     initFlux(features.achievements, achievementsInit);
+                    initFlux(features.requestFilter, rfInit);
                 }
                 if ((features.messageHighlight || features.bulkDelete || features.localEdit) && rawD && !dispatcher)
                     dispatcher = rawD.dispatch.bind(rawD);
@@ -33383,6 +37150,7 @@
                 }
                 // Under the other edit hooks: it only ever sees the final text.
                 if (features.silentEdit) actions = hookExport(actions, "editMessage", silentEdit);
+                if (features.autoTranslateOutgoing) actions = hookExport(actions, "sendMessage", atoSend);
                 // Outermost, so Send long messages splits (and Nitro links converts) a message whose links are already fixed or cleaned.
                 if (features.cleanLinks) {
                     actions = hookExport(actions, "sendMessage", cleanLinksSend);
@@ -33397,6 +37165,11 @@
                 if (features.textMacros) actions = hookExport(actions, "sendMessage", textMacrosSend);
                 if (features.translateOutgoing) actions = hookExport(actions, "sendMessage", translateOutgoingSend);
                 if (features.bypassSlowmode) actions = hookExport(actions, "sendMessage", bypassSlowmodeSend);
+                // Outermost of all: what you type is replaced first, so the hooks above see the final words.
+                if (features.textReplace) {
+                    actions = hookExport(actions, "sendMessage", rtrSend);
+                    actions = hookExport(actions, "editMessage", rtrEdit);
+                }
                 msgActions = actions;
                 return replaceValue(exports, "default", actions);
             }
