@@ -31396,7 +31396,7 @@
     }
     function quickRepliesSheet(orig, self, args) {
         const tree = orig.apply(self, args), props = args[0], msg = props && props.message;
-        const chId = msg && msg.channel_id;
+        const chId = String((msg && (msg.channel_id || msg.channelId)) || (props && props.channel && props.channel.id) || "");
         const list = enabled("quickReplies") && React && tree && chId ? quickRepliesParse() : [];
         if (!list.length) return tree;
         return sheetAddRow(tree, props, "bettercord-quick-reply", tr("Quick reply"), bcIcon(8069, "ChatIcon"), () => {
@@ -31404,17 +31404,33 @@
                 label:s.title,
                 IconComponent:bcIcon(6021, "SendMessageIcon"),
                 onPress:() => {
+                    const ui = reviewUI();
+                    hideReviewSheet(ui, "BettercordQuickReply");
                     patchHit("quickReplies");
                     if (settings.quickRepliesSend) {
                         const actions = inspectedExport(8660, "default");
                         if (actions && typeof actions.sendMessage === "function") {
-                            Promise.resolve(actions.sendMessage(chId, {content:s.body, tts:false, invalidEmojis:[], validNonShortcutEmojis:[]})).catch(() => {});
+                            Promise.resolve(actions.sendMessage(chId, {content:s.body, tts:false, invalidEmojis:[], validNonShortcutEmojis:[]})).then(
+                                () => { haptic("IMPACT_LIGHT"); reviewToast(ui, "Quick reply sent", bcIcon(7930, "CircleCheckIcon")); },
+                                () => reviewToast(ui, "Couldn't send quick reply", bcIcon(8160, "WarningIcon"))
+                            );
+                        } else {
+                            reviewToast(ui, "Couldn't send quick reply", bcIcon(8160, "WarningIcon"));
                         }
                     } else {
                         const da = inspectedExport(9004, "default");
-                        const fn = da && (da.saveDraft || da.changeDraft);
-                        if (typeof fn === "function") fn(chId, s.body, 0);
-                        reviewToast(reviewUI(), "Inserted snippet into draft", bcIcon(7930, "CircleCheckIcon"));
+                        if (da && typeof da.changeDraft === "function") {
+                            da.changeDraft(chId, s.body, 0);
+                            if (typeof da.saveDraft === "function") da.saveDraft(chId, s.body, 0);
+                            haptic("IMPACT_LIGHT");
+                            reviewToast(ui, "Inserted snippet into draft", bcIcon(7930, "CircleCheckIcon"));
+                        } else if (da && typeof da.saveDraft === "function") {
+                            da.saveDraft(chId, s.body, 0);
+                            haptic("IMPACT_LIGHT");
+                            reviewToast(ui, "Inserted snippet into draft", bcIcon(7930, "CircleCheckIcon"));
+                        } else {
+                            reviewToast(ui, "Couldn't insert snippet into draft", bcIcon(8160, "WarningIcon"));
+                        }
                     }
                 }
             }));
@@ -31431,6 +31447,7 @@
         const list = quickRepliesParse();
         const starterText = "OMW::On my way!\n5min::Give me 5 min\nGG::Good game!\nTY::Thanks!";
         return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(8069, "ChatIcon"), "quickReplies"),
             el(Group, {key:"opts", title:tr("Behavior")},
                 switchRow(Switch, "quickRepliesSend", "Send immediately on tap", "Off inserts the snippet into your draft box first.", rowIcon(6021, "SendMessageIcon"))),
             el(Group, {key:"snips", title:tr("Saved snippets ({n})", {n:list.length})},
