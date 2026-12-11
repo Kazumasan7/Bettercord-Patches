@@ -4190,8 +4190,8 @@
       "options": []
     },
     {
-      "name": "Role info and member viewer",
-      "description": "Tap any role on a profile to view its color hex, ID, mention, and cached server members with that role.",
+      "name": "Better role info",
+      "description": "Tap a role on a profile to see its members, color and ID. Hold it to copy, open its icon or edit it.",
       "default": false,
       "category": "Servers & Profiles",
       "dependencies": [
@@ -5994,40 +5994,6 @@
     {
       "name": "Request filter",
       "description": "Check friend requests against rules, and decline the ones that break them.",
-      "default": false,
-      "category": "Chat & Messages",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Better role menu",
-      "description": "Hold a role on a profile to copy its color or open its icon.",
       "default": false,
       "category": "Chat & Messages",
       "dependencies": [

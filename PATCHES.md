@@ -1,6 +1,6 @@
 # Bettercord Patches (`v0.0.11`)
 
-Total patches: **179** — target app: `com.discord` (Discord Android `355.10`).
+Total patches: **178** — target app: `com.discord` (Discord Android `355.10`).
 
 > Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; off by default with in-app confirmation).
 
@@ -126,7 +126,7 @@ Total patches: **179** — target app: `com.discord` (Discord Android `355.10`).
 | `Reply without pinging` | Safe | On | Replies start with the ping off, so nobody gets pinged unless you turn it on. |
 | `Reveal masked links` | Safe | On | Appends the real destination domain next to disguised Markdown links in chat to prevent phishing and rickrolls. |
 | `Reverse image search` | Safe | On | Hold any image, sticker, or profile avatar to search it instantly in Google Lens, SauceNAO, TinEye, IQDB, or Yandex. |
-| `Role info and member viewer` | Safe | On | Tap any role on a profile to view its color hex, ID, mention, and cached server members with that role. |
+| `Better role info` | Safe | On | Tap a role on a profile to see its members, color and ID. Hold it to copy, open its icon or edit it. |
 | `Save avatars and server icons` | Safe | On | Download or copy high-resolution user avatars, banners, and server icons from profile and server menus. |
 | `Save emojis & stickers` | Safe | On | Download custom emojis and stickers to your gallery or copy their full-resolution CDN links straight from tap sheets. |
 | `Scheduled quiet hours` | Safe | On | Automatically silences in-app message banners and sounds during a daily schedule without changing your online status. |
@@ -180,7 +180,6 @@ Total patches: **179** — target app: `com.discord` (Discord Android `355.10`).
 | `Quote selection` | Safe | On | Hold a message, select part of its text, and quote it or reply with it. |
 | `Dialect and slang explainer` | Safe | On | Hold a message to see what its slang and abbreviations mean, in Arabic and English. |
 | `Request filter` | Safe | On | Check friend requests against rules, and decline the ones that break them. |
-| `Better role menu` | Safe | On | Hold a role on a profile to copy its color or open its icon. |
 | `DM categories` | Safe | On | Sort your DMs into your own categories: hold a chat and tap Set Category. |
 | `Show permissions` | Safe | On | See what a person is allowed to do in a server, from the menu on their profile. |
 | `Channel permissions` | Safe | On | Hold a channel to see who can view it, send in it and, in voice channels, connect and speak. |
