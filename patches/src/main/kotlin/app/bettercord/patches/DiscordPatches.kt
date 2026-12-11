@@ -588,8 +588,8 @@ val saveMediaAssets = bundledPlugin("saveMediaAssets", "Save avatars and server 
     "Download or copy high-resolution user avatars, banners, and server icons from profile and server menus.")
 
 @Suppress("unused")
-val roleMembers = bundledPlugin("roleMembers", "Role info and member viewer",
-    "Tap any role on a profile to view its color hex, ID, mention, and cached server members with that role.")
+val roleMembers = bundledPlugin("roleMembers", "Better role info",
+    "Tap a role on a profile to see its members, color and ID. Hold it to copy, open its icon or edit it.")
 
 @Suppress("unused")
 val reduceAnimations = bundledPlugin("reduceAnimations", "Reduce chat animations",
@@ -1752,10 +1752,6 @@ val dialectSlang = bundledPlugin("dialectSlang", "Dialect and slang explainer",
 @Suppress("unused")
 val requestFilter = bundledPlugin("requestFilter", "Request filter",
     "Check friend requests against rules, and decline the ones that break them.")
-
-@Suppress("unused")
-val betterRoleContext = bundledPlugin("betterRoleContext", "Better role menu",
-    "Hold a role on a profile to copy its color or open its icon.")
 
 @Suppress("unused")
 val dmCategories = bundledPlugin("dmCategories", "DM categories",
