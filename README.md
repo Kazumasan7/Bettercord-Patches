@@ -4,12 +4,12 @@
 
 # Bettercord
 
-**178 offline-first patches, QoL tools, Quest Studio, Rich Presence Studio, Custom Branding, and privacy guards for Discord on Android.**  
+**171 offline-first patches, QoL tools, Quest Studio, Rich Presence Studio, Custom Branding, and privacy guards for Discord on Android.**  
 Built for **[Morphe](https://morphe.software)** (Morphe Manager & Morphe CLI) and cryptographically signed with **`MorpheSig1` (Ed25519)**.
 
 [![Release](https://img.shields.io/github/v/release/Kevz-ozz/Bettercord-Patches?style=flat-square&color=6366f1&label=Release)](https://github.com/Kevz-ozz/Bettercord-Patches/releases/latest)
 [![Discord Target](https://img.shields.io/badge/Discord-355.10%20Stable-5865F2?style=flat-square&logo=discord&logoColor=white)](https://github.com/Kevz-ozz/Bettercord-Patches/releases/latest)
-[![Patches](https://img.shields.io/badge/Morphe%20Patches-178-10b981?style=flat-square)](PATCHES.md)
+[![Patches](https://img.shields.io/badge/Morphe%20Patches-171-10b981?style=flat-square)](PATCHES.md)
 [![Signed](https://img.shields.io/badge/MorpheSig1-Ed25519%20Signed-0ea5e9?style=flat-square)](morphe-signing.pub)
 [![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-ff5e5b?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/kpatch)
 [![Build](https://img.shields.io/github/actions/workflow/status/Kevz-ozz/Bettercord-Patches/build.yml?branch=main&style=flat-square&label=CI)](https://github.com/Kevz-ozz/Bettercord-Patches/actions)
@@ -23,7 +23,7 @@ Built for **[Morphe](https://morphe.software)** (Morphe Manager & Morphe CLI) an
 
 <br/>
 
-[**Browse All 178 Patches (`PATCHES.md`)**](PATCHES.md) &nbsp;·&nbsp; [**Download Latest `.mpp`**](https://github.com/Kevz-ozz/Bettercord-Patches/releases/latest) &nbsp;·&nbsp; [**Changelog**](CHANGELOG.md) &nbsp;·&nbsp; [**Support on Ko-fi**](https://ko-fi.com/kpatch)
+[**Browse All 171 Patches (`PATCHES.md`)**](PATCHES.md) &nbsp;·&nbsp; [**Download Latest `.mpp`**](https://github.com/Kevz-ozz/Bettercord-Patches/releases/latest) &nbsp;·&nbsp; [**Changelog**](CHANGELOG.md) &nbsp;·&nbsp; [**Support on Ko-fi**](https://ko-fi.com/kpatch)
 
 </div>
 
@@ -54,7 +54,7 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 
 | Tier | What It Means | Patches |
 | :--- | :--- | :--- |
-| **Safe** | Local UI, QoL, appearance, voice comfort, or privacy guards that do not spoof Discord state or automate API calls. | All remaining 165 patches (composer counter, persistent drafts, Theme Gallery, Custom Wallpapers, Custom Add-ons, quiet hours, chat export, local nicknames, user timezones, reminders, timestamp builder, etc.) |
+| **Safe** | Local UI, QoL, appearance, voice comfort, or privacy guards that do not spoof Discord state or automate API calls. | All remaining 158 patches (composer counter, persistent drafts, Theme Gallery, Custom Wallpapers, Custom Add-ons, quiet hours, chat export, local nicknames, user timezones, reminders, timestamp builder, etc.) |
 | **Client-Only** | Unlocks client UI controls locally or uses a local fallback; Discord's servers may still enforce Nitro/entitlement limits. | `Unlock 1080p/60fps streaming`, `Unlock soundboard sounds`, `Unlock Spotify free features`, `Unlock Nitro themes`, `Unlock app icons`, `Send Nitro stickers and emojis as links`, `Force Krisp fullband noise cancellation` |
 | **Account Risk** | Spoofs client/gateway state, automates heartbeats, creates rapid extra API calls, or permanently deletes channels without confirmation. Requires an in-app confirmation before turning on. | `Complete badges automatically`, `Complete Quests automatically`, `Platform spoof`, `Delete without a trace`, `Edit without "(edited)"`, `Fast delete channels` |
 
@@ -81,7 +81,7 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 | :--- | :--- |
 | **Bytecode & Contract Audit** | `scripts/hbc/signature_audit.py` verifies all 147 runtime contract targets (351 module/export pairs) and 29 critical deep symbols directly against the stock Discord `355.10` HBC98 bundle. |
 | **Static & UI Render Audit** | `scripts/hbc/runtime_audit.cjs --built` checks AST scope, Rules of Hooks, Hermes HBC98 compilation, and renders every Bettercord settings screen cleanly in Node. |
-| **APK Patch & Linkage Audit** | `scripts/verify_apk.py` patches the unmodified Discord `355.10` `.apkm` with Morphe CLI (all 178 patches), verifies DEX linkage (`check_mpp_dex_linkage`), `VerifyApkKt`, and `MorpheSig1` Ed25519 signature. |
+| **APK Patch & Linkage Audit** | `scripts/verify_apk.py` patches the unmodified Discord `355.10` `.apkm` with Morphe CLI (all 171 patches), verifies DEX linkage (`check_mpp_dex_linkage`), `VerifyApkKt`, and `MorpheSig1` Ed25519 signature. |
 | **Live Device Smoke Test** | `scripts/device_probe.py` installs and cold-boots the patched `com.discord.bettercord` APK on Android over ADB and checks for clean launch with 0 JS/native crashes in `logcat`. Interactive user-only actions (live voice calls, real DM sends, screenshare capture prompts, Quest/Badge heartbeats) are marked manual-only and are not faked. |
 
 ---
@@ -96,7 +96,7 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 | **Disable advertising identifiers** | Reading your Android Google Advertising ID |
 | **Disable install attribution** | AppsFlyer install and session tracking |
 
-See **[PATCHES.md](PATCHES.md)** for the complete auto-generated table of all 178 patches with risk tiers and descriptions.
+See **[PATCHES.md](PATCHES.md)** for the complete auto-generated table of all 171 patches with risk tiers and descriptions.
 
 ---
 

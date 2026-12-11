@@ -1,6 +1,6 @@
 # Bettercord Patches (`v0.0.11`)
 
-Total patches: **178** — target app: `com.discord` (Discord Android `355.10`).
+Total patches: **171** — target app: `com.discord` (Discord Android `355.10`).
 
 > Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; off by default with in-app confirmation).
 
@@ -27,20 +27,16 @@ Total patches: **178** — target app: `com.discord` (Discord Android `355.10`).
 | `Bypass client slowmode lock` | Safe | On | Unlocks the message composer during slowmode and auto-queues early messages to send the instant slowmode ends. |
 | `Call connect & join vibration` | Safe | On | Crisp haptic pulse when a voice call connects, disconnects, or when someone joins your empty voice channel. |
 | `Clean channel names` | Safe | On | Removes emoji and symbols from channel names, and can show spaces instead of dashes. |
-| `Clean chat input buttons` | Safe | On | Individually hide the Gift Nitro, Apps/Commands, or Voice Message buttons from the message composer bar. |
 | `Clean tracking links` | Safe | On | Strips tracking parameters like utm_*, fbclid, igsh and YouTube/Spotify si tokens when sending, copying or opening links. |
-| `Clean username display` | Safe | On | Hide noisy server tags, clan badges, and decorative username flair across chat rows and user profiles. |
-| `Clone emojis and stickers` | Safe | On | Tap a custom emoji or sticker in chat to add it to one of your servers. Based on ExpressionCloner by Ven. |
+| `Clone, save & copy emojis and stickers` | Safe | On | Tap any custom emoji or sticker in chat to add it to a server, save it to your phone, or copy its CDN link. |
 | `Complete Quests automatically` | Account Risk | On | Account risk: Finishes Video Quests on mobile and includes an isolated Web Quest Runner for Play, Stream & Activity Quests without logging out. Discord may pause Quests or restrict accounts. |
 | `Complete badges automatically` | Account Risk | On | Account risk: Sends simulated desktop PC game heartbeats toward Hours Played and Unique Games badges. Violates Discord ToS. |
 | `Compress big files` | Safe | On | Photos, videos and audio over Discord's file size limit are made smaller to fit as you send them, instead of being refused. |
 | `Confirm before calling` | Safe | On | Asks before starting voice or video calls so you never dial by accident, or skips Discord's call prompt. |
 | `Confirm before reacting` | Safe | On | Asks before adding reactions on older messages or tap-reactions so scrolling never adds accidental reactions. |
 | `Confirm leaving group DMs` | Safe | On | Always show Discord's confirmation alert before leaving a group DM, even if you previously dismissed it. |
-| `Copy Spotify track & cover art` | Safe | On | One-tap menu on user profiles to copy the song/artist, track URL, open in Spotify, or download 640px album cover art. |
 | `Copy bot & webhook embeds` | Safe | On | Adds a Copy Embed action to message hold menus to copy formatted embed titles, fields, descriptions, and links. |
 | `Copy code blocks` | Safe | On | Adds a Copy code block row to message hold menus to copy fenced code blocks cleanly without surrounding text. |
-| `Copy profile bios` | Safe | On | Hold a bio to select and copy it. |
 | `Copy profile info & connections` | Safe | On | One-tap copy sheet on user profiles for bio, display name, pronouns, status, and linked platform accounts. |
 | `Custom & local add-ons` | Safe | On | Experimental (untested on-device, OFF by default): Safe-Mode-guarded loader to import and run local .js add-ons in an isolated sandbox. |
 | `Custom Rich Presence` | Safe | On | Rich Presence Studio: custom Playing/Streaming/Listening/Watching/Competing status with images, 2 clickable buttons, party size, timers, and saved profiles. |
@@ -73,12 +69,11 @@ Total patches: **178** — target app: `com.discord` (Discord Android `355.10`).
 | `Fix link previews` | Safe | On | Links to X, Instagram, TikTok, Tumblr and more show the post. Links you send go through an embed service like FxTwitter, without tracking, and X and Bluesky posts can be translated. Inspired by FixEmbed by the ShiggyCord team. |
 | `Fix unknown mentions` | Safe | On | @unknown-user mentions are looked up and show the person's name. Based on ValidUser by fshin, o.oer and kmmiio99o. |
 | `Force Krisp fullband noise cancellation` | Client-Only | On | Client-only: Unlocks Discord's Krisp fullband voice noise cancellation option locally on Android devices. |
-| `Freeze animated stickers` | Safe | On | Stops looping animated stickers in chat until you tap them, saving battery and reducing visual clutter. |
 | `Full typing usernames` | Safe | On | Shows full usernames and exact counts in the typing indicator bar instead of "Several people are typing...". |
 | `Full-screen chat in landscape` | Safe | On | Chat fills the screen sideways. Swipe from the left for servers and channels. |
 | `Hide Nitro and Shop upsells` | Safe | On | Hides pop-up Nitro prompts, Shop banners, Super Reaction sheets and emoji search upsells. |
 | `Hide blocked or ignored messages` | Safe | On | Removes the "blocked messages" and "ignored messages" rows from chat, and can hide replies to them too. From Rain. |
-| `Hide profile cosmetics` | Safe | On | Hide avatar decorations, profile effects, nameplates, and server clan tags across chat and profiles. |
+| `Hide profile cosmetics` | Safe | On | Hide avatar decorations, profile effects, nameplates, decorative username flair, and server clan tags across chat and profiles. |
 | `Hide system messages` | Safe | On | Filters noisy join, boost, pin, thread creation, and poll result system notices from chat. |
 | `Hide typing indicator` | Safe | On | Others won't see when you're typing. You still see when they are. |
 | `HypeSquad house` | Safe | On | Join or leave a HypeSquad house (Bravery, Brilliance or Balance) from Bettercord settings. Discord limits how often you can change house. |
@@ -101,7 +96,6 @@ Total patches: **178** — target app: `com.discord` (Discord Android `355.10`).
 | `Message highlights` | Safe | On | Pick bar width and colors for replies, mentions and deleted messages. |
 | `Message reminders` | Safe | On | Schedule local reminders on any message from the hold menu and jump straight back to it when it's due. |
 | `Mutual group DMs` | Safe | On | Profiles show the group DMs you share with that person. |
-| `Open Spotify links in app` | Safe | On | Routes open.spotify.com links directly into the native Spotify Android app via spotify: URIs. |
 | `Pastel name colors` | Safe | On | Names without a role color get a soft pastel one. |
 | `Pause invites` | Safe | On | Hold a server's icon to pause its invites until you resume them, to stop a raid. Needs Manage Server. |
 | `Performance & Speed Booster` | Safe | On | Stops scroll-time impression/telemetry trackers, pauses idle animated media, trims image cache, and suppresses nag surveys. |
@@ -128,7 +122,6 @@ Total patches: **178** — target app: `com.discord` (Discord Android `355.10`).
 | `Reverse image search` | Safe | On | Hold any image, sticker, or profile avatar to search it instantly in Google Lens, SauceNAO, TinEye, IQDB, or Yandex. |
 | `Better role info` | Safe | On | Tap a role on a profile to see its members, color and ID. Hold it to copy, open its icon or edit it. |
 | `Save avatars and server icons` | Safe | On | Download or copy high-resolution user avatars, banners, and server icons from profile and server menus. |
-| `Save emojis & stickers` | Safe | On | Download custom emojis and stickers to your gallery or copy their full-resolution CDN links straight from tap sheets. |
 | `Scheduled quiet hours` | Safe | On | Automatically silences in-app message banners and sounds during a daily schedule without changing your online status. |
 | `Send Nitro stickers and emojis as links` | Client-Only | On | Client-only: Sends Nitro emojis and stickers as image links instead of real server-entitled Nitro reactions. |
 | `Send audio as voice messages` | Safe | On | Audio files are sent as voice messages. Android 10 or newer. |
@@ -155,7 +148,7 @@ Total patches: **178** — target app: `com.discord` (Discord Android `355.10`).
 | `Unlock 1080p/60fps streaming` | Client-Only | On | Client-only: Unlocks client stream quality controls (up to 1080p/60fps) and applies the Android 14-17 screenshare ForegroundService fix. Server-side Nitro caps may still apply. |
 | `Unlock Discord experiments` | Safe | On | Adds Dev Tools to Settings, to try features Discord is still testing. Only on this phone. Based on Experiments by maisy. |
 | `Unlock Nitro themes` | Client-Only | On | Client-only: Use Discord's gradient themes in Settings > Appearance without Nitro. Only this phone sees them. |
-| `Unlock Spotify free features` | Client-Only | On | Client-only: Bypasses Spotify Premium checks inside Discord and falls back to launching tracks directly in your Spotify app. |
+| `Spotify enhancements` | Client-Only | On | Client-only: Bypass Spotify Premium checks, open Spotify links directly in the Spotify app, and copy or save track info and album cover art from profiles. |
 | `Unlock app icons` | Client-Only | On | Client-only: Use any Discord app icon in Settings on this device without Nitro. |
 | `Unlock soundboard sounds` | Client-Only | On | Client-only: Unlocks cross-server soundboard buttons & previews with local audio download/send fallback when Nitro is required. |
 | `Unread & mentions inbox` | Safe | On | Browse all servers, channels, and DMs with unread mentions or messages in one inbox and jump straight to any chat. |

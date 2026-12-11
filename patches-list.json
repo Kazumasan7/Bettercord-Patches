@@ -722,40 +722,6 @@
       "options": []
     },
     {
-      "name": "Clean chat input buttons",
-      "description": "Individually hide the Gift Nitro, Apps/Commands, or Voice Message buttons from the message composer bar.",
-      "default": false,
-      "category": "Appearance & Themes",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Clean tracking links",
       "description": "Strips tracking parameters like utm_*, fbclid, igsh and YouTube/Spotify si tokens when sending, copying or opening links.",
       "default": true,
@@ -790,42 +756,8 @@
       "options": []
     },
     {
-      "name": "Clean username display",
-      "description": "Hide noisy server tags, clan badges, and decorative username flair across chat rows and user profiles.",
-      "default": true,
-      "category": "Servers & Profiles",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Clone emojis and stickers",
-      "description": "Tap a custom emoji or sticker in chat to add it to one of your servers. Based on ExpressionCloner by Ven.",
+      "name": "Clone, save & copy emojis and stickers",
+      "description": "Tap any custom emoji or sticker in chat to add it to a server, save it to your phone, or copy its CDN link.",
       "default": false,
       "category": "Voice & Media",
       "dependencies": [
@@ -1062,40 +994,6 @@
       "options": []
     },
     {
-      "name": "Copy Spotify track & cover art",
-      "description": "One-tap menu on user profiles to copy the song/artist, track URL, open in Spotify, or download 640px album cover art.",
-      "default": false,
-      "category": "Voice & Media",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Copy bot & webhook embeds",
       "description": "Adds a Copy Embed action to message hold menus to copy formatted embed titles, fields, descriptions, and links.",
       "default": true,
@@ -1134,40 +1032,6 @@
       "description": "Adds a Copy code block row to message hold menus to copy fenced code blocks cleanly without surrounding text.",
       "default": true,
       "category": "Chat & Messages",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Copy profile bios",
-      "description": "Hold a bio to select and copy it.",
-      "default": true,
-      "category": "Servers & Profiles",
       "dependencies": [
         "BytecodePatch"
       ],
@@ -2385,40 +2249,6 @@
       "options": []
     },
     {
-      "name": "Freeze animated stickers",
-      "description": "Stops looping animated stickers in chat until you tap them, saving battery and reducing visual clutter.",
-      "default": false,
-      "category": "Appearance & Themes",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Full typing usernames",
       "description": "Shows full usernames and exact counts in the typing indicator bar instead of \"Several people are typing...\".",
       "default": false,
@@ -2556,7 +2386,7 @@
     },
     {
       "name": "Hide profile cosmetics",
-      "description": "Hide avatar decorations, profile effects, nameplates, and server clan tags across chat and profiles.",
+      "description": "Hide avatar decorations, profile effects, nameplates, decorative username flair, and server clan tags across chat and profiles.",
       "default": false,
       "category": "Appearance & Themes",
       "dependencies": [
@@ -3309,40 +3139,6 @@
       "description": "Profiles show the group DMs you share with that person.",
       "default": false,
       "category": "Servers & Profiles",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Open Spotify links in app",
-      "description": "Routes open.spotify.com links directly into the native Spotify Android app via spotify: URIs.",
-      "default": false,
-      "category": "Voice & Media",
       "dependencies": [
         "BytecodePatch"
       ],
@@ -4226,40 +4022,6 @@
     {
       "name": "Save avatars and server icons",
       "description": "Download or copy high-resolution user avatars, banners, and server icons from profile and server menus.",
-      "default": true,
-      "category": "Voice & Media",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Save emojis & stickers",
-      "description": "Download custom emojis and stickers to your gallery or copy their full-resolution CDN links straight from tap sheets.",
       "default": true,
       "category": "Voice & Media",
       "dependencies": [
@@ -5176,8 +4938,8 @@
       "options": []
     },
     {
-      "name": "Unlock Spotify free features",
-      "description": "Client-only: Bypasses Spotify Premium checks inside Discord and falls back to launching tracks directly in your Spotify app.",
+      "name": "Spotify enhancements",
+      "description": "Client-only: Bypass Spotify Premium checks, open Spotify links directly in the Spotify app, and copy or save track info and album cover art from profiles.",
       "default": false,
       "category": "Voice & Media",
       "dependencies": [
