@@ -146,7 +146,6 @@
     if (features.dmCategories) selectModules([18759, 5155, 1388, 10895, 18768, 18754]);
     if (features.showPerms) selectModules([7940]);
     if (features.channelPermissions) selectModules([10895]);
-    if (features.betterRoleContext) selectModules([7940, 7948]);
     if (features.autoTranslateOutgoing) selectModules([8660, 13808, 14602, 10895, 5155]);
     if (features.quoteSelection) selectModules([12633, 13808, 14602]);
     if (features.markdownBar) selectModules([13808, 14570, 14602]);
@@ -253,7 +252,6 @@
         dmCategories:false, dmCategoriesList:"[]", dmCategoriesChip:false, dmCategoriesHeaders:false,
         showPerms:false, showPermsInvert:false, showPermsOnlyAdmin:false, showPermsAdminAll:true, showPermsDot:true, showPermsCount:true, showPermsOnlyKey:false,
         channelPermissions:false, channelPermissionsVoice:true, channelPermissionsRaw:false,
-        betterRoleContext:false,
         autoTranslateOutgoing:false, autoTranslateOutgoingLanguage:"en", autoTranslateOutgoingPreview:true, autoTranslateOutgoingCommands:true, autoTranslateOutgoingProvider:"free", autoTranslateOutgoingKey:"", autoTranslateOutgoingUrl:"", autoTranslateOutgoingRules:"[]",
         quoteSelection:false, quoteSelectionAction:"ask", quoteSelectionKeepReply:true, quoteSelectionAddQuote:true, quoteSelectionAuthor:false, quoteSelectionStyle:"lines",
         markdownBar:false,
@@ -353,7 +351,6 @@
             dmCategories: false, dmCategoriesList: "[]", dmCategoriesChip: false, dmCategoriesHeaders: false,
             showPerms: false, showPermsInvert: false, showPermsOnlyAdmin: false, showPermsAdminAll: true, showPermsDot: true, showPermsCount: true, showPermsOnlyKey: false,
             channelPermissions: false, channelPermissionsVoice: true, channelPermissionsRaw: false,
-            betterRoleContext: false,
             autoTranslateOutgoing: false, autoTranslateOutgoingLanguage: "en", autoTranslateOutgoingPreview: true, autoTranslateOutgoingCommands: true, autoTranslateOutgoingProvider: "free", autoTranslateOutgoingKey: "", autoTranslateOutgoingUrl: "", autoTranslateOutgoingRules: "[]",
             quoteSelection: false, quoteSelectionAction: "ask", quoteSelectionKeepReply: true, quoteSelectionAddQuote: true, quoteSelectionAuthor: false, quoteSelectionStyle: "lines",
             markdownBar: false,
@@ -1753,7 +1750,6 @@
         markdownBar:[8078, "TextIcon"],
         quoteSelection:[6023, "CopyIcon"],
         autoTranslateOutgoing:[10505, "LanguageIcon"],
-        betterRoleContext:[8173, "ShieldUserIcon"],
         channelPermissions:[11224, "ShieldIcon"],
         showPerms:[11224, "ShieldIcon"],
         dmCategories:[9521, "TagIcon"],
@@ -1856,7 +1852,7 @@
         textTransforms:["Mock", "Spongebob", "Leet", "Spoiler text", "Transform", "Uppercase"],
         hideCosmetics:["Avatar decoration", "Profile effect", "Nameplate", "Clan tag", "Server tag", "Declutter"],
         saveMediaAssets:["Save avatar", "Download banner", "Server icon", "Profile picture", "High res"],
-        roleMembers:["Roles", "Role members", "Role color", "Copy role ID", "Hex color"],
+        roleMembers:["Better role info", "Roles", "Role members", "Role color", "Copy role ID", "Hex color", "Copy color", "Role icon", "Role menu", "Edit role"],
         reduceAnimations:["Burst reactions", "Super reactions", "Lottie", "Typing animation", "Performance", "Lag"],
         externalBrowser:["External browser", "Chrome", "Custom tabs", "In-app browser", "Open links"],
         unlockStreamQuality:["1080p", "60fps", "Source", "Stream", "Screen share", "Cant stream", "Screenshare", "Nitro stream"],
@@ -1904,7 +1900,6 @@
         dmCategories:["DM categories", "Categories", "Folders", "Groups", "Direct messages", "Organize", "Labels", "DMs"],
         showPerms:["Show permissions", "Permissions", "Perms", "Roles", "Admin", "Moderator", "Member", "Server"],
         channelPermissions:["Channel permissions", "Permissions", "Perms", "Overwrites", "Channel", "Who can see", "Who can send", "Roles", "Voice", "Stage", "Access", "صلاحيات"],
-        betterRoleContext:["Better role menu", "Roles", "Role color", "Copy color", "Role icon", "Role menu", "Hex"],
         autoTranslateOutgoing:["Auto-translate outgoing", "Translate", "Translation", "Outgoing", "Send in another language", "DeepL", "Google Translate", "LibreTranslate", "Preview", "ترجمة", "ترجمه تلقائية"],
         quoteSelection:["Quote selection", "Quote", "Reply", "Selection", "Select text", "Reply to part", "Snippet", "اقتباس", "رد"],
         markdownBar:["Markdown bar", "Markdown", "Formatting", "Bold", "Italic", "Heading", "Header", "List", "Quote", "Link", "Spoiler", "Code", "Toolbar", "Subtext"],
@@ -2988,7 +2983,6 @@
         withOptions("sending", "textTransforms", "BETTERCORD_TEXTTRANSFORMS", "Quick text transforms", "Transform messages into mock case, letter spoilers, l33tspeak or code blocks.", "Text transforms", TextTransformsSettings);
         withOptions("appearance", "hideCosmetics", "BETTERCORD_HIDECOSMETICS", "Hide profile cosmetics", "Hide avatar decorations, profile effects, nameplates and server tags.", "Profile cosmetics", HideCosmeticsSettings);
         toggle("people", "saveMediaAssets", "Save avatars and server icons", "Download or copy full-resolution avatars, banners and server icons from menus.");
-        toggle("people", "roleMembers", "Role info and member viewer", "Tap any role on a profile to see its color hex, ID and cached members.");
         withOptions("appearance", "reduceAnimations", "BETTERCORD_REDUCEANIMATIONS", "Reduce chat animations", "Disables heavy super reaction burst animations and custom typing animations.", "Reduce animations", ReduceAnimationsSettings);
         toggle("advanced", "externalBrowser", "Always open links externally", "Opens all web links directly in your default browser instead of Discord's in-app browser.");
         withOptions("advanced", "unlockStreamQuality", "BETTERCORD_STREAMQUALITY", "Unlock 1080p/60fps streaming", "Unlocks Nitro-gated High Quality mobile screen sharing (1080p, 1440p or Source at 60 FPS).", "Screen share quality", StreamQualitySettings);
@@ -3047,7 +3041,7 @@
         toggle("sending", "markdownBar", "Markdown bar", "A bar above the keyboard with buttons for bold, italic, headings, lists, quotes, links, code and more.");
         withOptions("sending", "quoteSelection", "BETTERCORD_QUOTESELECTION", "Quote selection", "Hold a message, select part of its text, and quote it or reply with it.", "Quote selection", QuoteSelectionSettings);
         withOptions("sending", "autoTranslateOutgoing", "BETTERCORD_AUTOTRANSLATEOUTGOING", "Auto-translate outgoing", "Translate what you send in chosen channels and DMs, with a preview before it goes out.", "Auto-translate outgoing", AutoTranslateOutgoingSettings);
-        withOptions("people", "betterRoleContext", "BETTERCORD_BETTERROLE", "Better role menu", "Hold a role on a profile to copy its color or open its icon.", "Better role menu", BetterRoleMenuSettings);
+        withOptions("people", "roleMembers", "BETTERCORD_BETTERROLE", "Better role info", "Tap a role on a profile to see its members, color and ID. Hold it to copy, open its icon or edit it.", "Better role info", BetterRoleMenuSettings);
         withOptions("people", "channelPermissions", "BETTERCORD_CHANNELPERMISSIONS", "Channel permissions", "Hold a channel to see who can view it, send in it and, in voice channels, connect and speak.", "Channel permissions", ChannelPermissionsSettings);
         withOptions("people", "showPerms", "BETTERCORD_SHOWPERMS", "Show permissions", "See what a person is allowed to do in a server, from the menu on their profile.", "Show permissions", ShowPermsSettings);
         withOptions("people", "dmCategories", "BETTERCORD_DMCATEGORIES", "DM categories", "Sort your DMs into your own categories: hold a chat and tap Set Category.", "DM categories", DmCategoriesSettings);
@@ -23527,6 +23521,7 @@
         const clip = ui.clipboard || RN.Clipboard;
         const role = props.role || {};
         const hex = role.colorString || (role.color ? "#" + Number(role.color).toString(16).padStart(6, "0") : "#99aab5");
+        const iconUrl = typeof role.icon === "string" && /^[\w-]{3,64}$/.test(role.icon) && /^\d{5,25}$/.test(String(role.id)) ? "https://cdn.discordapp.com/role-icons/" + role.id + "/" + role.icon + ".png?size=512" : "";
         const allMembers = [];
         try {
             const gm = guildMembers || inspectedExport(5218, "default");
@@ -23554,8 +23549,10 @@
         const header = ui.Header ? el(ui.Header, {title:role.name || tr("Role"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
         const body = [
             el(Group, {key:"info", title:tr("Role details")},
+                Row && role.name ? el(Row, {key:"name", label:tr("Copy Role Name"), subLabel:String(role.name), icon:rowIcon(6023, "CopyIcon"), onPress:copyVal(role.name, "Copied")}) : null,
                 Row ? el(Row, {key:"id", label:tr("Copy Role ID"), subLabel:String(role.id || ""), icon:rowIcon(11629, "IdIcon"), onPress:copyVal(role.id || "", "Role ID copied")}) : null,
                 Row ? el(Row, {key:"color", label:tr("Copy Color Hex"), subLabel:hex, icon:rowIcon(17976, "EyeDropperIcon"), onPress:copyVal(hex, "Color hex copied")}) : null,
+                Row && iconUrl ? el(Row, {key:"icon", label:tr("View Role Icon"), icon:rowIcon(11073, "FileIcon"), onPress:() => { haptic("IMPACT_LIGHT"); openLink(iconUrl); }}) : null,
                 Row ? el(Row, {key:"mention", label:tr("Copy Mention"), subLabel:"<@&" + (role.id || "") + ">", icon:rowIcon(8087, "AtIcon"), onPress:copyVal("<@&" + (role.id || "") + ">", "Role mention copied")}) : null,
                 allMembers.length && Row ? el(Row, {key:"copy-all", label:tr("Copy all member IDs ({n})", {n:allMembers.length}), icon:rowIcon(6023, "CopyIcon"), onPress:copyVal(allMembers.map(m => m.id).join(", "), "Member IDs copied")}) : null),
             el(Group, {key:"members", title:tr("Cached members ({n})", {n:allMembers.length})},
@@ -29911,76 +29908,16 @@
     }
     Object.assign(featureTable, {autoTranslateOutgoingLanguage:"autoTranslateOutgoing", autoTranslateOutgoingPreview:"autoTranslateOutgoing", autoTranslateOutgoingCommands:"autoTranslateOutgoing", autoTranslateOutgoingProvider:"autoTranslateOutgoing", autoTranslateOutgoingKey:"autoTranslateOutgoing", autoTranslateOutgoingUrl:"autoTranslateOutgoing", autoTranslateOutgoingRules:"autoTranslateOutgoing"});
 
-    // ---- betterRoleContext ----
-    function roleColorText(role) {
-        if (typeof role.colorString === "string" && /^#[0-9a-f]{6}$/i.test(role.colorString)) return role.colorString.toLowerCase();
-        return typeof role.color === "number" && role.color > 0 ? "#" + (role.color >>> 0).toString(16).padStart(6, "0") : "";
-    }
-    function roleCanEdit(guildId, role) {
-        try {
-            if (!rawId(guildId) || !role || String(role.id) === String(guildId) || role.managed) return false;
-            const me = currentUser(), info = me && showPermsList(guildId, me.id);
-            return !!info && (info.owner || info.admin || info.granted.includes("MANAGE_ROLES"));
-        } catch (_) { return false; }
-    }
-    function roleEditOpen(guildId, roleId) {
-        try {
-            const actions = inspectedExport(8404, "default");
-            if (actions && typeof actions.open === "function") actions.open(guildId, "ROLES", roleId);
-        } catch (_) {}
-    }
-    // Better role menu's page: a little profile that plays what the feature does (hold a role, tap Copy Role Color).
-    const ROLE_PREVIEW_COLOR = "#e67e22";
-    function RoleMenuPreview(props) {
-        useSettings("betterRoleContext");
-        const s = useChatPreviewStyles(), k = usePreviewChrome(), on = !!props.on;
-        const blank = {menu:false, held:false, copied:false, pulse:null};
-        const [state, setState] = React.useState(blank);
-        const update = change => setState(st => Object.assign({}, st, change));
-        const story = useStory(on, () => [
-            [0, () => setState(blank), tr("A person's roles, on their profile")],
-            [1400, () => update({pulse:{who:"chip", id:"hold"}, held:true}), tr("You hold a role")],
-            [700, () => update({menu:true})],
-            [1000, () => {}, tr("The menu now has Copy Role Color, View Role Icon and Edit Role")],
-            [1800, () => update({pulse:{who:"color", id:"tap"}}), tr("Tap Copy Role Color")],
-            [600, () => update({menu:false, held:false, copied:true}), tr("The color is copied: {color}", {color:ROLE_PREVIEW_COLOR})],
-            [800, () => {}]], []);
-        const Press = RN.View;
-        const chip = (key, label, color, held) => el(RN.View, {key, style:[{flexDirection:"row", alignItems:"center", gap:6, borderRadius:8, borderWidth:1,
-                borderColor:k.card.borderColor, paddingHorizontal:8, paddingVertical:5}, held ? k.selected : null]},
-            el(RN.View, {style:{width:12, height:12, borderRadius:6, backgroundColor:color}}),
-            el(RN.Text, {style:[s.text, {fontSize:13, lineHeight:16}]}, label), tapRipple(state.pulse, key, {left:"30%", top:-2}));
-        const Copy = bcIcon(6023, "CopyIcon"), Pencil = bcIcon(10901, "PencilIcon"), Image = bcIcon(13188, "ImagePlusIcon");
-        const rows = [["id", Copy, tr("Copy Role ID")], ["color", Copy, tr("Copy Role Color")], ["icon", Image, tr("View Role Icon")], ["edit", Pencil, tr("Edit Role")]];
-        const sheet = on && state.menu ? el(RN.View, {key:"overlay", style:[k.scrim, {position:"absolute", left:0, right:0, top:0, bottom:0, justifyContent:"flex-end"}]},
-            el(RN.View, {style:{flex:1}}),
-            popIn("sheet", el(RN.View, {key:"sheet", style:[k.sheet, {marginTop:6}]},
-                el(RN.View, {style:{alignSelf:"center", width:36, height:4, borderRadius:2, backgroundColor:"#80848e66", marginBottom:8}}),
-                el(RN.View, {style:[k.sheetRow, {marginHorizontal:16, marginBottom:8, borderRadius:16, overflow:"hidden"}]},
-                    rows.map(([key, Icon, label], i) => el(RN.View, {key, style:[{flexDirection:"row", alignItems:"center", gap:12, paddingHorizontal:16, height:44},
-                            i ? {borderTopWidth:1, borderTopColor:k.sheetRow.borderColor} : null]},
-                        el(Icon, {size:"sm", color:k.icon.color}), el(RN.Text, {style:[s.text, {fontSize:15, fontWeight:"500"}]}, label), tapRipple(state.pulse, key, {left:8, top:5}))))))) : null;
-        const toast = on && state.copied ? popIn("toast", el(RN.View, {key:"toast", style:{position:"absolute", left:0, right:0, bottom:10, alignItems:"center"}},
-            el(RN.View, {style:[k.card, {flexDirection:"row", alignItems:"center", gap:8, borderWidth:1, borderRadius:20, paddingHorizontal:14, paddingVertical:8}]},
-                el(Copy, {size:"xs", color:k.icon.color}), el(RN.Text, {style:[s.text, {fontSize:14}]}, tr("Copied"))))) : null;
-        return el(RN.View, {key:"preview"}, previewScreen(s, "preview", "Role menu preview",
-            [el(RN.View, {key:"stage", style:{height:230, overflow:"hidden", paddingHorizontal:16, paddingTop:12, gap:10}},
-                el(RN.Text, {style:[s.muted, {fontWeight:"700"}]}, tr("Roles").toUpperCase()),
-                el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8}},
-                    chip("chip", "Moderator", ROLE_PREVIEW_COLOR, on && state.held), chip("member", "Member", "#80848e", false), chip("artist", "Artist", "#eb459e", false)),
-                sheet, toast)],
-            {header:previewHeader(k, {title:"Lucía", leading:el(RN.View, {style:{width:2}}), icons:[]}), footer:on ? storyStrip(k, s, story) : null}));
-    }
+    // ---- Better role info (roleMembers + role menu) ----
     function BetterRoleMenuSettings() {
-        useSettings("betterRoleContext");
+        useSettings("roleMembers");
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("betterRoleContext");
+        const on = enabled("roleMembers");
         return settingsBody(ui, [
-            !on ? offCard("status", bcIcon(8173, "ShieldUserIcon"), "betterRoleContext") : null,
-            el(RoleMenuPreview, {key:"preview", on}),
-            footnote("copy", "Copy Role Color only shows for a role that has a color, and View Role Icon only for one with an icon."),
-            footnote("edit", "Edit Role only shows if you can manage roles in that server.")]);
+            !on ? offCard("status", bcIcon(8173, "ShieldUserIcon"), "roleMembers") : null,
+            footnote("tap", "Tap a role on a profile to see its members. The menu copies its name, ID, color and mention, and opens its icon."),
+            footnote("members", "Only members this phone has already loaded are listed.")]);
     }
 
     // ---- channelPermissions ----
@@ -34731,15 +34668,7 @@
                 const id = String(role.id), guildId = props.guildId ? String(props.guildId) : "";
                 openViewRaw({kind:"role", id, guildId:rawId(guildId) ? guildId : "", role});
             };
-            // Holding a chip Discord gave no menu to (Developer Mode off): Better role menu opens the same small menu itself.
-            const holdRole = function () {
-                if (!enabled("betterRoleContext")) { openRaw(); return; }
-                const sheet = inspectedExport(7948, "showSimpleActionSheet");
-                if (typeof sheet !== "function") { openRaw(); return; }
-                haptic("IMPACT_LIGHT");
-                viewRawRole = {guildId:props.guildId, role};
-                try { sheet({key:"RoleItem", options:[]}); } finally { viewRawRole = null; }
-            };
+            const holdRole = openRaw;
             let done = false;
             const tree = cloneTree(out, (node, nodeProps) => {
                 if (done || !("onLongPress" in nodeProps) || !("onPress" in nodeProps)) return nodeProps;
@@ -34771,29 +34700,17 @@
     }
     function viewRawRolesCard(orig, self, args) {
         const rendered = orig.apply(self, args);
-        if (!(enabled("viewRaw") && settings.viewRawRoles || enabled("betterRoleContext")) || !React || !rendered) return rendered;
+        if (!(enabled("viewRaw") && settings.viewRawRoles) || !React || !rendered) return rendered;
         return viewRawSwap(rendered, p => "guildMemberRoleIds" in p, viewRawRoleList, 0);
     }
     function viewRawSimpleSheet(orig, self, args) {
         const ctx = viewRawRole, params = args[0];
-        const raw = enabled("viewRaw") && settings.viewRawRoles, better = enabled("betterRoleContext");
-        if (!ctx || !params || params.key !== "RoleItem" || !Array.isArray(params.options) || !(raw || better)) return orig.apply(self, args);
+        const raw = enabled("viewRaw") && settings.viewRawRoles;
+        if (!ctx || !params || params.key !== "RoleItem" || !Array.isArray(params.options) || !raw) return orig.apply(self, args);
         viewRawRole = null;
         const id = String(ctx.role.id), guildId = ctx.guildId ? String(ctx.guildId) : "", role = ctx.role;
         const icon = params.options.some(o => o && o.icon);
         const extra = [], native = params.options.length;
-        // Better role menu: Discord's own menu has Copy Role ID (and the icon when there is one). Without Developer Mode it has nothing.
-        if (better) {
-            if (!native) extra.push({label:tr("Copy Role ID"), icon:icon ? bcIcon(6023, "CopyIcon") : undefined, onPress:() => later(() => roleCopy(id, "Copied"), 60)});
-            if (/^\d{5,25}$/.test(id)) extra.push({label:tr("Copy Role Mention"), icon:icon ? bcIcon(6023, "CopyIcon") : undefined, onPress:() => later(() => roleCopy("<@&" + id + ">", "Copied"), 60)});
-            if (typeof role.name === "string" && role.name) extra.push({label:tr("Copy Role Name"), icon:icon ? bcIcon(6023, "CopyIcon") : undefined, onPress:() => later(() => roleCopy(role.name, "Copied"), 60)});
-            const color = roleColorText(role);
-            if (color) extra.push({label:tr("Copy Role Color"), icon:icon ? bcIcon(6023, "CopyIcon") : undefined, onPress:() => later(() => roleCopy(color, "Copied"), 60)});
-            if (native < 2 && typeof role.icon === "string" && /^[\w-]{3,64}$/.test(role.icon))
-                extra.push({label:tr("View Role Icon"), icon:icon ? bcIcon(11073, "FileIcon") : undefined, onPress:() => later(() => openLink("https://cdn.discordapp.com/role-icons/" + id + "/" + role.icon + ".png?size=512"), 60)});
-        }
-        if (better && roleCanEdit(guildId, role))
-            extra.push({label:tr("Edit Role"), icon:icon ? bcIcon(10901, "PencilIcon") : undefined, onPress:() => later(() => roleEditOpen(guildId, id), 60)});
         if (raw) extra.push({label:tr("View raw data"), icon:icon ? bcIcon(11073, "FileIcon") : undefined, onPress:() => later(() => openViewRaw({kind:"role", id, guildId:rawId(guildId) ? guildId : "", role}), 60)});
         if (!extra.length) return orig.apply(self, args);
         const next = Array.from(args);
@@ -36937,9 +36854,9 @@
                 return features.viewRaw ? hookComponent(exports, viewRawProfileMenu) : exports;
             case 7940:
                 if (features.roleMembers) exports = hookComponent(exports, roleMembersCardHook);
-                if (features.viewRaw || features.betterRoleContext) exports = hookComponent(exports, viewRawRolesCard);
+                if (features.viewRaw) exports = hookComponent(exports, viewRawRolesCard);
                 return features.showPerms ? hookComponent(exports, showPermsRolesCard) : exports;
-            case 7948: return features.viewRaw || features.betterRoleContext ? hookExport(exports, "showSimpleActionSheet", viewRawSimpleSheet) : exports;
+            case 7948: return features.viewRaw ? hookExport(exports, "showSimpleActionSheet", viewRawSimpleSheet) : exports;
             case 1113: if (features.quickDelete || features.noConfirmPin || features.fastDeleteChannels) locale = exports; return exports;
             case 15751:
                 if (features.listenAlong) exports = hookComponent(exports, listenAlongButton, "PlayOnSpotifyButton");
