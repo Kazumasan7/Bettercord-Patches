@@ -4428,6 +4428,17 @@
     "{total} members ({online} online)": "{total} عضو ({online} متصل)",
     "{total} total · {online} online": "{total} الإجمالي · {online} متصل",
     "┃, ・, ✦, 「」 and the bars around category names.": "┃ و・ و✦ و「」 والأشرطة حول أسماء الفئات.",
-    "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫 و🛠️ و🎉 والأعلام، أينما كانت في الاسم."
+    "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫 و🛠️ و🎉 والأعلام، أينما كانت في الاسم.",
+    "Adds options on user profiles to copy song info, track URL, or save 640px album cover art.": "يضيف خيارات في ملفات المستخدمين لنسخ معلومات الأغنية أو رابط المسار أو حفظ غلاف الألبوم بدقة 640px.",
+    "Bypass Spotify Premium checks": "تخطي فحص Spotify Premium",
+    "Bypass Spotify Premium checks, open Spotify links in the Spotify app, and copy or save track info and cover art from profiles.": "تخطي فحص Spotify Premium، وفتح روابط سبوتيفاي في تطبيق سبوتيفاي مباشرة، ونسخ أو حفظ معلومات الأغنية وغلاف الألبوم من الملفات الشخصية.",
+    "Client-only Spotify integration. All three options work independently without needing Spotify Premium.": "تكامل سبوتيفاي على الجهاز فقط. تعمل الخيارات الثلاثة بشكل مستقل دون الحاجة إلى Spotify Premium.",
+    "Clone, save & copy emojis and stickers": "استنساخ وحفظ ونسخ الإيموجي والملصقات",
+    "Composer buttons (quick toggles)": "أزرار شريط الكتابة (تبديل سريع)",
+    "Profile track & cover art menu": "قائمة الأغنية وغلاف الألبوم في الملف الشخصي",
+    "Spotify enhancements": "تحسينات سبوتيفاي",
+    "Spotify features": "ميزات سبوتيفاي",
+    "Tap any custom emoji or sticker in chat to add it to a server, save it to your phone, or copy its CDN link.": "اضغط على أي إيموجي مخصص أو ملصق في الدردشة لإضافته إلى خادم، أو حفظه على هاتفك، أو نسخ رابط CDN الخاص به.",
+    "Unlocks Spotify controls inside Discord and falls back to launching tracks in the Spotify app.": "يفتح عناصر تحكم سبوتيفاي داخل ديسكورد ويفتح المقاطع مباشرة في تطبيق سبوتيفاي عند الحاجة."
   }
 }
