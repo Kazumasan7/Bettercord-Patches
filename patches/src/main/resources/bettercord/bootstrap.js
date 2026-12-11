@@ -10366,7 +10366,6 @@
         if (features.staffTag && enabled("staffTag")) message = safeRow("staffTag", staffTagMessage, message, row.message);
         if (features.messageTimestamps && enabled("messageTimestamps")) message = safeRow("messageTimestamps", messageTimestampsApply, message, row.message);
         if (features.hideCosmetics && enabled("hideCosmetics")) message = safeRow("hideCosmetics", hideCosmeticsMessageRow, message, row.message);
-        if (features.cleanUsernames && enabled("cleanUsernames")) message = safeRow(cleanUsernamesRow, message, row.message);
         if (features.bypassGates && enabled("bypassGates") && settings.bypassGatesSpoilers) message = safeRow("bypassGates", bypassGatesMessageRow, message, row.message);
         if (features.revealMaskedLinks && enabled("revealMaskedLinks")) message = safeRow("revealMaskedLinks", revealMaskedLinksRow, message, row.message);
         if (features.localNicknames && enabled("localNicknames")) message = safeRow("localNicknames", localNicknamesRow, message, row.message);
