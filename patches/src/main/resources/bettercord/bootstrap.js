@@ -146,7 +146,7 @@
     if (features.achievements) selectModules([572]);
     if (features.wordFilter) selectModules([14561]);
     if (features.unreadJump) selectModules([1099, 5155, 5177, 7015]);
-    if (features.quickReplies) selectModules([8660, 9004, 12633]);
+    if (features.quickReplies) selectModules([1285, 8660, 9004, 12633]);
     if (features.invitePreview) selectModules([1285, 12633]);
     if (features.amoledPreset) selectModules([577, 578, 579, 1192, 5323, 5324, 13114]);
     if (features.quietHours) selectModules([11018, 11031]);
@@ -31408,15 +31408,26 @@
                     hideReviewSheet(ui, "BettercordQuickReply");
                     patchHit("quickReplies");
                     if (settings.quickRepliesSend) {
-                        const actions = inspectedExport(8660, "default");
+                        const actions = msgActions || inspectedExport(8660, "default");
+                        const sendViaHttp = () => {
+                            const http = inspectedExport(1285, "HTTP");
+                            if (!http || typeof http.post !== "function") return Promise.reject(new Error("no_http"));
+                            return Promise.resolve(http.post({url:"/channels/" + chId + "/messages", body:{content:s.body, tts:false}}));
+                        };
+                        let sendAttempt;
                         if (actions && typeof actions.sendMessage === "function") {
-                            Promise.resolve(actions.sendMessage(chId, {content:s.body, tts:false, invalidEmojis:[], validNonShortcutEmojis:[]})).then(
-                                () => { haptic("IMPACT_LIGHT"); reviewToast(ui, "Quick reply sent", bcIcon(7930, "CircleCheckIcon")); },
-                                () => reviewToast(ui, "Couldn't send quick reply", bcIcon(8160, "WarningIcon"))
-                            );
+                            try {
+                                sendAttempt = Promise.resolve(actions.sendMessage(chId, {content:s.body, tts:false, invalidEmojis:[], validNonShortcutEmojis:[]}, undefined, {})).catch(sendViaHttp);
+                            } catch (_) {
+                                sendAttempt = sendViaHttp();
+                            }
                         } else {
-                            reviewToast(ui, "Couldn't send quick reply", bcIcon(8160, "WarningIcon"));
+                            sendAttempt = sendViaHttp();
                         }
+                        sendAttempt.then(
+                            () => { haptic("IMPACT_LIGHT"); reviewToast(ui, "Quick reply sent", bcIcon(7930, "CircleCheckIcon")); },
+                            () => reviewToast(ui, "Couldn't send quick reply", bcIcon(8160, "WarningIcon"))
+                        );
                     } else {
                         const da = inspectedExport(9004, "default");
                         if (da && typeof da.changeDraft === "function") {
