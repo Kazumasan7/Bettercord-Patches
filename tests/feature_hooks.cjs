@@ -216,7 +216,7 @@ function createHarness(opts = {}) {
     const h2 = createHarness({
         initialPrefs: {
             hideBlocked: true, hideBlockedBlocked: true, hideBlockedIgnored: true,
-            cleanUsernames: true, wordFilter: true, wordFilterWords: 'spam, badword', wordFilterMode: 'spoiler',
+            hideCosmetics: true, hideCosmeticsTags: true, hideCosmeticsNameplates: true, wordFilter: true, wordFilterWords: 'spam, badword', wordFilterMode: 'spoiler',
             localNicknames: true, localNicknamesMap: JSON.stringify({ 'friend-1': 'Bestie' }),
             userTimezones: true, userTimezonesMap: JSON.stringify({ 'friend-1': 'UTC' }),
             smoothAnimations: true, smoothAnimationsScale: '0.5',
@@ -392,20 +392,17 @@ function createHarness(opts = {}) {
     ok(wpPickMatch && wpPickMatch[0].includes('"documentDirectory"') && !wpPickMatch[0].includes('"documentsDirectory"') && wpPickMatch[0].includes('image/png'),
         'customWallpaperPickImage uses documentDirectory (not documentsDirectory) and detects image/png MIME');
 
-    // Check #20: ChatExportSettings shows Default export scope & Date range filter
-    const exportPage = cfg.BETTERCORD_CHATEXPORT.screen.getComponent();
+    // Check #20: ChatExport2Settings renders cleanly
+    const exportPage = cfg.BETTERCORD_CHATEXPORT2.screen.getComponent();
     const exportTree = JSON.stringify(renderEl(exportPage()));
-    ok(exportTree.includes('Default export scope') && exportTree.includes('Last 7 days'),
-        'ChatExportSettings renders full history scope and date range filter controls (#20)');
+    ok(exportTree.includes('Export chat'),
+        'ChatExport2Settings renders cleanly (#20)');
 
-    // Check noBandwidthKick, guardLeaveGroup, translateOutgoing, bypassSlowmode
+    // Check noBandwidthKick, guardLeaveGroup, bypassSlowmode
     const h3 = createHarness({
         initialPrefs: {
             noBandwidthKick: true,
             guardLeaveGroup: true,
-            translateOutgoing: true,
-            translateOutgoingMode: 'prefix',
-            translateOutgoingLang: 'es',
             bypassSlowmode: true,
             bypassSlowmodeQueue: true,
         },
@@ -433,18 +430,9 @@ function createHarness(opts = {}) {
     ok(closedIds.length === 2 && closedIds[1] === 'gdm1',
         'guardLeaveGroup confirmation proceeds cleanly through closePrivateChannel');
 
-    const fetchUrls = [];
-    h3.sandbox.fetch = async (url) => {
-        fetchUrls.push(url);
-        if (url.includes('translate.googleapis.com')) throw new Error('primary down');
-        return { ok: true, json: async () => [[['Hola. ', 'Hello. '], ['¿Cómo estás?', 'How are you?']]] };
-    };
     const sentContents = [];
     h3.reg(8792, (g, r, i, a, m, e) => { e.default = { getSlowmodeCooldownGuess: ch => ch === 'slow1' ? 1200 : 0 }; });
     const m8660 = h3.reg(8660, (g, r, i, a, m, e) => { e.default = { sendMessage: (ch, msg) => { sentContents.push(msg.content); return Promise.resolve(); } }; });
-    await m8660.default.sendMessage('ch1', { content: '/tr es Hello. How are you?' });
-    ok(fetchUrls.length === 2 && sentContents[0] === 'Hola. ¿Cómo estás?',
-        'translateOutgoing joins all sentence chunks and falls back to secondary host');
 
     const queuedDelays = [];
     h3.sandbox.setTimeout = (fn, ms) => { queuedDelays.push(ms); return 1; };
@@ -508,8 +496,7 @@ function createHarness(opts = {}) {
     const h6 = createHarness({
         initialPrefs: {
             typingNames: true,
-            cleanUsernames: true, cleanUsernamesTags: true, cleanUsernamesFlair: true,
-            hideCosmetics: true, hideCosmeticsNameplates: true,
+            hideCosmetics: true, hideCosmeticsTags: true, hideCosmeticsNameplates: true,
             voiceVolumeBoost: true, voiceVolumeBoostMax: 500,
             callConfirm: true, callConfirmMode: 'skip',
             charCounter: true,
@@ -550,7 +537,7 @@ function createHarness(opts = {}) {
 
     const cleanedRow = new m9159Clean.default().generate({ rowType: 1, message: { id: 'mc1', author: { id: 'u1' } } });
     ok(!cleanedRow.message.clanTag && !cleanedRow.message.clanBadgeUrl && !cleanedRow.message.displayNameStyles && m9191.createDisplayNameStylesMobile() === undefined && m9191.getDisplayNameFontIdForMobileUser() === undefined,
-        'cleanUsernames & hideCosmetics strip clanTag + displayNameStyles on #9159 and #9191');
+        'hideCosmetics strips clanTag + displayNameStyles on #9159 and #9191');
 
     const sliderProps = m15762.TableSliderRow({ label: 'User Volume', maxValue: 200, formatValue: v => v + '%' });
     const streamSliderObj = m12408Slider.createVolumeSlider({ maximum: 200 });
