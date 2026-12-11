@@ -52,7 +52,6 @@ private fun runtimeRevision(source: String): String =
 // Reset per run: Manager can reuse a loaded bundle for multiple selections.
 private var pickerSelected = false
 private var voiceSelected = false
-private var copyBiosSelected = false
 private var favouriteAnythingSelected = false
 private var freeNitroSelected = false
 private var questAgentGuarded = false
@@ -64,11 +63,11 @@ private val recommendedDefaults = setOf(
     "copyEmbeds", "revealMaskedLinks", "whoReacted", "tenorGifs",
     "voiceDownload", "unlockStreamQuality", "unlockSoundboard", "voiceVolumeBoost", "voiceSleepTimer",
     "hideUpsells", "appIcons", "nitroThemes",
-    "saveMediaAssets", "saveExpressions", "serverEmojiBrowser", "creationDate", "hiddenChannels",
+    "saveMediaAssets", "serverEmojiBrowser", "creationDate", "hiddenChannels",
     "favoriteChannels", "recentChannels", "youBarSettings", "experiments", "alwaysDeveloperMode",
     "performanceBoost", "privacyQuickPanel", "achievements", "amoledPreset", "autoMuteNewGuilds",
     "messageHighlight", "wordFilter", "unreadJump", "quickReplies", "invitePreview", "smoothAnimations",
-    "cleanUsernames", "guardLeaveGroup", "noBandwidthKick", "timestampBuilder",
+    "guardLeaveGroup", "noBandwidthKick", "timestampBuilder",
     "customWallpaper", "customAddons"
 )
 private val pluginCategories = mapOf(
@@ -80,45 +79,41 @@ private val pluginCategories = mapOf(
     "autoVoiceMute" to VOICE_MEDIA, "voiceLogger" to VOICE_MEDIA, "forceKrisp" to VOICE_MEDIA,
     "callConfirm" to VOICE_MEDIA, "callTimer" to VOICE_MEDIA, "callVibration" to VOICE_MEDIA,
     "noVoiceCancel" to VOICE_MEDIA, "fakeDeafen" to VOICE_MEDIA, "listenAlong" to VOICE_MEDIA,
-    "unlockSpotifyFree" to VOICE_MEDIA, "openSpotifyInApp" to VOICE_MEDIA, "spotifyShare" to VOICE_MEDIA,
-    "voiceChannelStatus" to VOICE_MEDIA, "landscapeFull" to VOICE_MEDIA, "fullImages" to VOICE_MEDIA,
-    "autoSpoilerUploads" to VOICE_MEDIA, "saveMediaAssets" to VOICE_MEDIA, "saveExpressions" to VOICE_MEDIA,
+    "unlockSpotifyFree" to VOICE_MEDIA,     "voiceChannelStatus" to VOICE_MEDIA, "landscapeFull" to VOICE_MEDIA, "fullImages" to VOICE_MEDIA,
+    "autoSpoilerUploads" to VOICE_MEDIA, "saveMediaAssets" to VOICE_MEDIA,
     "cloneExpressions" to VOICE_MEDIA, "reverseImageSearch" to VOICE_MEDIA, "noBandwidthKick" to VOICE_MEDIA,
     "hideUpsells" to APPEARANCE, "appIcons" to APPEARANCE, "nitroThemes" to APPEARANCE,
     "iconPacks" to APPEARANCE, "hideCosmetics" to APPEARANCE, "reduceAnimations" to APPEARANCE, "smoothAnimations" to APPEARANCE,
     "customWallpaper" to APPEARANCE,
     "hideSystemMessages" to APPEARANCE, "hideBlocked" to APPEARANCE, "hideAnything" to APPEARANCE,
-    "cleanChannels" to APPEARANCE, "cleanComposer" to APPEARANCE, "dndBanners" to APPEARANCE,
-    "expandBar" to APPEARANCE, "disableStickerAutopreview" to APPEARANCE,
-    "creationDate" to SERVERS_PROFILES, "hiddenChannels" to SERVERS_PROFILES, "favoriteChannels" to SERVERS_PROFILES,
+    "cleanChannels" to APPEARANCE, "dndBanners" to APPEARANCE,
+    "expandBar" to APPEARANCE,     "creationDate" to SERVERS_PROFILES, "hiddenChannels" to SERVERS_PROFILES, "favoriteChannels" to SERVERS_PROFILES,
     "recentChannels" to SERVERS_PROFILES, "serverEmojiBrowser" to SERVERS_PROFILES, "serverInfo" to SERVERS_PROFILES,
-    "serverEdit" to SERVERS_PROFILES, "memberCount" to SERVERS_PROFILES, "permissionsViewer" to SERVERS_PROFILES,
-    "roleMembers" to SERVERS_PROFILES, "staffTag" to SERVERS_PROFILES, "hypeSquad" to SERVERS_PROFILES,
+    "serverEdit" to SERVERS_PROFILES, "memberCount" to SERVERS_PROFILES,     "roleMembers" to SERVERS_PROFILES, "staffTag" to SERVERS_PROFILES, "hypeSquad" to SERVERS_PROFILES,
     "guildLurk" to SERVERS_PROFILES, "pinDMs" to SERVERS_PROFILES, "mutualGroupDMs" to SERVERS_PROFILES,
     "friendInvites" to SERVERS_PROFILES, "friendConfirm" to SERVERS_PROFILES, "copyProfileDetails" to SERVERS_PROFILES,
     "expandBios" to SERVERS_PROFILES, "noteIndicators" to SERVERS_PROFILES, "removedAlerts" to SERVERS_PROFILES,
     "userNotif" to SERVERS_PROFILES, "autoMuteNewGuilds" to SERVERS_PROFILES, "pauseInvites" to SERVERS_PROFILES,
     "achievements" to SERVERS_PROFILES, "unreadJump" to SERVERS_PROFILES, "invitePreview" to SERVERS_PROFILES,
     "skipOnboarding" to SERVERS_PROFILES, "quickBlockIgnore" to SERVERS_PROFILES, "silentLeave" to SERVERS_PROFILES,
-    "customIdle" to SERVERS_PROFILES, "cleanUsernames" to SERVERS_PROFILES, "localNicknames" to SERVERS_PROFILES,
+    "customIdle" to SERVERS_PROFILES, "localNicknames" to SERVERS_PROFILES,
     "userTimezones" to SERVERS_PROFILES, "guardLeaveGroup" to SERVERS_PROFILES,
     "platformSpoof" to ACCOUNT_RISK, "silentEdit" to ACCOUNT_RISK, "silentDelete" to ACCOUNT_RISK,
     "fastDeleteChannels" to ACCOUNT_RISK
 )
 private val knownRuntimeFeatures = linkedSetOf(
     "noTyping", "quickDelete", "noDelete", "jumpToTop", "hiddenChannels", "pastelize", "platformIndicators", "reviewDB", "readAll", "quests", "badges", "systemFont",
-    "systemEmoji", "gestures", "validUser", "youBarSettings", "splitMessages", "translate", "userNotif", "accountSwitcher", "appIcons", "nitroThemes", "customThemes", "materialYou", "iconPacks", "messageHighlight", "serverInfo", "serverEdit", "fixEmbeds", "tenorGifs", "hideBlocked", "bulkDelete", "experiments", "cleanChannels", "noHandsfree", "voiceOptions", "anonFiles", "staffTag", "removedAlerts", "fullImages", "hideAnything", "alwaysTrust", "noConfirmPin", "clickableMentions", "expandBar", "quietReplies", "silentLeave", "guildLurk", "compressUploads", "timeoutDuration", "dndBanners", "landscapeFull", "voiceDownload", "cloneExpressions", "listenAlong", "silentEdit", "silentDelete", "localEdit", "hypeSquad", "customIdle", "mutualGroupDMs", "fastDeleteChannels", "pauseInvites", "platformSpoof", "backgroundMedia", "viewRaw", "fakeDeafen", "cleanLinks", "hideUpsells", "localBookmarks", "partialCopy", "callConfirm", "silentMessages", "messageTimestamps", "bypassGates", "textTransforms", "hideCosmetics", "saveMediaAssets", "roleMembers", "reduceAnimations", "externalBrowser", "unlockStreamQuality", "unlockSpotifyFree", "noVoiceCancel", "unlockSoundboard", "whoReacted", "bypassSlowmode", "typingNames", "hideSystemMessages", "quickBlockIgnore", "skipOnboarding", "alwaysDeveloperMode", "disableStickerAutopreview",
-    "performanceBoost", "pinDMs", "creationDate", "copyEmbeds", "revealMaskedLinks", "confirmReactions", "keywordAlerts", "cleanComposer", "friendInvites", "quoteForward", "copyProfileDetails", "friendConfirm",
-    "showMeYourName", "permissionsViewer", "reverseImageSearch", "callTimer", "memberCount", "voiceChannelStatus", "openSpotifyInApp", "startupTimings",
-    "customRPC", "textMacros", "autoVoiceMute", "voiceLogger", "forceKrisp",
-    "inAppBranding", "statusPresets", "keepScreenAwake", "autoMuteNewGuilds", "translateOutgoing",
-    "saveExpressions", "spotifyShare", "expandBios", "autoSpoilerUploads", "noteIndicators",
+    "systemEmoji", "gestures", "validUser", "youBarSettings", "splitMessages", "translate", "userNotif", "accountSwitcher", "appIcons", "nitroThemes", "customThemes", "materialYou", "iconPacks", "messageHighlight", "serverInfo", "serverEdit", "fixEmbeds", "tenorGifs", "hideBlocked", "bulkDelete", "experiments", "cleanChannels", "noHandsfree", "voiceOptions", "anonFiles", "staffTag", "removedAlerts", "fullImages", "hideAnything", "alwaysTrust", "noConfirmPin", "clickableMentions", "expandBar", "quietReplies", "silentLeave", "guildLurk", "compressUploads", "timeoutDuration", "dndBanners", "landscapeFull", "voiceDownload", "cloneExpressions", "listenAlong", "silentEdit", "silentDelete", "localEdit", "hypeSquad", "customIdle", "mutualGroupDMs", "fastDeleteChannels", "pauseInvites", "platformSpoof", "backgroundMedia", "viewRaw", "fakeDeafen", "cleanLinks", "hideUpsells", "localBookmarks", "callConfirm", "silentMessages", "messageTimestamps", "bypassGates", "textTransforms", "hideCosmetics", "saveMediaAssets", "roleMembers", "reduceAnimations", "externalBrowser", "unlockStreamQuality", "unlockSpotifyFree", "noVoiceCancel", "unlockSoundboard", "whoReacted", "bypassSlowmode", "typingNames", "hideSystemMessages", "quickBlockIgnore", "skipOnboarding", "alwaysDeveloperMode",
+    "performanceBoost", "pinDMs", "creationDate", "copyEmbeds", "revealMaskedLinks", "confirmReactions", "keywordAlerts", "friendInvites", "quoteForward", "copyProfileDetails", "friendConfirm",
+    "showMeYourName", "reverseImageSearch", "callTimer", "memberCount", "voiceChannelStatus", "startupTimings",
+    "customRPC", "autoVoiceMute", "voiceLogger", "forceKrisp",
+    "inAppBranding", "keepScreenAwake", "autoMuteNewGuilds", "expandBios", "autoSpoilerUploads", "noteIndicators",
     "recentChannels", "callVibration",
     "charCounter", "persistentDrafts", "privacyQuickPanel", "amoledPreset", "quietHours",
     "shareAsQuote", "voiceVolumeBoost",
     "voiceSleepTimer", "copyCodeBlocks", "messageLinkPreview", "favoriteChannels", "serverEmojiBrowser", "achievements",
     "wordFilter", "unreadJump", "quickReplies", "invitePreview", "smoothAnimations",
-    "chatExport", "cleanUsernames", "localNicknames", "userTimezones",
+    "localNicknames", "userTimezones",
     "guardLeaveGroup", "noBandwidthKick", "messageReminders", "timestampBuilder", "customWallpaper", "customAddons"
 )
 /** Turns on a runtime feature from a patch kept in another file. */
@@ -133,7 +128,6 @@ private val runtimeAssets = rawResourcePatch {
         additionalSelections.clear()
         pickerSelected = false
         voiceSelected = false
-        copyBiosSelected = false
         favouriteAnythingSelected = false
         freeNitroSelected = false
         questAgentGuarded = false
@@ -147,7 +141,7 @@ private val runtimeAssets = rawResourcePatch {
         asset.parentFile.mkdirs()
         val selected = bootstrap.replace(
             "/*__FEATURES__*/{}",
-            "{picker:$pickerSelected,voice:$voiceSelected,copyBios:$copyBiosSelected," +
+            "{picker:$pickerSelected,voice:$voiceSelected," +
                 "favouriteAnything:$favouriteAnythingSelected,freeNitro:$freeNitroSelected," +
                 (knownRuntimeFeatures + additionalSelections)
                     .joinToString(",") { "$it:${it in additionalSelections}" } + "}"
@@ -536,8 +530,8 @@ val voiceDownload = bundledPlugin("voiceDownload", "Download voice messages",
     "A Download button under each voice message saves it to your phone. Based on VoiceDownload by puv.")
 
 @Suppress("unused")
-val cloneExpressions = bundledPlugin("cloneExpressions", "Clone emojis and stickers",
-    "Tap a custom emoji or sticker in chat to add it to one of your servers. Based on ExpressionCloner by Ven.")
+val cloneExpressions = bundledPlugin("cloneExpressions", "Clone, save & copy emojis and stickers",
+    "Tap any custom emoji or sticker in chat to add it to a server, save it to your phone, or copy its CDN link.")
 
 @Suppress("unused")
 val dndBanners = bundledPlugin("dndBanners", "Banners in Do Not Disturb",
@@ -581,7 +575,7 @@ val textTransforms = bundledPlugin("textTransforms", "Quick text transforms",
 
 @Suppress("unused")
 val hideCosmetics = bundledPlugin("hideCosmetics", "Hide profile cosmetics",
-    "Hide avatar decorations, profile effects, nameplates, and server clan tags across chat and profiles.")
+    "Hide avatar decorations, profile effects, nameplates, decorative username flair, and server clan tags across chat and profiles.")
 
 @Suppress("unused")
 val saveMediaAssets = bundledPlugin("saveMediaAssets", "Save avatars and server icons",
@@ -604,8 +598,8 @@ val unlockStreamQuality = bundledPlugin("unlockStreamQuality", "Unlock 1080p/60f
     "Client-only: Unlocks client stream quality controls (up to 1080p/60fps) and applies the Android 14-17 screenshare ForegroundService fix. Server-side Nitro caps may still apply.")
 
 @Suppress("unused")
-val unlockSpotifyFree = bundledPlugin("unlockSpotifyFree", "Unlock Spotify free features",
-    "Client-only: Bypasses Spotify Premium checks inside Discord and falls back to launching tracks directly in your Spotify app.")
+val unlockSpotifyFree = bundledPlugin("unlockSpotifyFree", "Spotify enhancements",
+    "Client-only: Bypass Spotify Premium checks, open Spotify links directly in the Spotify app, and copy or save track info and album cover art from profiles.")
 
 @Suppress("unused")
 val noVoiceCancel = bundledPlugin("noVoiceCancel", "Prevent voice note cancel",
@@ -644,10 +638,6 @@ val alwaysDeveloperMode = bundledPlugin("alwaysDeveloperMode", "Enhanced Develop
     "Keeps Developer Mode enabled everywhere and adds quick Copy Mention and Copy Link + ID actions to hold menus.")
 
 @Suppress("unused")
-val disableStickerAutopreview = bundledPlugin("disableStickerAutopreview", "Freeze animated stickers",
-    "Stops looping animated stickers in chat until you tap them, saving battery and reducing visual clutter.")
-
-@Suppress("unused")
 val performanceBoost = bundledPlugin("performanceBoost", "Performance & Speed Booster",
     "Stops scroll-time impression/telemetry trackers, pauses idle animated media, trims image cache, and suppresses nag surveys.")
 
@@ -674,10 +664,6 @@ val confirmReactions = bundledPlugin("confirmReactions", "Confirm before reactin
 @Suppress("unused")
 val keywordAlerts = bundledPlugin("keywordAlerts", "Local keyword highlights",
     "Highlights messages matching custom keywords or phrases locally in chat and notifies you without needing an @mention.")
-
-@Suppress("unused")
-val cleanComposer = bundledPlugin("cleanComposer", "Clean chat input buttons",
-    "Individually hide the Gift Nitro, Apps/Commands, or Voice Message buttons from the message composer bar.")
 
 @Suppress("unused")
 val friendInvites = bundledPlugin("friendInvites", "Direct friend invite links",
@@ -716,23 +702,8 @@ val voiceChannelStatus = bundledPlugin("voiceChannelStatus", "Voice channel stat
     "View, edit, or clear Voice Channel Status text from mobile voice panels and channel hold menus.")
 
 @Suppress("unused")
-val openSpotifyInApp = bundledPlugin("openSpotifyInApp", "Open Spotify links in app",
-    "Routes open.spotify.com links directly into the native Spotify Android app via spotify: URIs.")
-
-@Suppress("unused")
 val startupTimings = bundledPlugin("startupTimings", "Startup & memory profiler",
     "Surfaces measured Discord cold-start phase timings, live Hermes JS heap stats, and one-tap cache trimming.")
-
-@Suppress("unused")
-val copyBios = rawResourcePatch(
-    name = "Copy profile bios",
-    description = "Hold a bio to select and copy it."
-) {
-    compatibleWith(discord)
-    section(SERVERS_PROFILES)
-    dependsOn(bettercordSettings)
-    execute { copyBiosSelected = true }
-}
 
 @Suppress("unused")
 val cleanChannels = bundledPlugin("cleanChannels", "Clean channel names",
@@ -764,7 +735,7 @@ val freeNitro = rawResourcePatch(
 val customVoiceMessages = bytecodePatch(
     name = "Send audio as voice messages",
     description = "Audio files are sent as voice messages. Android 10 or newer.",
-    default = false,
+    default = false
 ) {
     compatibleWith(discord)
     section(VOICE_MEDIA)
@@ -864,8 +835,8 @@ private fun bundledPlugin(key: String, title: String, summary: String): app.morp
     return rawResourcePatch(
         name = title,
         description = summary,
-        default = key in recommendedDefaults,
-    ) {
+        default = key in recommendedDefaults
+) {
         compatibleWith(discord)
         section(pluginCategories[key] ?: CHAT)
         dependsOn(bettercordSettings)
@@ -969,7 +940,7 @@ internal fun pastelReplyText(method: app.morphe.patcher.util.proxy.mutableTypes.
 val pastelize = bytecodePatch(
     name = "Pastel name colors",
     description = "Names without a role color get a soft pastel one.",
-    default = false,
+    default = false
 ) {
     compatibleWith(discord)
     section(APPEARANCE)
@@ -1078,7 +1049,7 @@ internal fun systemFontBridge(method: app.morphe.patcher.util.proxy.mutableTypes
 val forceSystemFont = bytecodePatch(
     name = "Use your phone's font",
     description = "Replaces Discord's font everywhere with your phone's or one you import. Android 9 or newer.",
-    default = false,
+    default = false
 ) {
     compatibleWith(discord)
     section(APPEARANCE)
@@ -1170,7 +1141,7 @@ internal fun readSystemEmojiSetting(method: app.morphe.patcher.util.proxy.mutabl
 val forceSystemEmojis = bytecodePatch(
     name = "Use your phone's emojis",
     description = "In chat, reactions and the emoji picker, or from an emoji font you import.",
-    default = false,
+    default = false
 ) {
     compatibleWith(discord)
     section(APPEARANCE)
@@ -1374,7 +1345,7 @@ internal fun scaleMessageGutterWidth(method: app.morphe.patcher.util.proxy.mutab
 val messageHighlights = bytecodePatch(
     name = "Message highlights",
     description = "Pick bar width and colors for replies, mentions and deleted messages.",
-    default = false,
+    default = false
 ) {
     compatibleWith(discord)
     section(CHAT)
@@ -1445,7 +1416,7 @@ internal fun keepDesktopQuestAgent(method: app.morphe.patcher.util.proxy.mutable
 val questCompleter = bytecodePatch(
     name = "Complete Quests automatically",
     description = "Account risk: Finishes Video Quests on mobile and includes an isolated Web Quest Runner for Play, Stream & Activity Quests without logging out. Discord may pause Quests or restrict accounts.",
-    default = false,
+    default = false
 ) {
     compatibleWith(discord)
     section(ACCOUNT_RISK)
@@ -1470,7 +1441,7 @@ val questCompleter = bytecodePatch(
 val badgeCompleter = bytecodePatch(
     name = "Complete badges automatically",
     description = "Account risk: Sends simulated desktop PC game heartbeats toward Hours Played and Unique Games badges. Violates Discord ToS.",
-    default = false,
+    default = false
 ) {
     compatibleWith(discord)
     section(ACCOUNT_RISK)
@@ -1592,7 +1563,7 @@ internal fun readMaterialYouColors(method: app.morphe.patcher.util.proxy.mutable
 val materialYou = bytecodePatch(
     name = "Material You colors",
     description = "Colors Discord to match your wallpaper, in light and dark. Wallpaper colors need Android 12 or newer.",
-    default = false,
+    default = false
 ) {
     compatibleWith(discord)
     section(APPEARANCE)
@@ -1612,7 +1583,7 @@ val unlockExperiments = bundledPlugin("experiments", "Unlock Discord experiments
 val bulkDelete = bytecodePatch(
     name = "Bulk delete messages",
     description = "Select multiple messages and delete them all at once, in one chat or across channels, servers and DMs.",
-    default = false,
+    default = false
 ) {
     compatibleWith(discord)
     section(CHAT)
@@ -1778,14 +1749,6 @@ val autoMuteNewGuilds = bundledPlugin("autoMuteNewGuilds", "Auto-mute new server
     "Automatically mutes and suppresses @everyone/@here/role pings on newly joined servers without touching existing ones.")
 
 @Suppress("unused")
-val saveExpressions = bundledPlugin("saveExpressions", "Save emojis & stickers",
-    "Download custom emojis and stickers to your gallery or copy their full-resolution CDN links straight from tap sheets.")
-
-@Suppress("unused")
-val spotifyShare = bundledPlugin("spotifyShare", "Copy Spotify track & cover art",
-    "One-tap menu on user profiles to copy the song/artist, track URL, open in Spotify, or download 640px album cover art.")
-
-@Suppress("unused")
 val expandBios = bundledPlugin("expandBios", "Always expand profile bios",
     "Removes line clamping on user profile bios so full About Me text is readable without tapping View Full Bio.")
 
@@ -1864,7 +1827,7 @@ val serverEmojiBrowser = bundledPlugin("serverEmojiBrowser", "Browse & save serv
 val keepBluetoothAudioClear = bytecodePatch(
     name = "Keep Bluetooth audio clear in calls",
     description = "Headphones stay in music quality in calls. Your phone's mic picks up your voice.",
-    default = false,
+    default = false
 ) {
     compatibleWith(discord)
     section(VOICE_MEDIA)
@@ -2056,10 +2019,6 @@ val smoothAnimations = bytecodePatch(
         if (replacedOverlay == 0) throw PatchException("No AnimatorInflater.loadAnimator calls replaced in overlay modals")
     }
 }
-
-@Suppress("unused")
-val cleanUsernames = bundledPlugin("cleanUsernames", "Clean username display",
-    "Hide noisy server tags, clan badges, and decorative username flair across chat rows and user profiles.")
 
 @Suppress("unused")
 val localNicknames = bundledPlugin("localNicknames", "Local friend nicknames",
