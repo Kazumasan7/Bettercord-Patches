@@ -30,10 +30,15 @@ function ok(cond, name) {
     }
 }
 function renderEl(node, depth = 0) {
-    if (!node || typeof node !== 'object' || depth > 8) return node;
+    if (!node || typeof node !== 'object' || depth > 16) return node;
     if (Array.isArray(node)) return node.map(n => renderEl(n, depth + 1));
     if (typeof node.type === 'function') {
-        try { return renderEl(node.type(node.props || {}), depth + 1); }
+        try {
+            const p = node.children && node.children.length && !(node.props && node.props.children)
+                ? Object.assign({}, node.props, { children: node.children.length === 1 ? node.children[0] : node.children })
+                : (node.props || {});
+            return renderEl(node.type(p), depth + 1);
+        }
         catch (_) { return node; }
     }
     if (node.children && node.children.length) {
@@ -222,7 +227,7 @@ function createHarness(opts = {}) {
             smoothAnimations: true, smoothAnimationsScale: '0.5',
             tenorGifs: true, performanceBoost: true, perfNetworkSaver: true,
             voiceOptions: true, voiceOptionsExit: false,
-            customRPC: true, customRPCLargeImg: 'https://cdn.discordapp.com/attachments/123/456/pic.png',
+            customRpc: true, customRpcList: JSON.stringify([{id:'rpc1',on:true,name:'Test',type:0,large:'https://cdn.discordapp.com/attachments/123/456/pic.png'}]),
         },
     });
 
@@ -386,8 +391,8 @@ function createHarness(opts = {}) {
     // Check #18 & Wallpaper PNG picker: CustomRPCSettings resolves CDN PNGs, offers gallery picker, and Wallpaper picker uses documentDirectory
     const rpcPage = cfg.BETTERCORD_CUSTOMRPC.screen.getComponent();
     const rpcTree = JSON.stringify(renderEl(rpcPage()));
-    ok(rpcTree.includes('Resolved') && rpcTree.includes('Pick Large image from device'),
-        'CustomRPCSettings resolves Discord CDN PNG URL and offers gallery image picker (#18)');
+    ok(rpcTree.includes('Add RPC') && rpcTree.includes('Import from clipboard'),
+        'CustomRpcSettings renders Add RPC and clipboard import (#18)');
     const wpPickMatch = src.match(/function customWallpaperPickImage[\s\S]*?^\s{4}\}/m);
     ok(wpPickMatch && wpPickMatch[0].includes('"documentDirectory"') && !wpPickMatch[0].includes('"documentsDirectory"') && wpPickMatch[0].includes('image/png'),
         'customWallpaperPickImage uses documentDirectory (not documentsDirectory) and detects image/png MIME');
@@ -563,6 +568,7 @@ function createHarness(opts = {}) {
             hideUpsells: true,
             cleanLinks: true,
             cleanLinksSend: true,
+            customRpc: true,
         },
     });
     const m18723 = h7.reg(18723, (g, r, i, a, m, e) => {
@@ -640,14 +646,23 @@ function createHarness(opts = {}) {
         if (url.includes('catbox.moe')) return { ok: true, status: 200, text: async () => 'https://files.catbox.moe/test123.png' };
         throw new Error('Unexpected URL ' + url);
     };
+    let openedSheetEl = null;
+    h7.reg(5542, (g, r, i, a, m, e) => {
+        e.showActionSheet = opts => {
+            if (opts && opts.content) openedSheetEl = opts.content;
+        };
+    });
     const rpcUiTree = renderEl(h7.modules[17062].SETTING_RENDERER_CONFIG.BETTERCORD_CUSTOMRPC.screen.getComponent()());
-    const pressPickRpc = findRowOnPress(rpcUiTree, 'Pick Large image from device');
+    const pressAddRpc = findRowOnPress(rpcUiTree, 'Add RPC');
+    if (pressAddRpc) pressAddRpc();
+    const rpcSheetTree = openedSheetEl ? renderEl(openedSheetEl) : null;
+    const pressPickRpc = rpcSheetTree ? findRowOnPress(rpcSheetTree, 'Pick Large image from device') : null;
     if (pressPickRpc) pressPickRpc();
     await new Promise(r => setTimeout(r, 35));
     ok(rpcAlertTriggered && rpcPickCalls.length === 2 &&
         rpcPickCalls[0].url.includes('pomf2.lain.la') && rpcPickCalls[1].url.includes('catbox.moe') &&
         rpcPickCalls[0].uri === 'file:///data/user/0/com.discord.bettercord/files/avatar.png',
-        'customRPCPickImage normalizes file:/ URI to file:/// and falls back pomf2 -> catbox');
+        'crpcPickImage normalizes file:/ URI to file:/// and falls back pomf2 -> catbox');
 
     console.log(`\n${checks - failures}/${checks} behavioral hook checks passed`);
     if (failures > 0) process.exit(1);
