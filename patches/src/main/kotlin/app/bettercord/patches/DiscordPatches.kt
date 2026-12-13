@@ -73,7 +73,7 @@ private val recommendedDefaults = setOf(
 private val pluginCategories = mapOf(
     "startupTimings" to CORE, "experiments" to CORE, "alwaysDeveloperMode" to CORE, "performanceBoost" to CORE, "customAddons" to CORE,
     "privacyQuickPanel" to CORE, "youBarSettings" to CORE, "inAppBranding" to CORE, "keepScreenAwake" to CORE,
-    "accountSwitcher" to CORE, "customRPC" to CORE, "quietHours" to CORE,
+    "accountSwitcher" to CORE, "customRpc" to CORE, "quietHours" to CORE,
     "voiceDownload" to VOICE_MEDIA, "unlockStreamQuality" to VOICE_MEDIA, "unlockSoundboard" to VOICE_MEDIA,
     "voiceVolumeBoost" to VOICE_MEDIA, "voiceSleepTimer" to VOICE_MEDIA, "voiceOptions" to VOICE_MEDIA,
     "autoVoiceMute" to VOICE_MEDIA, "voiceLogger" to VOICE_MEDIA, "forceKrisp" to VOICE_MEDIA,
@@ -106,7 +106,7 @@ private val knownRuntimeFeatures = linkedSetOf(
     "systemEmoji", "gestures", "validUser", "youBarSettings", "splitMessages", "translate", "userNotif", "accountSwitcher", "appIcons", "nitroThemes", "customThemes", "materialYou", "iconPacks", "messageHighlight", "serverInfo", "serverEdit", "fixEmbeds", "tenorGifs", "hideBlocked", "bulkDelete", "experiments", "cleanChannels", "noHandsfree", "voiceOptions", "anonFiles", "staffTag", "removedAlerts", "fullImages", "hideAnything", "alwaysTrust", "noConfirmPin", "clickableMentions", "expandBar", "quietReplies", "silentLeave", "guildLurk", "compressUploads", "timeoutDuration", "dndBanners", "landscapeFull", "voiceDownload", "cloneExpressions", "listenAlong", "silentEdit", "silentDelete", "localEdit", "hypeSquad", "customIdle", "mutualGroupDMs", "fastDeleteChannels", "pauseInvites", "platformSpoof", "backgroundMedia", "viewRaw", "fakeDeafen", "cleanLinks", "hideUpsells", "localBookmarks", "callConfirm", "silentMessages", "messageTimestamps", "bypassGates", "textTransforms", "hideCosmetics", "saveMediaAssets", "roleMembers", "reduceAnimations", "externalBrowser", "unlockStreamQuality", "unlockSpotifyFree", "noVoiceCancel", "unlockSoundboard", "whoReacted", "bypassSlowmode", "typingNames", "hideSystemMessages", "quickBlockIgnore", "skipOnboarding", "alwaysDeveloperMode",
     "performanceBoost", "pinDMs", "creationDate", "copyEmbeds", "revealMaskedLinks", "confirmReactions", "keywordAlerts", "friendInvites", "quoteForward", "copyProfileDetails", "friendConfirm",
     "showMeYourName", "reverseImageSearch", "callTimer", "memberCount", "voiceChannelStatus", "startupTimings",
-    "customRPC", "autoVoiceMute", "voiceLogger", "forceKrisp",
+    "customRpc", "autoVoiceMute", "voiceLogger", "forceKrisp",
     "inAppBranding", "keepScreenAwake", "autoMuteNewGuilds", "expandBios", "autoSpoilerUploads", "noteIndicators",
     "recentChannels", "callVibration",
     "charCounter", "persistentDrafts", "privacyQuickPanel", "amoledPreset", "quietHours",
@@ -1665,8 +1665,8 @@ val listenAlong = bundledPlugin("listenAlong", "Listen along",
     "Play what a friend is listening to on Spotify, from their profile. Needs Spotify Premium.")
 
 @Suppress("unused")
-val customRichPresence = bundledPlugin("customRPC", "Custom Rich Presence",
-    "Rich Presence Studio: custom Playing/Streaming/Listening/Watching/Competing status with images, 2 clickable buttons, party size, timers, and saved profiles.")
+val customRpc = bundledPlugin("customRpc", "Custom RPC",
+    "Show your own activity on your profile, and run several at the same time.")
 
 @Suppress("unused")
 val autoVoiceMute = bundledPlugin("autoVoiceMute", "Auto-mute / deafen on voice join",
