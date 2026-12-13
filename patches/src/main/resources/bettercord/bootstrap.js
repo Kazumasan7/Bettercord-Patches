@@ -25210,9 +25210,13 @@
         if (s.startsWith("external/") || s.startsWith("attachments/")) return "mp:" + s;
         return s;
     }
+    // Discord only turns a web link into an image through an application, so when the RPC has no Application ID
+    // of its own, this shared one is used just to resolve the image (the activity itself keeps its own id).
+    const CRPC_ASSET_APP = "1054951789318909972";
     function crpcResolveAsset(appId, rawUrl) {
         const val = crpcStr(rawUrl, CRPC_URL);
         if (!val) return "";
+        appId = appId || CRPC_ASSET_APP;
         if (/^(?:file|content):\/\//i.test(val)) {
             crpcErrors.set((appId || "") + "|" + val, tr("Local file paths can't be sent to Discord. Use Pick image from device or a public https:// URL."));
             return "";
