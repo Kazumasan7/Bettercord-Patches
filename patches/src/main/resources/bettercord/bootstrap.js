@@ -128,6 +128,7 @@
     if (features.recentChannels) selectModules([572, 1099, 5155, 5177, 5209, 10895]);
     if (features.callVibration) selectModules([572, 1072, 1388, 5209, 5971]);
     if (features.charCounter) selectModules([572, 1388, 5209, 8725, 13808, 14570]);
+    if (features.customNickname) selectModules([15675, 6341, 6739, 14580, 11785, 12527, 6334, 8786, 9167]);
     if (features.chatExport2) selectModules([10895, 18839, 11148]);
     if (features.requestFilter) selectModules([572, 5248, 8137]);
     if (features.dialectSlang) selectModules([9159, 12633]);
@@ -226,6 +227,7 @@
         recentChannels:false,
         callVibration:false, callVibrationConnect:true, callVibrationDisconnect:true, callVibrationJoinEmpty:true,
         charCounter:false, charCounterThreshold:0,
+        customNickname:false, customNicknameOrder:"custom,friend,server,display,username", customNicknameCustom:"{}", customNicknameUseCustom:true, customNicknameMode:"all", customNicknameUseServer:true, customNicknameUseFriend:true, customNicknameUseDisplay:true, customNicknameUseUsername:true, customNicknameMessages:true, customNicknameReplies:true, customNicknameMembers:true, customNicknameMentions:true, customNicknameTyping:true, customNicknameOther:true,
         chatExport2:false, chatExport2Prefs:"{}",
         requestFilter:false, requestFilterAction:"notify", requestFilterDryRun:true, requestFilterNoMutualServers:false, requestFilterMinMutual:0, requestFilterMinAge:0, requestFilterNoMutualFriends:false, requestFilterLog:"[]",
         dialectSlang:false, dialectSlangInline:false, dialectSlangLanguage:"both", dialectSlangOnline:false, dialectSlangProvider:"urban", dialectSlangCustom:"[]",
@@ -317,6 +319,7 @@
             recentChannels: false,
             callVibration: false, callVibrationConnect: true, callVibrationDisconnect: true, callVibrationJoinEmpty: true,
             charCounter: false, charCounterThreshold: 0,
+            customNickname: false, customNicknameOrder: "custom,friend,server,display,username", customNicknameCustom: "{}", customNicknameUseCustom: true, customNicknameMode: "all", customNicknameUseServer: true, customNicknameUseFriend: true, customNicknameUseDisplay: true, customNicknameUseUsername: true, customNicknameMessages: true, customNicknameReplies: true, customNicknameMembers: true, customNicknameMentions: true, customNicknameTyping: true, customNicknameOther: true,
             chatExport2: false, chatExport2Prefs: "{}",
             requestFilter: false, requestFilterAction: "notify", requestFilterDryRun: true, requestFilterNoMutualServers: false, requestFilterMinMutual: 0, requestFilterMinAge: 0, requestFilterNoMutualFriends: false, requestFilterLog: "[]",
             dialectSlang: false, dialectSlangInline: false, dialectSlangLanguage: "both", dialectSlangOnline: false, dialectSlangProvider: "urban", dialectSlangCustom: "[]",
@@ -745,6 +748,9 @@
         if (key === "reverseImageEngine") return ["ask", "lens", "saucenao", "tineye", "iqdb", "yandex"].includes(value) ? value : undefined;
         if (key === "pinDMsList") return typeof value === "string" ? value.split(",").map(s => s.trim()).filter(s => /^\d{15,21}$/.test(s)).slice(0, 50).join(",") : undefined;
         if (key === "keywordAlertsWords") return typeof value === "string" ? value.slice(0, 2000) : undefined;
+        if (key === "customNicknameOrder") return smynOrderText(value);
+        if (key === "customNicknameCustom") return smynCustomText(value);
+        if (key === "customNicknameMode") return value === "all" || value === "first" ? value : undefined;
         if (key === "customRpcList") return crpcText(value);
         if (key === "radialStatusColors") return rsColorsText(value);
         if (key === "customStatusPresetsList") return cspText(value);
@@ -972,7 +978,7 @@
         }
         if (key === "callConfirmMode" || key === "friendConfirmMode" || key === "textTransformsAuto" ||
             key === "unlockStreamQualityPreset" || key === "confirmReactionsMode" || key === "pinDMsList" || key === "keywordAlertsWords" || key === "reverseImageEngine" ||
-            key === "customRpcList" ||
+            key === "customRpcList" || key === "customNicknameOrder" || key === "customNicknameMode" || key === "customNicknameCustom" ||
             key === "inAppBrandingName" || key === "inAppBrandingSub" || key === "inAppBrandingComposer" ||
             key === "autoSpoilerUploadsScope" ||
             key === "chatExport2Prefs" ||
@@ -1632,7 +1638,7 @@
     const featureFor = key => {
         const cached = featureTable[key];
         if (cached !== undefined) return cached;
-        return featureTable[key] = key === "reviewWarning" ? "reviewDB" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^silentDelete[A-Z]/.test(key) ? "silentDelete" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^localBookmarks[A-Z]/.test(key) ? "localBookmarks" : /^cleanLinks[A-Z]/.test(key) ? "cleanLinks" : /^callConfirm[A-Z]/.test(key) ? "callConfirm" : /^messageTimestamps[A-Z0-9]/.test(key) ? "messageTimestamps" : /^bypassGates[A-Z]/.test(key) ? "bypassGates" : /^textTransforms[A-Z]/.test(key) ? "textTransforms" : /^hideCosmetics[A-Z]/.test(key) ? "hideCosmetics" : /^reduceAnimations[A-Z]/.test(key) ? "reduceAnimations" : /^hideSystemMessages[A-Z]/.test(key) ? "hideSystemMessages" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : /^unlockStreamQuality[A-Z]/.test(key) ? "unlockStreamQuality" : /^bypassSlowmode[A-Z]/.test(key) ? "bypassSlowmode" : /^perf[A-Z]/.test(key) ? "performanceBoost" : /^pinDMs[A-Z]/.test(key) ? "pinDMs" : /^creationDate[A-Z]/.test(key) ? "creationDate" : /^confirmReactions[A-Z]/.test(key) ? "confirmReactions" : /^keywordAlerts[A-Z]/.test(key) ? "keywordAlerts" : /^cleanComposer[A-Z]/.test(key) ? "hideAnything" : /^spotify[A-Z]/.test(key) ? "unlockSpotifyFree" : /^friendConfirm[A-Z]/.test(key) ? "friendConfirm" : /^showMeYourName[A-Z]/.test(key) ? "showMeYourName" : /^reverseImage[A-Z]/.test(key) ? "reverseImageSearch" : /^customRpc[A-Z]/.test(key) ? "customRpc" : /^autoVoiceMute[A-Z]/.test(key) ? "autoVoiceMute" : /^voiceLogger[A-Z]/.test(key) ? "voiceLogger" : /^inAppBranding[A-Z]/.test(key) ? "inAppBranding" : /^keepScreenAwake[A-Z]/.test(key) ? "keepScreenAwake" : /^autoMuteNewGuilds[A-Z]/.test(key) ? "autoMuteNewGuilds" : /^autoSpoilerUploads[A-Z]/.test(key) ? "autoSpoilerUploads" : /^noteIndicators[A-Z]/.test(key) ? "noteIndicators" : /^recentChannels[A-Z]/.test(key) ? "recentChannels" : /^callVibration[A-Z]/.test(key) ? "callVibration" : /^charCounter[A-Z]/.test(key) ? "charCounter" : /^persistentDrafts[A-Z]/.test(key) ? "persistentDrafts" : /^privacyQuickPanel[A-Z]/.test(key) ? "privacyQuickPanel" : /^amoledPreset[A-Z]/.test(key) ? "amoledPreset" : /^quietHours[A-Z]/.test(key) ? "quietHours" : /^shareAsQuote[A-Z]/.test(key) ? "shareAsQuote" : /^voiceVolumeBoost[A-Z]/.test(key) ? "voiceVolumeBoost" : /^voiceSleepTimer[A-Z]/.test(key) ? "voiceSleepTimer" : /^favoriteChannels[A-Z]/.test(key) ? "favoriteChannels" : /^wordFilter[A-Z]/.test(key) ? "wordFilter" : /^quickReplies[A-Z]/.test(key) ? "quickReplies" : /^smoothAnimations[A-Z]/.test(key) ? "smoothAnimations" : /^localNicknames[A-Z]/.test(key) ? "localNicknames" : /^userTimezones[A-Z0-9]/.test(key) ? "userTimezones" : /^messageReminders[A-Z]/.test(key) ? "messageReminders" : /^timestampBuilder[A-Z]/.test(key) ? "timestampBuilder" : /^customWallpaper[A-Z]/.test(key) ? "customWallpaper" : key;
+        return featureTable[key] = key === "reviewWarning" ? "reviewDB" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^silentDelete[A-Z]/.test(key) ? "silentDelete" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^localBookmarks[A-Z]/.test(key) ? "localBookmarks" : /^cleanLinks[A-Z]/.test(key) ? "cleanLinks" : /^callConfirm[A-Z]/.test(key) ? "callConfirm" : /^messageTimestamps[A-Z0-9]/.test(key) ? "messageTimestamps" : /^bypassGates[A-Z]/.test(key) ? "bypassGates" : /^textTransforms[A-Z]/.test(key) ? "textTransforms" : /^hideCosmetics[A-Z]/.test(key) ? "hideCosmetics" : /^reduceAnimations[A-Z]/.test(key) ? "reduceAnimations" : /^hideSystemMessages[A-Z]/.test(key) ? "hideSystemMessages" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : /^unlockStreamQuality[A-Z]/.test(key) ? "unlockStreamQuality" : /^bypassSlowmode[A-Z]/.test(key) ? "bypassSlowmode" : /^perf[A-Z]/.test(key) ? "performanceBoost" : /^pinDMs[A-Z]/.test(key) ? "pinDMs" : /^creationDate[A-Z]/.test(key) ? "creationDate" : /^confirmReactions[A-Z]/.test(key) ? "confirmReactions" : /^keywordAlerts[A-Z]/.test(key) ? "keywordAlerts" : /^cleanComposer[A-Z]/.test(key) ? "hideAnything" : /^spotify[A-Z]/.test(key) ? "unlockSpotifyFree" : /^friendConfirm[A-Z]/.test(key) ? "friendConfirm" : /^showMeYourName[A-Z]/.test(key) ? "showMeYourName" : /^customNickname[A-Z]/.test(key) ? "customNickname" : /^reverseImage[A-Z]/.test(key) ? "reverseImageSearch" : /^customRpc[A-Z]/.test(key) ? "customRpc" : /^autoVoiceMute[A-Z]/.test(key) ? "autoVoiceMute" : /^voiceLogger[A-Z]/.test(key) ? "voiceLogger" : /^inAppBranding[A-Z]/.test(key) ? "inAppBranding" : /^keepScreenAwake[A-Z]/.test(key) ? "keepScreenAwake" : /^autoMuteNewGuilds[A-Z]/.test(key) ? "autoMuteNewGuilds" : /^autoSpoilerUploads[A-Z]/.test(key) ? "autoSpoilerUploads" : /^noteIndicators[A-Z]/.test(key) ? "noteIndicators" : /^recentChannels[A-Z]/.test(key) ? "recentChannels" : /^callVibration[A-Z]/.test(key) ? "callVibration" : /^charCounter[A-Z]/.test(key) ? "charCounter" : /^persistentDrafts[A-Z]/.test(key) ? "persistentDrafts" : /^privacyQuickPanel[A-Z]/.test(key) ? "privacyQuickPanel" : /^amoledPreset[A-Z]/.test(key) ? "amoledPreset" : /^quietHours[A-Z]/.test(key) ? "quietHours" : /^shareAsQuote[A-Z]/.test(key) ? "shareAsQuote" : /^voiceVolumeBoost[A-Z]/.test(key) ? "voiceVolumeBoost" : /^voiceSleepTimer[A-Z]/.test(key) ? "voiceSleepTimer" : /^favoriteChannels[A-Z]/.test(key) ? "favoriteChannels" : /^wordFilter[A-Z]/.test(key) ? "wordFilter" : /^quickReplies[A-Z]/.test(key) ? "quickReplies" : /^smoothAnimations[A-Z]/.test(key) ? "smoothAnimations" : /^localNicknames[A-Z]/.test(key) ? "localNicknames" : /^userTimezones[A-Z0-9]/.test(key) ? "userTimezones" : /^messageReminders[A-Z]/.test(key) ? "messageReminders" : /^timestampBuilder[A-Z]/.test(key) ? "timestampBuilder" : /^customWallpaper[A-Z]/.test(key) ? "customWallpaper" : key;
     };
     // Section titles are read whenever Discord draws the list, so they follow the language too. "Bettercord" is a name.
     function section(label, keys) {
@@ -1701,6 +1707,7 @@
         dialectSlang:[10505, "LanguageIcon"],
         requestFilter:[6008, "FriendsIcon"],
         chatExport2:[14029, "SaveIcon"],
+        customNickname:[8606, "UserIcon"],
         amoledPreset:[17976, "EyeDropperIcon"], quietHours:[11928, "BellZIcon"], shareAsQuote:[12116, "QuoteIcon"],
         voiceVolumeBoost:[7432, "VoiceNormalIcon"],
         voiceSleepTimer:[6032, "ClockIcon"], copyCodeBlocks:[11073, "FileIcon"],
@@ -1830,6 +1837,7 @@
         recentChannels:["Recent chats", "Recent channels", "Quick switcher", "Previous chat", "History"],
         callVibration:["Vibrate", "Haptics", "Call connect", "Voice vibration", "Join alert"],
         charCounter:["Character counter", "Length", "2000", "4000", "Limit", "Word count", "Composer"],
+        customNickname:["Custom nickname", "Nickname", "Display name", "Username", "Friend nickname", "Server nickname", "Rename", "Local name", "Alias"],
         chatExport2:["Chat export", "Export", "Save chat", "Backup messages", "Transcript", "History", "Download", "Archive", "TXT", "JSON"],
         requestFilter:["Request filter", "Friend requests", "Decline", "Auto decline", "Spam", "Mutual servers", "Mutual friends", "Account age", "Block", "طلبات الصداقة", "رفض"],
         dialectSlang:["Dialect and slang explainer", "Slang", "Abbreviations", "Meaning", "Dictionary", "ngl", "tbh", "fr", "Urban Dictionary", "تفسير", "عامية", "اختصارات", "شنو يعني"],
@@ -2973,6 +2981,7 @@
         withOptions("messages", "dialectSlang", "BETTERCORD_DIALECTSLANG", "Dialect and slang explainer", "Hold a message to see what its slang and abbreviations mean, in Arabic and English.", "Dialect and slang explainer", DialectSlangSettings);
         withOptions("people", "requestFilter", "BETTERCORD_REQUESTFILTER", "Request filter", "Check friend requests against rules, and decline the ones that break them.", "Request filter", RequestFilterSettings);
         withOptions("messages", "chatExport2", "BETTERCORD_CHATEXPORT2", "Chat export", "Save a chat or channel as a text or JSON file, for a date range you choose. It reads slowly on purpose to keep your account safe.", "Chat export", ChatExport2Settings);
+        withOptions("people", "customNickname", "BETTERCORD_CUSTOMNICKNAME", "Custom nickname", "Choose which name you see for everyone: username, display name, friend nickname or server nickname, and where.", "Custom nickname", CustomNicknameSettings);
         withOptions("sending", "charCounter", "BETTERCORD_CHARCOUNTER", "Live character counter", "Shows a live character count and limit badge (2000/4000) in the chat composer.", "Character counter", CharCounterSettings);
         withOptions("sending", "persistentDrafts", "BETTERCORD_PERSISTENTDRAFTS", "Persistent message drafts", "Saves unsent drafts locally so they survive Discord restarts and restores them automatically.", "Persistent drafts", PersistentDraftsSettings);
         withOptions("people", "privacyQuickPanel", "BETTERCORD_PRIVACYPANEL", "Quick privacy toggles", "One-tap controls for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode.", "Privacy controls", PrivacyQuickPanelSettings);
@@ -25636,7 +25645,7 @@
             badImage(rpc.large) || badImage(rpc.small) ? footnote("imgBad", "Discord links and Imgur pages don't work. Upload the image to a host like Imgur and use the direct image link (i.imgur.com/...).") : null,
             rpcBlock("buttons", "Buttons", field("b1l", "Button 1 label", 32), field("b1u", "Button 1 link", CRPC_URL), field("b2l", "Button 2 label", 32), field("b2u", "Button 2 link", CRPC_URL),
                 badButton ? footnote("btnBad", "Each button needs a label and a link that starts with https://. Buttons that don't are left out.") : null,
-                footnote("btnNote", "Buttons need an application ID. Other people can see them; you can't see yours.")),
+                footnote("btnNote", "Other people can see your buttons; you can't see yours. Discord only lets buttons work for one RPC at a time, so if two RPCs have buttons, they may open the same link.")),
             Row ? el(Group, {key:"time", title:tr("Time")}, el(Row, {key:"tsRow", label:tr("Timer"), subLabel:tr(CRPC_TS_LABEL[rpc.ts] || "Since turned on"), onPress:() => { haptic("SELECTION"); set({ts:CRPC_TS[(CRPC_TS.indexOf(rpc.ts) + 1) % CRPC_TS.length]}); }})) : null,
             rpc.ts === "elapsed" || rpc.ts === "remaining" ? el(RN.View, {key:"dur", style:{paddingHorizontal:4, gap:8}}, field("tsText", "Duration, like 1h 30m or 1:30", 20), wrongTime ? footnote("durBad", "That isn't a duration. Try 1h 30m, 90 or 1:30.") : null) : null,
             rpcBlock("party", "Party", field("partySize", "Current size", 6), field("partyMax", "Maximum size", 6), footnote("partyNote", "Both numbers show \"(2 of 4)\" after the state.")),
@@ -31252,6 +31261,221 @@
     }
     Object.assign(featureTable, {chatExport2Prefs:"chatExport2"});
 
+    // Showmeyourname: one name for each person, picked from the four Discord keeps (server nickname, friend nickname, display name,
+    // username) in the order you choose, and only in the places you choose. Discord asks for a name in many places: NicknameUtils
+    // (5509) getName/useName for most, useMessageAuthor (5883) for the name above a message and in a reply. A place is told apart by
+    // a short "where am I" note (smyn.where) set while that part of Discord draws: the typing line (12827), the member list
+    // (10523, 11163), the text parser for mentions (7635, 5502) and the message row (8150). Anything without a note is "Other".
+    // A hook always runs Discord's own function first, so Discord's hooks keep the same order when a setting changes.
+    const SMYN_SOURCES = ["custom", "server", "friend", "display", "username"];
+        const SMYN_LABELS = {custom:["Custom name", "The name you gave them in this menu."], server:["Server nickname", "The nickname someone has in this server."], friend:["Friend nickname", "The nickname you gave them."],
+        display:["Display name", "The name they chose for their account."], username:["Username", "The name they signed up with."]};
+    const SMYN_PLACES = [["Messages", "Messages", "The name above a message.", 9125, "PaperIcon"], ["Replies", "Replies", "The name in the line above a reply.", 7436, "GroupIcon"],
+        ["Members", "Member list", "Names in the list of people in a server or group.", 10939, "ServerIcon"], ["Mentions", "Mentions", "@names inside messages.", 8087, "AtIcon"],
+        ["Typing", "Typing indicator", "Who is typing.", 11858, "KeyboardIcon"], ["Other", "Anywhere else", "Everywhere else Discord shows a name.", 8078, "TextIcon"]];
+    const smyn = {where:"", content:false, stores:null, customText:null, customMap:{}};
+    function smynOrderText(value) {
+        const list = typeof value === "string" ? value.split(",").map(item => item.trim()).filter((item, i, all) => SMYN_SOURCES.includes(item) && all.indexOf(item) === i) : [];
+        SMYN_SOURCES.forEach(item => { if (!list.includes(item)) { if (item === "custom") list.unshift(item); else list.push(item); } });
+        return list.join(",");
+    }
+    // Names you gave people yourself, kept on this phone as text: {"<user id>": "<name>"}.
+    const SMYN_CUSTOM_MAX = 1000;
+    function smynCustomText(value) {
+        let raw = null;
+        try { raw = typeof value === "string" ? JSON.parse(value) : null; } catch (_) {}
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+        const out = {};
+        Object.keys(raw).slice(0, SMYN_CUSTOM_MAX).forEach(id => {
+            const name = typeof raw[id] === "string" ? raw[id].replace(/\s+/g, " ").trim().slice(0, 32) : "";
+            if (/^\d{17,20}$/.test(id) && name) out[id] = name;
+        });
+        return JSON.stringify(out);
+    }
+    function smynCustomMap() {
+        const text = settings.customNicknameCustom;
+        if (smyn.customText !== text) { smyn.customText = text; try { smyn.customMap = JSON.parse(text) || {}; } catch (_) { smyn.customMap = {}; } }
+        return smyn.customMap;
+    }
+    function smynCustomSet(userId, name) {
+        const map = Object.assign({}, smynCustomMap()), clean = String(name || "").replace(/\s+/g, " ").trim().slice(0, 32);
+        if (clean) map[userId] = clean; else delete map[userId];
+        return setSetting("customNicknameCustom", JSON.stringify(map));
+    }
+    function smynStores() {
+        if (!smyn.stores) smyn.stores = {users:inspectedExport(1388, "default"), friends:inspectedExport(5248, "default"), members:inspectedExport(5218, "default"), channels:inspectedExport(5155, "default")};
+        return smyn.stores;
+    }
+    function smynOn(place) { return !!(enabled("customNickname") && settings["customNickname" + place]); }
+    function smynGuildOf(channelOrId) {
+        try {
+            const channel = channelOrId && typeof channelOrId === "object" ? channelOrId : channelOrId ? smynStores().channels.getChannel(channelOrId) : null;
+            return channel && channel.guild_id || null;
+        } catch (_) { return null; }
+    }
+    // The names a person has, in your order, for the sources you left on: [[source, name], ...].
+    function smynList(user, guildId) {
+        if (!user || typeof user !== "object" || !user.id) return [];
+        const stores = smynStores();
+        let full = user;
+        try { full = stores.users && stores.users.getUser && stores.users.getUser(user.id) || user; } catch (_) {}
+        const order = smynOrderText(settings.customNicknameOrder).split(","), found = [], seen = [];
+        for (let i = 0; i < order.length; i++) {
+            if (!settings["customNicknameUse" + order[i].charAt(0).toUpperCase() + order[i].slice(1)]) continue;
+            let value;
+            try {
+                if (order[i] === "custom") value = smynCustomMap()[user.id];
+                else if (order[i] === "server") value = guildId && stores.members && stores.members.getNick ? stores.members.getNick(guildId, user.id) : null;
+                else if (order[i] === "friend") value = stores.friends && stores.friends.getNickname ? stores.friends.getNickname(user.id) : null;
+                else if (order[i] === "display") value = full.globalName || user.globalName || full.global_name || user.global_name;
+                else value = full.username || user.username;
+            } catch (_) { value = null; }
+            if (typeof value !== "string" || !value.trim()) continue;
+            const key = value.trim().toLowerCase();
+            if (seen.includes(key)) continue;
+            seen.push(key);
+            found.push([order[i], value]);
+        }
+        return found;
+    }
+    // The text to show for one person, or null when none of the names exists. "all": the first plain, the others after it, like
+    // Nick [Display name] (@username); "first": just the first one.
+    function smynName(user, guildId) {
+        const list = smynList(user, guildId);
+        if (!list.length) return null;
+        if (settings.customNicknameMode !== "all") return list[0][1];
+        return list.map(([source, value], index) => index === 0 ? value : source === "display" ? "[" + value + "]" : source === "username" ? "(@" + value + ")" : "(" + value + ")").join(" ");
+    }
+    // NicknameUtils getName / useName (guildId, channelId, user).
+    function smynNicknameName(orig, self, args) {
+        const base = orig.apply(self, args);
+        try {
+            if (!smynOn(smyn.where || "Other")) return base;
+            const name = smynName(args[2], args[0] || smynGuildOf(args[1]));
+            return name === null ? base : name;
+        } catch (_) { return base; }
+    }
+    // Names above messages and in replies: the author object carries the name as `nick`.
+    function smynAuthor(place, kind) {
+        return (orig, self, args) => {
+            const previous = smyn.where;
+            smyn.where = kind && smyn.content ? "Replies" : kind ? "Messages" : place;
+            let author;
+            try { author = orig.apply(self, args); } finally { smyn.where = previous; }
+            try {
+                const surface = kind && smyn.content ? "Replies" : "Messages";
+                if (!author || typeof author !== "object" || !("nick" in author) || !smynOn(surface)) return author;
+                const user = kind ? args[0] && args[0].author : args[0];
+                const channel = args[1];
+                const name = smynName(user, smynGuildOf(channel) || (kind && args[0] ? smynGuildOf(args[0].channel_id) : null));
+                return name === null ? author : Object.assign({}, author, {nick:name});
+            } catch (_) { return author; }
+        };
+    }
+    // Run a part of Discord with a "where am I" note, whatever happens inside.
+    function smynSurface(place) {
+        return (orig, self, args) => {
+            const previous = smyn.where;
+            smyn.where = place;
+            try { return orig.apply(self, args); } finally { smyn.where = previous; }
+        };
+    }
+    function smynMentions(orig, self, args) { return smynSurface("Mentions")(orig, self, args); }
+    // The message row builder: a name asked for in here with a message is the sender's, one with a replied-to message is the reply's.
+    function smynContent(orig, self, args) {
+        const previous = smyn.content;
+        smyn.content = true;
+        try { return orig.apply(self, args); } finally { smyn.content = previous; }
+    }
+    function smynMove(source) {
+        const list = smynOrderText(settings.customNicknameOrder).split(","), at = list.indexOf(source);
+        list.splice(at, 1);
+        list.splice(at === 0 ? list.length : at - 1, 0, source);
+        haptic("SELECTION");
+        animateLayout();
+        setSetting("customNicknameOrder", list.join(","));
+    }
+    // Give one person a name only you see: a sheet with a box for the name.
+    function smynCustomOpen(userId) {
+        const ui = reviewUI();
+        if (!enabled("customNickname") || typeof ui.showSheet !== "function") return;
+        const key = "BettercordCustomName:" + userId;
+        try { ui.showSheet({key, content:el(SmynCustomSheet, {userId, sheetKey:key}), stackingBehavior:"stack"}); } catch (_) {}
+    }
+    function SmynCustomSheet(props) {
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const saved = smynCustomMap()[props.userId] || "";
+        const [name, setName] = React.useState(saved);
+        const close = () => hideReviewSheet(ui, props.sheetKey);
+        const header = ui.Header ? el(ui.Header, {title:tr("Custom name"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : undefined;
+        const save = value => { haptic("SELECTION"); smynCustomSet(props.userId, value); reviewToast(ui, "Saved on this phone", bcIcon(7930, "CircleCheckIcon")); close(); };
+        let real = "";
+        try { const user = smynStores().users.getUser(props.userId); real = user && (user.globalName || user.username) || ""; } catch (_) {}
+        const input = ui.TextInput ? el(ui.TextInput, {key:"name", value:name, onChange:text => setName(String(text || "")), placeholder:real, maxLength:32,
+            autoCorrect:false, returnKeyType:"done", autoFocus:true, accessibilityLabel:tr("Custom name"), onSubmitEditing:() => save(name)}) :
+            el(RN.TextInput, {key:"name", value:name, onChangeText:setName, placeholder:real, maxLength:32, style:{fontSize:16, padding:12, color:"#f2f3f5"}});
+        const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:16}}, input,
+            Row ? el(Group, {key:"rows"}, [el(Row, {key:"save", label:tr("Save"), icon:rowIcon(7930, "CircleCheckIcon"), onPress:() => save(name)}),
+                saved ? el(Row, {key:"remove", label:tr("Remove custom name"), icon:rowIcon(13310, "RefreshIcon"), onPress:() => save("")}) : null]) : null,
+            footnote("only", "Only you see this"));
+        return serverEditScroll(ui, header, content);
+    }
+    // A person's ⋯ menu: a Custom name row, like the View raw data one.
+    function smynProfileMenu(orig, self, args) {
+        const rendered = orig.apply(self, args), props = args[0];
+        if (!enabled("customNickname") || !settings.customNicknameUseCustom || !React || !rendered || !props) return rendered;
+        const userId = String(props.userId || props.user && props.user.id || "");
+        const Menu = inspectedExport(9148, "ContextMenu");
+        if (!Menu || !rawId(userId)) return rendered;
+        const item = {label:tr("Custom name"), bettercordCustom:true, IconComponent:bcIcon(8606, "UserIcon"), action:() => later(() => smynCustomOpen(userId), 60)};
+        return cloneTree(rendered, (node, nodeProps) => {
+            if (node.type !== Menu || !Array.isArray(nodeProps.items) || nodeProps.items.some(entry => entry && entry.bettercordCustom)) return nodeProps;
+            const items = nodeProps.items, last = items[items.length - 1];
+            const danger = Array.isArray(last) && last.some(entry => entry && entry.variant === "destructive");
+            const grouped = items.some(Array.isArray);
+            const next = !grouped ? items.concat([item]) : danger ? items.slice(0, -1).concat([[item], last]) : items.concat([[item]]);
+            return Object.assign({}, nodeProps, {items:next});
+        }, 0);
+    }
+    function CustomNicknameSettings() {
+        useSettings("customNickname");
+        // The order and each place are separate settings; reading them here redraws the page when one changes.
+        useSettings("customNicknameOrder");
+        useSettings("customNicknameCustom");
+        useSettings("customNicknameMode");
+        SMYN_SOURCES.forEach(source => useSettings("customNicknameUse" + source.charAt(0).toUpperCase() + source.slice(1)));
+        SMYN_PLACES.forEach(place => useSettings("customNickname" + place[0]));
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("customNickname"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Row = ui.TableRow;
+        const Icon = bcIcon(8606, "UserIcon");
+        const order = smynOrderText(settings.customNicknameOrder).split(",");
+        // What your own name looks like with these choices, and who has a custom name.
+        let sample = null, customIds = [];
+        try { sample = smynName(currentUser(), null); customIds = Object.keys(smynCustomMap()); } catch (_) {}
+        const customName = id => { try { const user = smynStores().users.getUser(id); return user && (user.globalName || user.username) || id; } catch (_) { return id; } };
+        const groups = [
+            !on ? offCard("status", Icon, "customNickname") : null,
+            sample && Row ? el(Group, {key:"sample", title:tr("Preview")}, el(Row, {key:"sampleRow", label:sample, subLabel:tr("How your own name looks with these choices."), icon:Icon})) : null,
+            el(Group, {key:"order", title:tr("Order, first one found wins")},
+                order.map((source, index) => Row ? el(Row, {key:source, label:(index + 1) + ". " + tr(SMYN_LABELS[source][0]), subLabel:tr(SMYN_LABELS[source][1]),
+                    disabled:!on, onPress:() => smynMove(source)}) : null)),
+            footnote("orderNote", "Tap a name to move it up. The top one moves to the bottom. If someone has none of the first, the next one is used."),
+            el(Group, {key:"use", title:tr("Names to use")},
+                SMYN_SOURCES.map(source => switchRow(Switch, "customNicknameUse" + source.charAt(0).toUpperCase() + source.slice(1), SMYN_LABELS[source][0], SMYN_LABELS[source][1]))),
+            footnote("useNote", "A name you turn off here is never shown."),
+            customIds.length && Row ? el(Group, {key:"customs", title:tr("Custom names")},
+                customIds.slice(0, 50).map(id => el(Row, {key:id, label:smynCustomMap()[id], subLabel:customName(id), icon:rowIcon(10901, "PencilIcon"), disabled:!on,
+                    onPress:() => confirmAction("Remove custom name?", "The person goes back to their normal name.", "Remove", () => { haptic("SELECTION"); smynCustomSet(id, ""); })})).concat([
+                    actionRow(ui, "clearAll", "Remove all custom names", null, () => confirmAction("Remove all custom names?", "Everyone goes back to their normal name.", "Remove all", () => { haptic("SELECTION"); setSetting("customNicknameCustom", "{}"); }), !on, true, rowIcon(6030, "TrashIcon"))])) : null,
+            footnote("customNote", "Open a person's \u22ef menu and tap Custom name to give anyone a name only you see."),
+            radioGroup(ui, "mode", "How many names", "customNicknameMode", on, [["all", "All of them, in this order", "For example: Nick [Display name] (@username)"],
+                ["first", "Only the first one found", "Shows just one name, the first the person has."]]),
+            el(Group, {key:"where", title:tr("Change names in")},
+                SMYN_PLACES.map(([place, label, hint, id, icon]) => switchRow(Switch, "customNickname" + place, label, hint, rowIcon(id, icon)))),
+            footnote("note", "Changes show after you close Discord and open it again.")];
+        return settingsBody(ui, groups);
+    }
     // 75. Unread & Mentions Inbox (unreadJump): #7015 ReadStateStore + #5155 ChannelStore + #5177 GuildStore + #1099 transitionTo.
     function unreadJumpCollect() {
         const items = [];
@@ -35922,7 +36146,24 @@
                 exports = hookExport(exports, "canBypassSlowmodeHelper", bypassSlowmodeTrue);
                 return hookExport(exports, "useCanBypassSlowmode", bypassSlowmodeTrue);
             case 14576: return features.typingNames ? hookExport(exports, "useTypingUserIdsForDisplay", typingNamesDisplay) : exports;
-            case 14580: return features.typingNames ? hookExport(exports, "default", typingNamesTextHook) : exports;
+            case 14580:
+                if (features.customNickname) exports = hookExport(exports, "default", smynSurface("Typing"));
+                return features.typingNames ? hookExport(exports, "default", typingNamesTextHook) : exports;
+            case 6341:
+                if (!features.customNickname) return exports;
+                exports = hookExport(exports, "getName", smynNicknameName);
+                return hookExport(exports, "useName", smynNicknameName);
+            case 6739:
+                if (!features.customNickname) return exports;
+                exports = hookExport(exports, "getUserAuthor", smynAuthor("Messages", 0));
+                exports = hookExport(exports, "useNullableUserAuthor", smynAuthor("Messages", 0));
+                exports = hookExport(exports, "useUserNickAndColor", smynAuthor("Messages", 0));
+                exports = hookExport(exports, "getMessageAuthor", smynAuthor("Replies", 1));
+                return hookExport(exports, "useNullableMessageAuthor", smynAuthor("Replies", 1));
+            case 11785: return features.customNickname ? hookExport(exports, "default", smynSurface("Members")) : exports;
+            case 12527: return features.customNickname ? hookComponent(exports, smynSurface("Members")) : exports;
+            case 6334: return features.customNickname ? hookExport(exports, "hydrateUserMention", smynMentions) : exports;
+            case 9167: return features.customNickname ? hookExport(exports, "default", smynContent) : exports;
             case 12055: return features.quickBlockIgnore ? hookComponent(exports, quickBlockSheet("block")) : exports;
             case 12056: return features.quickBlockIgnore ? hookComponent(exports, quickBlockSheet("ignore")) : exports;
             case 7865:
@@ -36044,6 +36285,10 @@
                 return hookExport(exports, "default", useChannelLabel);
             case 6344: return features.cleanChannels ? hookExport(exports, "getChannel", mentionChannelInfo) : exports;
             case 8786:
+                if (features.customNickname) {
+                    exports = hookExport(exports, "parseAndRebuild", smynMentions);
+                    exports = hookExport(exports, "default", smynMentions);
+                }
                 if (!features.cleanChannels) return exports;
                 exports = hookExport(exports, "createParserState", parserStateChannels);
                 if (exports && exports.default) exports = replaceValue(exports, "default", hookExport(exports.default, "createParserState", parserStateChannels));
@@ -36089,6 +36334,7 @@
                 return features.viewRaw ? hookComponent(menu, viewRawPostMenu) : menu;
             }
             case 15675:
+                if (features.customNickname) exports = hookComponent(exports, smynProfileMenu);
                 if (features.saveMediaAssets) exports = hookComponent(exports, saveMediaProfileMenu);
                 if (features.unlockSpotifyFree) exports = hookComponent(exports, spotifyShareMenu);
                 if (features.reverseImageSearch) exports = hookComponent(exports, reverseImageProfileSheet);
