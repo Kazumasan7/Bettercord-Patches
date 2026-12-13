@@ -25231,9 +25231,11 @@
         if (!crpcInflight.has(key)) {
             crpcInflight.add(key);
             crpcErrors.delete(key);
+            setTimeout(() => { if (crpcInflight.has(key)) { crpcInflight.delete(key); crpcErrors.set(key, "Timed out"); notify("customRpc"); } }, 15000);
             const finish = resolved => {
                 crpcInflight.delete(key);
                 const norm = crpcNormalizeAsset(resolved);
+                if (!norm) { crpcErrors.set(key, "No asset path returned"); notify("customRpc"); }
                 if (norm) {
                     if (crpcAssets.size >= 32) crpcAssets.delete(crpcAssets.keys().next().value);
                     crpcAssets.set(key, norm);
@@ -25245,7 +25247,7 @@
             const restFallback = () => {
                 try {
                     const http = inspectedExport(1285, "HTTP");
-                    if (!http || typeof http.post !== "function") { crpcInflight.delete(key); return; }
+                    if (!http || typeof http.post !== "function") { crpcInflight.delete(key); crpcErrors.set(key, "External asset proxy failed"); notify("customRpc"); return; }
                     Promise.resolve().then(() => http.post({url:"/applications/" + appId + "/external-assets", body:{urls:[url]}})).then(resp => {
                         const arr = resp && resp.body;
                         const path = Array.isArray(arr) && arr[0] && arr[0].external_asset_path;
@@ -25311,6 +25313,12 @@
             throw new Error(dlogText(nativeErr) + " | " + dlogText(fetchErr));
         }));
     }
+    // Big photos often fail at Discord's end, so anything over ~1 MB goes through a free public resizer (wsrv.nl) that shrinks it to 512 px.
+    // Small files are left alone because they already work.
+    const CRPC_SHRINK_BYTES = 1024 * 1024;
+    function crpcShrinkUrl(url) {
+        return "https://wsrv.nl/?url=" + encodeURIComponent(url) + "&w=512&h=512&fit=inside&we" + (/\.gif(?:$|\?)/i.test(url) ? "&n=-1" : "");
+    }
     function crpcPickImage(slot, onPicked, onReturn) {
         const ui = reviewUI();
         const pick = inspectedExport(11113, "pick"), keep = inspectedExport(11113, "keepLocalCopy"), types = inspectedExport(11113, "types");
@@ -25349,7 +25357,7 @@
                         reviewToast(ui, tr("Uploading image\u2026"), bcIcon(8085, "ImageIcon"));
                         crpcUploadLocalFile(localUri, fname, mime).then(url => {
                             cleanup();
-                            if (typeof onPicked === "function") onPicked(url);
+                            if (typeof onPicked === "function") onPicked(url, typeof file.size === "number" && file.size > CRPC_SHRINK_BYTES);
                             reviewToast(ui, "Rich Presence image uploaded!", bcIcon(7930, "CircleCheckIcon"));
                         }).catch(err => {
                             cleanup();
@@ -25515,11 +25523,24 @@
         }, []);
         if (!React || !RN) return null;
         const close = () => hideReviewSheet(ui, CRPC_SHEET), set = patch => setRpc(prev => Object.assign({}, prev, patch));
-        const imgProblem = v => {
+        const imgState = v => {
             const url = String(v || "").trim();
-            if (!/^https?:\/\//i.test(url)) return "";
-            const err = crpcErrors.get((rpc.appId || CRPC_ASSET_APP) + "|" + url);
-            return err === "No asset path returned" ? "nopath" : err ? "refused" : "";
+            if (!/^https?:\/\//i.test(url) || /^https?:\/\/(cdn|media)\.discordapp\.(com|net)\/attachments\//i.test(url)) return null;
+            const key = (rpc.appId || CRPC_ASSET_APP) + "|" + url;
+            if (crpcAssets.has(key)) return {kind:"ok", value:crpcAssets.get(key)};
+            const err = crpcErrors.get(key);
+            if (err) return {kind:err === "External asset proxy failed" ? "refused" : "nopath"};
+            return {kind:crpcInflight.has(key) ? "checking" : "idle"};
+        };
+        const imgStatus = () => {
+            const list = [imgState(rpc.large), imgState(rpc.small)].filter(Boolean);
+            if (!list.length) return null;
+            const bad = list.find(x => x.kind === "nopath" || x.kind === "refused");
+            if (bad) return bad.kind === "nopath" ? "Discord didn't turn this link into a picture. The site may block Discord, or the file isn't a normal image. Try another image." :
+                "Discord couldn't load this image link. Try another image or paste a link from a different site.";
+            if (list.some(x => x.kind === "checking")) return "Checking this image with Discord\u2026";
+            if (list.some(x => x.kind === "idle")) return "Save the RPC while it is on, and Discord will check this image.";
+            return tr("Discord accepted this image.") + " " + String(list[0].value || "");
         };
         const badImage = v => /https?:\/\/(cdn|media)\.discordapp\.(com|net)\//i.test(v || "") || /https?:\/\/(www\.)?imgur\.com\//i.test(v || "");
         const wrongTime = (rpc.ts === "elapsed" || rpc.ts === "remaining") && !!rpc.tsText && !crpcDuration(rpc.tsText);
@@ -25541,7 +25562,8 @@
         const pickFor = slot => {
             const snap = Object.assign({}, rpc);
             crpcDraftKeep = {key:(props && props.id) || "", rpc:snap};
-            const done = url => {
+            const done = (rawUrl, shrink) => {
+                const url = shrink ? crpcShrinkUrl(rawUrl) : rawUrl;
                 const patch = slot === "large" ? {large:url} : {small:url};
                 // Saved right away: the gallery closed the sheet, so waiting for a Save tap is easy to miss.
                 const res = crpcCommit(Object.assign({}, snap, patch), old);
@@ -25609,9 +25631,7 @@
                     field("small", "Small image (link or asset name)", CRPC_URL),
                     field("smallUrl", "Small image click link (optional)", CRPC_URL)) : null),
             footnote("imgNote", "The small image shows only on top of a large one."),
-            imgProblem(rpc.large) || imgProblem(rpc.small) ? footnote("imgFail", (imgProblem(rpc.large) || imgProblem(rpc.small)) === "nopath" ?
-                "Discord didn't turn this link into a picture. The site may block Discord, or the file isn't a normal image. Try another image." :
-                "Discord couldn't load this image link. Try another image or paste a link from a different site.") : null,
+            imgStatus() ? footnote("imgFail", imgStatus()) : null,
             badImage(rpc.large) || badImage(rpc.small) ? footnote("imgBad", "Discord links and Imgur pages don't work. Upload the image to a host like Imgur and use the direct image link (i.imgur.com/...).") : null,
             rpcBlock("buttons", "Buttons", field("b1l", "Button 1 label", 32), field("b1u", "Button 1 link", CRPC_URL), field("b2l", "Button 2 label", 32), field("b2u", "Button 2 link", CRPC_URL),
                 badButton ? footnote("btnBad", "Each button needs a label and a link that starts with https://. Buttons that don't are left out.") : null,
