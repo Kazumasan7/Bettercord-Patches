@@ -39,7 +39,7 @@ Total patches: **171** — target app: `com.discord` (Discord Android `355.10`).
 | `Copy code blocks` | Safe | On | Adds a Copy code block row to message hold menus to copy fenced code blocks cleanly without surrounding text. |
 | `Copy profile info & connections` | Safe | On | One-tap copy sheet on user profiles for bio, display name, pronouns, status, and linked platform accounts. |
 | `Custom & local add-ons` | Safe | On | Experimental (untested on-device, OFF by default): Safe-Mode-guarded loader to import and run local .js add-ons in an isolated sandbox. |
-| `Custom Rich Presence` | Safe | On | Rich Presence Studio: custom Playing/Streaming/Listening/Watching/Competing status with images, 2 clickable buttons, party size, timers, and saved profiles. |
+| `Custom RPC` | Safe | On | Show your own activity on your profile, and run several at the same time. |
 | `Custom branding` | Safe | On | Optional: Install side-by-side next to stock Discord, or pick a custom app name, icon color, and icon picture. Leave OFF to keep the normal Discord name and package. |
 | `Custom idle time` | Safe | On | Choose how long Discord waits before setting you to Idle, or never. Discord's own time is 10 minutes. |
 | `Custom in-app branding` | Safe | On | Customize Bettercord's Settings title, Hub wordmark, and optional chat input placeholder live inside Discord. |

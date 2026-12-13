@@ -1130,8 +1130,8 @@
       "options": []
     },
     {
-      "name": "Custom Rich Presence",
-      "description": "Rich Presence Studio: custom Playing/Streaming/Listening/Watching/Competing status with images, 2 clickable buttons, party size, timers, and saved profiles.",
+      "name": "Custom RPC",
+      "description": "Show your own activity on your profile, and run several at the same time.",
       "default": false,
       "category": "Core & Branding",
       "dependencies": [
