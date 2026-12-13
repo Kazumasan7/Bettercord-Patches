@@ -116,7 +116,6 @@
     if (features.memberCount) selectModules([5177, 19068]);
     if (features.voiceChannelStatus) selectModules([1083, 5155, 5238, 10895, 19201]);
     if (features.startupTimings) selectModules([10]);
-    if (features.customRPC) selectModules([572, 5131]);
     if (features.autoVoiceMute) selectModules([572, 1388, 2133, 5155, 5209, 6215]);
     if (features.voiceLogger) selectModules([572, 1388, 5155, 5209, 5971]);
     if (features.forceKrisp) selectModules([16569]);
@@ -159,7 +158,7 @@
     if (features.serverEmojiBrowser) selectModules([6970, 7011, 8633, 19068]);
     if (features.quests) selectModules([572, 8217, 8808, 10133, 8857, 16119, 16154]);
     if (features.creationDate) selectModules([5248, 15872, 19068]);
-    if (features.customRPC) selectModules([572, 5131, 5177, 5248, 6058]);
+    if (features.customRpc) selectModules([572, 1285, 7313, 7316, 7317, 11113]);
     if (features.smoothAnimations) selectModules([17, 1626, 1655, 5307, 5540, 5541, 5557, 5560, 5930, 7551, 7564, 10030, 10897, 11986, 15749, 17703, 18647, 18723, 18741, 18746]);
     if (features.localNicknames) selectModules([9159, 14561, 12633, 15675]);
     if (features.userTimezones) selectModules([9159, 14561, 12633, 15675]);
@@ -214,9 +213,7 @@
         reverseImageSearch:false, reverseImageEngine:"ask",
         callTimer:false, memberCount:false, voiceChannelStatus:false,
         startupTimings:false,
-        customRPC:false, customRPCType:0, customRPCName:"Bettercord", customRPCDetails:"", customRPCState:"", customRPCTimer:true,
-        customRPCTimerMode:"elapsed", customRPCCountdownMins:30, customRPCLargeImg:"", customRPCLargeText:"", customRPCSmallImg:"", customRPCSmallText:"",
-        customRPCBtn1Label:"", customRPCBtn1Url:"", customRPCBtn2Label:"", customRPCBtn2Url:"", customRPCPartyCur:0, customRPCPartyMax:0, customRPCStreamUrl:"", customRPCAppId:"", customRPCProfiles:"", customRPCYieldReal:false,
+        customRpc:false, customRpcList:"[]",
         autoVoiceMute:false, autoVoiceMuteMic:true, autoVoiceMuteDeaf:false, autoVoiceMuteServersOnly:false,
         voiceLogger:false, voiceLoggerToast:true,
         forceKrisp:false,
@@ -307,9 +304,7 @@
             reverseImageSearch: false, reverseImageEngine: "ask",
             callTimer: false, memberCount: false, voiceChannelStatus: false,
             startupTimings: false,
-            customRPC: false, customRPCType: 0, customRPCName: "Bettercord", customRPCDetails: "", customRPCState: "", customRPCTimer: true,
-            customRPCTimerMode: "elapsed", customRPCCountdownMins: 30, customRPCLargeImg: "", customRPCLargeText: "", customRPCSmallImg: "", customRPCSmallText: "",
-            customRPCBtn1Label: "", customRPCBtn1Url: "", customRPCBtn2Label: "", customRPCBtn2Url: "", customRPCPartyCur: 0, customRPCPartyMax: 0, customRPCStreamUrl: "", customRPCAppId: "", customRPCProfiles: "", customRPCYieldReal: false,
+            customRpc: false, customRpcList: "[]",
             autoVoiceMute: false, autoVoiceMuteMic: true, autoVoiceMuteDeaf: false, autoVoiceMuteServersOnly: false,
             voiceLogger: false, voiceLoggerToast: true,
             forceKrisp: false,
@@ -573,6 +568,7 @@
         listeners.forEach(entry => {
             if (!entry.key || key === "*" || entry.key === key || owner && entry.key === owner) entry.fn();
         });
+        if (owner === "customRpc" && typeof crpcSoon === "function") crpcSoon();
     };
     const data = (obj, key) => {
         const descriptor = obj && Object.getOwnPropertyDescriptor(obj, key);
@@ -749,13 +745,7 @@
         if (key === "reverseImageEngine") return ["ask", "lens", "saucenao", "tineye", "iqdb", "yandex"].includes(value) ? value : undefined;
         if (key === "pinDMsList") return typeof value === "string" ? value.split(",").map(s => s.trim()).filter(s => /^\d{15,21}$/.test(s)).slice(0, 50).join(",") : undefined;
         if (key === "keywordAlertsWords") return typeof value === "string" ? value.slice(0, 2000) : undefined;
-        if (key === "customRPCType") return [0, 1, 2, 3, 5].includes(Number(value)) ? Number(value) : undefined;
-        if (key === "customRPCTimerMode") return ["off", "elapsed", "countdown"].includes(value) ? value : undefined;
-        if (key === "customRPCCountdownMins") { const n = Math.floor(Number(value)); return Number.isFinite(n) ? Math.max(1, Math.min(1440, n)) : undefined; }
-        if (key === "customRPCPartyCur" || key === "customRPCPartyMax") { const n = Math.floor(Number(value)); return Number.isFinite(n) ? Math.max(0, Math.min(999, n)) : undefined; }
-        if (key === "customRPCName" || key === "customRPCDetails" || key === "customRPCState" || key === "customRPCLargeText" || key === "customRPCSmallText") return typeof value === "string" ? value.slice(0, 128) : undefined;
-        if (key === "customRPCBtn1Label" || key === "customRPCBtn2Label") return typeof value === "string" ? value.slice(0, 32) : undefined;
-        if (key === "customRPCLargeImg" || key === "customRPCSmallImg" || key === "customRPCBtn1Url" || key === "customRPCBtn2Url" || key === "customRPCStreamUrl") return typeof value === "string" ? value.slice(0, 512) : undefined;
+        if (key === "customRpcList") return crpcText(value);
         if (key === "radialStatusColors") return rsColorsText(value);
         if (key === "customStatusPresetsList") return cspText(value);
         if (key === "textReplaceRules") return rtrText(value);
@@ -768,8 +758,6 @@
         if (key === "requestFilterMinMutual") return Number.isInteger(value) && value >= 0 && value <= 100 ? value : undefined;
         if (key === "requestFilterMinAge") return Number.isInteger(value) && value >= 0 && value <= 3650 ? value : undefined;
         if (key === "chatExport2Prefs") return cexPrefsText(value);
-        if (key === "customRPCAppId") return typeof value === "string" ? value.trim().slice(0, 24) : undefined;
-        if (key === "customRPCProfiles") return typeof value === "string" ? value.slice(0, 12000) : undefined;
         if (key === "inAppBrandingName") return typeof value === "string" ? value.slice(0, 40) : undefined;
         if (key === "inAppBrandingSub" || key === "inAppBrandingComposer") return typeof value === "string" ? value.slice(0, 80) : undefined;
         if (key === "autoSpoilerUploadsScope") return ["all", "servers", "nsfw"].includes(value) ? value : undefined;
@@ -984,11 +972,7 @@
         }
         if (key === "callConfirmMode" || key === "friendConfirmMode" || key === "textTransformsAuto" ||
             key === "unlockStreamQualityPreset" || key === "confirmReactionsMode" || key === "pinDMsList" || key === "keywordAlertsWords" || key === "reverseImageEngine" ||
-            key === "customRPCType" || key === "customRPCName" || key === "customRPCDetails" || key === "customRPCState" ||
-            key === "customRPCTimerMode" || key === "customRPCCountdownMins" || key === "customRPCLargeImg" || key === "customRPCLargeText" ||
-            key === "customRPCSmallImg" || key === "customRPCSmallText" || key === "customRPCBtn1Label" || key === "customRPCBtn1Url" ||
-            key === "customRPCBtn2Label" || key === "customRPCBtn2Url" || key === "customRPCPartyCur" || key === "customRPCPartyMax" ||
-            key === "customRPCStreamUrl" || key === "customRPCAppId" || key === "customRPCProfiles" ||
+            key === "customRpcList" ||
             key === "inAppBrandingName" || key === "inAppBrandingSub" || key === "inAppBrandingComposer" ||
             key === "autoSpoilerUploadsScope" ||
             key === "chatExport2Prefs" ||
@@ -1019,7 +1003,6 @@
             if (key === "amoledPresetPalette" || key === "amoledPresetAccent") { if (features.amoledPreset) customThemesApply(); }
             if (featureFor(key) === "customWallpaper" && features.customWallpaper) customThemesApply();
             if (key === "badgesPinnedGame" && features.badges) badgesSettingChanged(key, clean);
-            if (features.customRPC && featureFor(key) === "customRPC") customRPCQueue(key === "customRPCLargeImg" || key === "customRPCSmallImg" ? 300 : 0);
             return true;
         }
         if (settings[key] === !!value && status.storage !== "loading" && status.storage !== "waiting") return true;
@@ -1061,10 +1044,6 @@
         if (features.removedAlerts && key === "removedAlerts" && value && status.storage !== "loading" && status.storage !== "waiting") removedTurnedOn();
         if (features.removedAlerts && featureFor(key) === "removedAlerts") removedSync();
         if (features.accountSwitcher && featureFor(key) === "accountSwitcher") accountSwitcherSync();
-        if (features.customRPC && featureFor(key) === "customRPC") {
-            if (key === "customRPC" && value) customRPCState.startedAt = Date.now();
-            customRPCQueue(0);
-        }
         if (features.keepScreenAwake && featureFor(key) === "keepScreenAwake") keepScreenAwakeSync();
         if (features.voiceLogger && key === "voiceLogger" && value) {
             const selStore = inspectedExport(5209, "default");
@@ -1279,7 +1258,6 @@
             if (features.pinDMs && enabled("pinDMs")) tryInit("pinDMs", () => { pinDMsChanged(); patchHit("pinDMs"); });
             if (features.staffTag && enabled("staffTag")) tryInit("staffTag", () => { later(staffTagChanged, 0); patchHit("staffTag"); });
             if (features.messageHighlight && enabled("messageHighlight")) tryInit("messageHighlight", () => { later(messageHighlightRedraw, 0); patchHit("messageHighlight"); });
-            if (features.customRPC && enabled("customRPC")) tryInit("customRPC", () => customRPCQueue(1500));
             if (features.smoothAnimations && enabled("smoothAnimations")) tryInit("smoothAnimations", () => { smoothAnimSync(); patchHit("smoothAnimations"); });
             if (features.quests || features.badges || features.userNotif || features.removedAlerts) tryInit("backgroundSync", backgroundSync);
             // Saved translations are read as soon as Discord starts, so the first chat you open already has them.
@@ -1654,7 +1632,7 @@
     const featureFor = key => {
         const cached = featureTable[key];
         if (cached !== undefined) return cached;
-        return featureTable[key] = key === "reviewWarning" ? "reviewDB" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^silentDelete[A-Z]/.test(key) ? "silentDelete" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^localBookmarks[A-Z]/.test(key) ? "localBookmarks" : /^cleanLinks[A-Z]/.test(key) ? "cleanLinks" : /^callConfirm[A-Z]/.test(key) ? "callConfirm" : /^messageTimestamps[A-Z0-9]/.test(key) ? "messageTimestamps" : /^bypassGates[A-Z]/.test(key) ? "bypassGates" : /^textTransforms[A-Z]/.test(key) ? "textTransforms" : /^hideCosmetics[A-Z]/.test(key) ? "hideCosmetics" : /^reduceAnimations[A-Z]/.test(key) ? "reduceAnimations" : /^hideSystemMessages[A-Z]/.test(key) ? "hideSystemMessages" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : /^unlockStreamQuality[A-Z]/.test(key) ? "unlockStreamQuality" : /^bypassSlowmode[A-Z]/.test(key) ? "bypassSlowmode" : /^perf[A-Z]/.test(key) ? "performanceBoost" : /^pinDMs[A-Z]/.test(key) ? "pinDMs" : /^creationDate[A-Z]/.test(key) ? "creationDate" : /^confirmReactions[A-Z]/.test(key) ? "confirmReactions" : /^keywordAlerts[A-Z]/.test(key) ? "keywordAlerts" : /^cleanComposer[A-Z]/.test(key) ? "hideAnything" : /^spotify[A-Z]/.test(key) ? "unlockSpotifyFree" : /^friendConfirm[A-Z]/.test(key) ? "friendConfirm" : /^showMeYourName[A-Z]/.test(key) ? "showMeYourName" : /^reverseImage[A-Z]/.test(key) ? "reverseImageSearch" : /^customRPC[A-Z]/.test(key) ? "customRPC" : /^autoVoiceMute[A-Z]/.test(key) ? "autoVoiceMute" : /^voiceLogger[A-Z]/.test(key) ? "voiceLogger" : /^inAppBranding[A-Z]/.test(key) ? "inAppBranding" : /^keepScreenAwake[A-Z]/.test(key) ? "keepScreenAwake" : /^autoMuteNewGuilds[A-Z]/.test(key) ? "autoMuteNewGuilds" : /^autoSpoilerUploads[A-Z]/.test(key) ? "autoSpoilerUploads" : /^noteIndicators[A-Z]/.test(key) ? "noteIndicators" : /^recentChannels[A-Z]/.test(key) ? "recentChannels" : /^callVibration[A-Z]/.test(key) ? "callVibration" : /^charCounter[A-Z]/.test(key) ? "charCounter" : /^persistentDrafts[A-Z]/.test(key) ? "persistentDrafts" : /^privacyQuickPanel[A-Z]/.test(key) ? "privacyQuickPanel" : /^amoledPreset[A-Z]/.test(key) ? "amoledPreset" : /^quietHours[A-Z]/.test(key) ? "quietHours" : /^shareAsQuote[A-Z]/.test(key) ? "shareAsQuote" : /^voiceVolumeBoost[A-Z]/.test(key) ? "voiceVolumeBoost" : /^voiceSleepTimer[A-Z]/.test(key) ? "voiceSleepTimer" : /^favoriteChannels[A-Z]/.test(key) ? "favoriteChannels" : /^wordFilter[A-Z]/.test(key) ? "wordFilter" : /^quickReplies[A-Z]/.test(key) ? "quickReplies" : /^smoothAnimations[A-Z]/.test(key) ? "smoothAnimations" : /^localNicknames[A-Z]/.test(key) ? "localNicknames" : /^userTimezones[A-Z0-9]/.test(key) ? "userTimezones" : /^messageReminders[A-Z]/.test(key) ? "messageReminders" : /^timestampBuilder[A-Z]/.test(key) ? "timestampBuilder" : /^customWallpaper[A-Z]/.test(key) ? "customWallpaper" : key;
+        return featureTable[key] = key === "reviewWarning" ? "reviewDB" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^silentDelete[A-Z]/.test(key) ? "silentDelete" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^localBookmarks[A-Z]/.test(key) ? "localBookmarks" : /^cleanLinks[A-Z]/.test(key) ? "cleanLinks" : /^callConfirm[A-Z]/.test(key) ? "callConfirm" : /^messageTimestamps[A-Z0-9]/.test(key) ? "messageTimestamps" : /^bypassGates[A-Z]/.test(key) ? "bypassGates" : /^textTransforms[A-Z]/.test(key) ? "textTransforms" : /^hideCosmetics[A-Z]/.test(key) ? "hideCosmetics" : /^reduceAnimations[A-Z]/.test(key) ? "reduceAnimations" : /^hideSystemMessages[A-Z]/.test(key) ? "hideSystemMessages" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : /^unlockStreamQuality[A-Z]/.test(key) ? "unlockStreamQuality" : /^bypassSlowmode[A-Z]/.test(key) ? "bypassSlowmode" : /^perf[A-Z]/.test(key) ? "performanceBoost" : /^pinDMs[A-Z]/.test(key) ? "pinDMs" : /^creationDate[A-Z]/.test(key) ? "creationDate" : /^confirmReactions[A-Z]/.test(key) ? "confirmReactions" : /^keywordAlerts[A-Z]/.test(key) ? "keywordAlerts" : /^cleanComposer[A-Z]/.test(key) ? "hideAnything" : /^spotify[A-Z]/.test(key) ? "unlockSpotifyFree" : /^friendConfirm[A-Z]/.test(key) ? "friendConfirm" : /^showMeYourName[A-Z]/.test(key) ? "showMeYourName" : /^reverseImage[A-Z]/.test(key) ? "reverseImageSearch" : /^customRpc[A-Z]/.test(key) ? "customRpc" : /^autoVoiceMute[A-Z]/.test(key) ? "autoVoiceMute" : /^voiceLogger[A-Z]/.test(key) ? "voiceLogger" : /^inAppBranding[A-Z]/.test(key) ? "inAppBranding" : /^keepScreenAwake[A-Z]/.test(key) ? "keepScreenAwake" : /^autoMuteNewGuilds[A-Z]/.test(key) ? "autoMuteNewGuilds" : /^autoSpoilerUploads[A-Z]/.test(key) ? "autoSpoilerUploads" : /^noteIndicators[A-Z]/.test(key) ? "noteIndicators" : /^recentChannels[A-Z]/.test(key) ? "recentChannels" : /^callVibration[A-Z]/.test(key) ? "callVibration" : /^charCounter[A-Z]/.test(key) ? "charCounter" : /^persistentDrafts[A-Z]/.test(key) ? "persistentDrafts" : /^privacyQuickPanel[A-Z]/.test(key) ? "privacyQuickPanel" : /^amoledPreset[A-Z]/.test(key) ? "amoledPreset" : /^quietHours[A-Z]/.test(key) ? "quietHours" : /^shareAsQuote[A-Z]/.test(key) ? "shareAsQuote" : /^voiceVolumeBoost[A-Z]/.test(key) ? "voiceVolumeBoost" : /^voiceSleepTimer[A-Z]/.test(key) ? "voiceSleepTimer" : /^favoriteChannels[A-Z]/.test(key) ? "favoriteChannels" : /^wordFilter[A-Z]/.test(key) ? "wordFilter" : /^quickReplies[A-Z]/.test(key) ? "quickReplies" : /^smoothAnimations[A-Z]/.test(key) ? "smoothAnimations" : /^localNicknames[A-Z]/.test(key) ? "localNicknames" : /^userTimezones[A-Z0-9]/.test(key) ? "userTimezones" : /^messageReminders[A-Z]/.test(key) ? "messageReminders" : /^timestampBuilder[A-Z]/.test(key) ? "timestampBuilder" : /^customWallpaper[A-Z]/.test(key) ? "customWallpaper" : key;
     };
     // Section titles are read whenever Discord draws the list, so they follow the language too. "Bettercord" is a name.
     function section(label, keys) {
@@ -1704,7 +1682,7 @@
         showMeYourName:[8087, "AtIcon"], reverseImageSearch:[7826, "MagnifyingGlassIcon"],
         callTimer:[6032, "ClockIcon"], memberCount:[7436, "GroupIcon"], voiceChannelStatus:[7432, "VoiceNormalIcon"],
         startupTimings:[12990, "SpeedometerIcon"],
-        customRPC:[7438, "GameControllerIcon"], autoVoiceMute:[13050, "MicrophoneIcon"],
+        customRpc:[7438, "GameControllerIcon"], autoVoiceMute:[13050, "MicrophoneIcon"],
         voiceLogger:[7432, "VoiceNormalIcon"], forceKrisp:[11071, "WaveformIcon"],
         inAppBranding:[17885, "PaintPaletteIcon"], keepScreenAwake:[10467, "ScreenIcon"],
         autoMuteNewGuilds:[10994, "BellSlashIcon"], expandBios:[17581, "FullscreenEnterIcon"], autoSpoilerUploads:[7633, "EyeSlashIcon"],
@@ -1839,7 +1817,7 @@
         memberCount:["Members", "Online count", "Server members", "Member count"],
         voiceChannelStatus:["Voice status", "Channel status", "VC status", "Voice panel"],
         startupTimings:["Startup", "Cold start", "Benchmark", "Profiler", "Hermes", "Heap", "GC", "RAM"],
-        customRPC:["RPC", "Rich Presence", "Custom status", "Playing", "Streaming", "Listening", "Watching", "Competing", "Activity", "Buttons", "Images", "Party", "Profiles"],
+        customRpc:["RPC", "Rich Presence", "Custom status", "Playing", "Streaming", "Listening", "Watching", "Competing", "Activity", "Buttons", "Images", "Party"],
         autoVoiceMute:["Auto mute", "Auto deafen", "Voice join", "Mic", "Microphone", "Voice channel"],
         voiceLogger:["Voice logger", "Join", "Leave", "Voice alerts", "Voice activity", "Call log"],
         forceKrisp:["Krisp", "Fullband", "Noise cancellation", "Voice quality", "Microphone", "Audio"],
@@ -2096,7 +2074,7 @@
         essentials:["noDelete", "freeNitro", "platformIndicators", "readAll", "jumpToTop", "validUser", "picker", "cleanLinks", "hideUpsells", "unlockStreamQuality", "youBarSettings", "amoledPreset", "quickReplies", "unreadJump", "timestampBuilder", "guardLeaveGroup", "noBandwidthKick"],
         turbo:["performanceBoost", "reduceAnimations", "smoothAnimations", "hideCosmetics", "hideUpsells", "cleanChannels"],
         clean:["hideUpsells", "hideCosmetics", "reduceAnimations", "cleanChannels", "cleanLinks", "hideBlocked", "quietReplies", "hideSystemMessages"],
-        power:["viewRaw", "localBookmarks", "messageTimestamps", "roleMembers", "saveMediaAssets", "serverInfo", "expandBar", "voiceDownload", "whoReacted", "alwaysDeveloperMode", "copyEmbeds", "creationDate", "pinDMs", "revealMaskedLinks", "customRPC", "messageReminders", "favoriteChannels", "copyCodeBlocks", "invitePreview"],
+        power:["viewRaw", "localBookmarks", "messageTimestamps", "roleMembers", "saveMediaAssets", "serverInfo", "expandBar", "voiceDownload", "whoReacted", "alwaysDeveloperMode", "copyEmbeds", "creationDate", "pinDMs", "revealMaskedLinks", "customRpc", "messageReminders", "favoriteChannels", "copyCodeBlocks", "invitePreview"],
         privacy:["noDelete", "cleanLinks", "anonFiles", "alwaysTrust", "hideUpsells", "guildLurk", "quietReplies", "silentLeave", "guardLeaveGroup", "privacyQuickPanel"],
         voice:["voiceOptions", "voiceVolumeBoost", "callVibration", "keepScreenAwake", "autoVoiceMute", "voiceSleepTimer", "backgroundMedia", "noBandwidthKick", "voiceChannelStatus", "callTimer", "forceKrisp"],
         battery:["performanceBoost", "reduceAnimations", "smoothAnimations", "hideCosmetics", "amoledPreset"],
@@ -2567,7 +2545,7 @@
         if (key === "cleanLinks") return cleanLinksState.count ? pl(cleanLinksState.count, "{n} cleaned", "{n} cleaned") : "";
         if (key === "autoMuteNewGuilds") return autoMuteGuildState.mutedCount ? pl(autoMuteGuildState.mutedCount, "{n} muted", "{n} muted") : "";
         if (key === "translate") return tr("Language: {lang}", {lang:settings.translateLanguage || "en"});
-        if (key === "customRPC") return settings.customRPCName || "Bettercord";
+        if (key === "customRpc") return pl(crpcList().filter(p => p.on).length, "{n} active", "{n} active");
         if (key === "customIdle") return tr("{n} min", {n:settings.customIdleMinutes || 10});
         if (key === "platformSpoof") return settings.platformSpoofDevice || "desktop";
         if (key === "messageHighlight") return settings.messageHighlightThickness === 0 ? tr("Bar: None") : tr("Bar: {n} dp", {n:(settings.messageHighlightThickness || 2) * 2});
@@ -2969,7 +2947,7 @@
         toggle("servers", "memberCount", "Server member & online count", "Shows live online and total member counts in server hold menus using GuildMemberCountStore.");
         toggle("servers", "voiceChannelStatus", "Voice channel status editor", "View, set, or clear Voice Channel Status text from voice channel hold menus.");
         withOptions("advanced", "startupTimings", "BETTERCORD_STARTUPTIMINGS", "Startup & memory profiler", "View real Discord cold-start timings, Hermes JS heap stats, and trim memory.", "Startup profiler", StartupTimingsSettings);
-        withOptions("people", "customRPC", "BETTERCORD_CUSTOMRPC", "Custom Rich Presence", "Rich Presence Studio with images, clickable buttons, party size, timers, and saved profiles.", "Rich Presence Studio", CustomRPCSettings);
+        withOptions("people", "customRpc", "BETTERCORD_CUSTOMRPC", "Custom RPC", "Show your own activity on your profile, and run several at the same time.", "Custom RPC", CustomRpcSettings);
         withOptions("sending", "autoSpoilerUploads", "BETTERCORD_AUTOSPOILER", "Auto-spoiler media uploads", "Automatically mark uploaded photos, videos, or all files as spoilers.", "Auto-spoiler uploads", AutoSpoilerUploadsSettings);
         withOptions("servers", "autoVoiceMute", "BETTERCORD_AUTOVOICEMUTE", "Auto-mute / deafen on voice join", "Automatically mute your mic or deafen when joining a voice channel without fighting manual unmuting.", "Auto-mute on join", AutoVoiceMuteSettings);
         withOptions("servers", "voiceLogger", "BETTERCORD_VOICELOGGER", "Voice channel join & leave alerts", "Shows an in-app toast when someone joins or leaves your current voice call and keeps a recent activity log.", "Voice alerts", VoiceLoggerSettings);
@@ -24161,7 +24139,7 @@
         patchHit("performanceBoost");
         try { if (themeWallpaperSources.size > 4) themeWallpaperSources.clear(); } catch (_) { void _; }
         try { if (themeWallpapers.size > 8) themeWallpapers.clear(); } catch (_) { void _; }
-        try { customRPCState.assets.clear(); customRPCState.errors.clear(); } catch (_) { void _; }
+        try { crpcAssets.clear(); crpcErrors.clear(); } catch (_) { void _; }
         try { serverInfo.asked.clear(); serverInfo.fetched.clear(); } catch (_) { void _; }
         try { userMapCache.clear(); reviewExports.clear(); tzFormatters.clear(); tzMinuteCache.vals.clear(); wpCache.chRaw = wpCache.gRaw = null; wpCache.chObj = {}; wpCache.gObj = {}; } catch (_) { void _; }
         return diagCall("trim").then(raw => {
@@ -25173,46 +25151,58 @@
         ].filter(Boolean));
     }
 
-    // 45. Rich Presence Studio v2 (customRPC): dispatches LOCAL_ACTIVITY_UPDATE via #584 on dedicated socketId.
-    // Supports Large & Small images (#8652 ApplicationAssetUtils.fetchAssetIds -> mp:external/...), up to 2 clickable
-    // profile buttons (#14350), party size, elapsed/countdown timers, custom Stream URL & App ID, saved profiles,
-    // and live Activity Sharing visibility checks (#4831 ShowCurrentGame & StatusSetting).
-    const CUSTOM_RPC_APP_ID = "1054951789318909972";
-    const customRPCState = {disp:null, subscribed:false, startedAt:Date.now(), active:false, timer:null, assets:new Map(), inflight:new Set(), errors:new Map()};
-    const CUSTOM_RPC_PRESETS = [
-        ["gaming", "Gaming", 0, "Bettercord Mobile", "Exploring custom patches", "In Discord"],
-        ["listening", "Listening", 2, "Lo-Fi Beats", "Chill study mix", "On Android"],
-        ["coding", "Coding", 0, "Visual Studio Code", "Building Bettercord", "Writing TypeScript"],
-        ["streaming", "Streaming", 1, "Live Stream", "Hanging out with chat", "Twitch"],
-        ["watching", "Watching", 3, "Late Night Movies", "Now playing", "On Android"],
-        ["afk", "AFK", 3, "Away from phone", "Be right back", "DMs open"]
-    ];
-    function customRPCTypeTitle(type) {
-        if (type === 1) return tr("Streaming");
-        if (type === 2) return tr("Listening to");
-        if (type === 3) return tr("Watching");
-        if (type === 5) return tr("Competing in");
-        return tr("Playing");
+    // 45. Custom RPC (customRpc): shows your own activity ("Playing ...") on your profile.
+    // Keeps a list: each RPC is sent to Discord's LocalActivityStore (#7317) via Flux (#572) under its own socketId, so up to 5 show at the same time.
+    const CRPC_MAX = 5, CRPC_TEXT = 128, CRPC_URL = 512, CRPC_TYPES = [0, 1, 2, 3, 5], CRPC_TYPE_LABEL = {0:"Playing", 1:"Streaming", 2:"Listening to", 3:"Watching", 5:"Competing in"};
+    const CRPC_TS = ["since", "midnight", "elapsed", "remaining", "off"], CRPC_TS_LABEL = {since:"Since turned on", midnight:"Same as your clock (since midnight)", elapsed:"Custom elapsed time", remaining:"Time remaining", off:"No time"};
+    function crpcStr(value, max) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
+    function crpcNew() {
+        return {id:Math.random().toString(36).slice(2, 8), on:true, name:"", type:0, details:"", state:"", appId:"", large:"", small:"",
+            b1l:"", b1u:"", b2l:"", b2u:"", ts:"since", tsText:"", anchor:0, started:Date.now(), partySize:"", partyMax:"", stream:"", detailsUrl:"", stateUrl:"", largeUrl:"", smallUrl:""};
     }
-    function customRPCPresetTitle(id) {
-        if (id === "listening") return tr("Listening");
-        if (id === "coding") return tr("Coding");
-        if (id === "streaming") return tr("Streaming");
-        if (id === "watching") return tr("Watching");
-        if (id === "afk") return tr("AFK");
-        return tr("Gaming");
+    function crpcText(value) {
+        let raw = null;
+        try { raw = typeof value === "string" ? JSON.parse(value) : null; } catch (_) { void _; }
+        if (!Array.isArray(raw)) return undefined;
+        const out = [], seen = new Set();
+        raw.forEach(item => {
+            if (out.length >= CRPC_MAX || !item || typeof item !== "object") return;
+            let id = typeof item.id === "string" && /^[a-z0-9]{4,12}$/.test(item.id) ? item.id : "";
+            while (!id || seen.has(id)) id = Math.random().toString(36).slice(2, 8);
+            seen.add(id);
+            const t = crpcStr, num = v => /^\d{1,6}$/.test(String(v == null ? "" : v).trim()) ? String(v).trim() : "";
+            out.push({id, on:item.on !== false, name:t(item.name, CRPC_TEXT), type:CRPC_TYPES.indexOf(item.type) >= 0 ? item.type : 0, details:t(item.details, CRPC_TEXT), state:t(item.state, CRPC_TEXT),
+                appId:/^\d{17,20}$/.test(t(item.appId, 30)) ? t(item.appId, 30) : "", large:t(item.large, CRPC_URL), small:t(item.small, CRPC_URL),
+                b1l:t(item.b1l, 32), b1u:t(item.b1u, CRPC_URL), b2l:t(item.b2l, 32), b2u:t(item.b2u, CRPC_URL), ts:CRPC_TS.indexOf(item.ts) >= 0 ? item.ts : "since", tsText:t(item.tsText, 20),
+                anchor:typeof item.anchor === "number" && isFinite(item.anchor) ? item.anchor : 0, started:typeof item.started === "number" && item.started > 0 ? item.started : Date.now(),
+                partySize:num(item.partySize), partyMax:num(item.partyMax), stream:t(item.stream, CRPC_URL), detailsUrl:t(item.detailsUrl, CRPC_URL), stateUrl:t(item.stateUrl, CRPC_URL),
+                largeUrl:t(item.largeUrl, CRPC_URL), smallUrl:t(item.smallUrl, CRPC_URL)});
+        });
+        return JSON.stringify(out);
     }
-    function customRPCAppIdValue() {
-        const raw = (settings.customRPCAppId || "").trim();
-        return /^\d{17,20}$/.test(raw) ? raw : CUSTOM_RPC_APP_ID;
+    const crpcCache = {text:null, list:[]};
+    function crpcList() {
+        if (crpcCache.text === settings.customRpcList) return crpcCache.list;
+        let list = [];
+        try { const parsed = JSON.parse(settings.customRpcList); if (Array.isArray(parsed)) list = parsed; } catch (_) { void _; }
+        crpcCache.text = settings.customRpcList; crpcCache.list = list;
+        return list;
     }
-    function customRPCParseProfiles() {
-        try {
-            const arr = settings.customRPCProfiles ? JSON.parse(settings.customRPCProfiles) : [];
-            return Array.isArray(arr) ? arr.filter(p => p && typeof p.label === "string" && p.label.trim()).slice(0, 12) : [];
-        } catch (_) { return []; }
+    function crpcSave(list) { return setSetting("customRpcList", JSON.stringify(list)); }
+    function crpcDuration(input) {
+        const text = String(input || "").trim().toLowerCase();
+        let total = null, m;
+        if (/^\d{1,7}$/.test(text)) total = Number(text) * 60000;
+        else if ((m = /^(\d{1,6}):(\d{1,2})(?::(\d{1,2}))?$/.exec(text))) { if (Number(m[2]) > 59 || Number(m[3] || 0) > 59) return null; total = ((Number(m[1]) * 60 + Number(m[2])) * 60 + Number(m[3] || 0)) * 1000; }
+        else if (/^(\d{1,6}\s*[dhms]\s*)+$/.test(text)) {
+            const part = /(\d{1,6})\s*([dhms])/g; total = 0;
+            while ((m = part.exec(text))) total += Number(m[1]) * {d:86400000, h:3600000, m:60000, s:1000}[m[2]];
+        }
+        return total && total > 0 && total <= 3650 * 86400000 ? total : null;
     }
-    function customRPCNormalizeAsset(raw) {
+    function crpcWebUrl(text) { return /^https?:\/\/[^\s/@]+\.[^\s/@]+/i.test(text || ""); }
+    const crpcAssets = new Map(), crpcInflight = new Set(), crpcErrors = new Map();
+    function crpcNormalizeAsset(raw) {
         if (typeof raw !== "string") return "";
         const s = raw.trim();
         if (!s) return "";
@@ -25220,52 +25210,54 @@
         if (s.startsWith("external/") || s.startsWith("attachments/")) return "mp:" + s;
         return s;
     }
-    function customRPCResolveAsset(appId, rawUrl) {
-        const val = (rawUrl || "").trim();
+    function crpcResolveAsset(appId, rawUrl) {
+        const val = crpcStr(rawUrl, CRPC_URL);
         if (!val) return "";
         if (/^(?:file|content):\/\//i.test(val)) {
-            customRPCState.errors.set(appId + "|" + val, tr("Local file paths can't be sent to Discord. Use Pick image from device or a public https:// URL."));
+            crpcErrors.set((appId || "") + "|" + val, tr("Local file paths can't be sent to Discord. Use Pick image from device or a public https:// URL."));
             return "";
         }
-        if (!/^https?:\/\//i.test(val)) return customRPCNormalizeAsset(val);
-        const cdnMatch = val.match(/^https?:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/(attachments\/[^\s?#]+(?:\?[^\s#]*)?)/i);
+        if (!/^(https?:\/\/|www\.)/i.test(val)) return crpcNormalizeAsset(val);
+        const url = /^www\./i.test(val) ? "https://" + val : val;
+        const cdnMatch = url.match(/^https?:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/(attachments\/[^\s?#]+(?:\?[^\s#]*)?)/i);
         if (cdnMatch) return "mp:" + cdnMatch[1];
-        const key = appId + "|" + val;
-        if (customRPCState.assets.has(key)) return customRPCState.assets.get(key) || "";
-        if (!customRPCState.inflight.has(key)) {
-            customRPCState.inflight.add(key);
-            customRPCState.errors.delete(key);
+        if (!appId || !crpcWebUrl(url)) return "";
+        const key = appId + "|" + url;
+        if (crpcAssets.has(key)) return crpcAssets.get(key) || "";
+        if (!crpcInflight.has(key)) {
+            crpcInflight.add(key);
+            crpcErrors.delete(key);
             const finish = resolved => {
-                customRPCState.inflight.delete(key);
-                const norm = customRPCNormalizeAsset(resolved);
+                crpcInflight.delete(key);
+                const norm = crpcNormalizeAsset(resolved);
                 if (norm) {
-                    if (customRPCState.assets.size >= 32) customRPCState.assets.delete(customRPCState.assets.keys().next().value);
-                    customRPCState.assets.set(key, norm);
-                    customRPCState.errors.delete(key);
-                    if (enabled("customRPC")) customRPCQueue(50);
-                    notify("customRPC");
+                    if (crpcAssets.size >= 32) crpcAssets.delete(crpcAssets.keys().next().value);
+                    crpcAssets.set(key, norm);
+                    crpcErrors.delete(key);
+                    crpcSoon();
+                    notify("customRpc");
                 }
             };
             const restFallback = () => {
                 try {
                     const http = inspectedExport(1285, "HTTP");
-                    if (!http || typeof http.post !== "function") { customRPCState.inflight.delete(key); return; }
-                    Promise.resolve().then(() => http.post({url:"/applications/" + appId + "/external-assets", body:{urls:[val]}})).then(resp => {
+                    if (!http || typeof http.post !== "function") { crpcInflight.delete(key); return; }
+                    Promise.resolve().then(() => http.post({url:"/applications/" + appId + "/external-assets", body:{urls:[url]}})).then(resp => {
                         const arr = resp && resp.body;
                         const path = Array.isArray(arr) && arr[0] && arr[0].external_asset_path;
                         if (typeof path === "string" && path) finish(path);
-                        else { customRPCState.inflight.delete(key); customRPCState.errors.set(key, "No asset path returned"); notify("customRPC"); }
-                    }, () => { customRPCState.inflight.delete(key); customRPCState.errors.set(key, "External asset proxy failed"); notify("customRPC"); });
-                } catch (_) { customRPCState.inflight.delete(key); }
+                        else { crpcInflight.delete(key); crpcErrors.set(key, "No asset path returned"); notify("customRpc"); }
+                    }, () => { crpcInflight.delete(key); crpcErrors.set(key, "External asset proxy failed"); notify("customRpc"); });
+                } catch (_) { crpcInflight.delete(key); }
             };
             try {
                 const assetUtil = global.__r && global.__r(7313);
                 const fetcher = assetUtil && typeof assetUtil.fetchAssetIds === "function" ? assetUtil.fetchAssetIds :
                     assetUtil && typeof assetUtil.getAssetIds === "function" ? assetUtil.getAssetIds : null;
                 if (fetcher) {
-                    Promise.resolve().then(() => fetcher(appId, [val])).then(res => {
+                    Promise.resolve().then(() => fetcher(appId, [url])).then(res => {
                         const raw = Array.isArray(res) && typeof res[0] === "string" ? res[0] :
-                            res && typeof res === "object" && typeof res[val] === "string" ? res[val] : "";
+                            res && typeof res === "object" && typeof res[url] === "string" ? res[url] : "";
                         if (raw) finish(raw);
                         else restFallback();
                     }, restFallback);
@@ -25274,7 +25266,7 @@
         }
         return "";
     }
-    function customRPCUploadFetch(localUri, fname, mime) {
+    function crpcUploadFetch(localUri, fname, mime) {
         if (typeof global.fetch !== "function" || typeof global.FormData !== "function") {
             return Promise.reject(new Error("Network upload unavailable"));
         }
@@ -25305,17 +25297,17 @@
         };
         return uploadPomf().catch(() => uploadCatbox());
     }
-    function customRPCUploadLocalFile(localUri, fname, mime) {
+    function crpcUploadLocalFile(localUri, fname, mime) {
         return diagCall("upload", JSON.stringify({uri:localUri, name:fname, mime})).then(raw => {
             const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
             const url = parsed && typeof parsed.url === "string" ? parsed.url.trim() : "";
             if (!/^https?:\/\//i.test(url)) throw new Error("Invalid native upload response");
             return url;
-        }).catch(nativeErr => customRPCUploadFetch(localUri, fname, mime).catch(fetchErr => {
+        }).catch(nativeErr => crpcUploadFetch(localUri, fname, mime).catch(fetchErr => {
             throw new Error(dlogText(nativeErr) + " | " + dlogText(fetchErr));
         }));
     }
-    function customRPCPickImage(slot, onPicked) {
+    function crpcPickImage(slot, onPicked) {
         const ui = reviewUI();
         const pick = inspectedExport(11113, "pick"), keep = inspectedExport(11113, "keepLocalCopy"), types = inspectedExport(11113, "types");
         if (typeof pick !== "function" || typeof keep !== "function") {
@@ -25350,13 +25342,13 @@
                     tr("Discord Rich Presence requires a public image URL so others can see it. Upload this image and apply it?"),
                     tr("Upload & apply"), () => {
                         reviewToast(ui, tr("Uploading image\u2026"), bcIcon(8085, "ImageIcon"));
-                        customRPCUploadLocalFile(localUri, fname, mime).then(url => {
+                        crpcUploadLocalFile(localUri, fname, mime).then(url => {
                             cleanup();
                             if (typeof onPicked === "function") onPicked(url);
                             reviewToast(ui, "Rich Presence image uploaded!", bcIcon(7930, "CircleCheckIcon"));
                         }).catch(err => {
                             cleanup();
-                            dlog("W", "customRPC.upload", err);
+                            dlog("W", "customRpc.upload", err);
                             reviewToast(ui, "Image upload failed — try pasting a public https:// URL", bcIcon(8160, "WarningIcon"));
                         });
                     });
@@ -25365,372 +25357,250 @@
             if (!pickerCancelled(err)) reviewToast(ui, "Could not pick image", bcIcon(8160, "WarningIcon"));
         });
     }
-    function customRPCVisibility() {
-        try {
-            const us = inspectedExport(5131);
-            const showGame = us && us.ShowCurrentGame && typeof us.ShowCurrentGame.getSetting === "function" ? !!us.ShowCurrentGame.getSetting() : true;
-            const statusVal = us && us.StatusSetting && typeof us.StatusSetting.getSetting === "function" ? String(us.StatusSetting.getSetting() || "online") : "online";
-            return {showGame, invisible:statusVal === "invisible", us};
-        } catch (_) { return {showGame:true, invisible:false, us:null}; }
+    function crpcFakeApp(id) { let h = 7, out = "1"; for (let i = 0; out.length < 18; i++) { h = (h * 31 + id.charCodeAt(i % id.length) + i) % 1000003; out += String(h % 10); } return out; }
+    const CRPC_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    function crpcVars(text, now) {
+        if (!text || text.indexOf("{") < 0) return text;
+        const d = new Date(now), two = n => (n < 10 ? "0" : "") + n, h12 = d.getHours() % 12 || 12;
+        return String(text).replace(/\{(time|time12|date|day)\}/g, (all, key) => key === "time" ? two(d.getHours()) + ":" + two(d.getMinutes()) :
+            key === "time12" ? h12 + ":" + two(d.getMinutes()) + (d.getHours() < 12 ? " AM" : " PM") : key === "date" ? d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) : CRPC_DAYS[d.getDay()]);
     }
-    function customRPCQueue(delay) {
-        if (customRPCState.timer && typeof global.clearTimeout === "function") {
-            global.clearTimeout(customRPCState.timer);
-            customRPCState.timer = null;
+    function crpcHasVars(p) { return /\{(time|time12|date|day)\}/.test([p.name, p.details, p.state].join("|")); }
+    function crpcActivity(p, now) {
+        const raw = p;
+        p = Object.assign({}, raw, {name:crpcVars(raw.name, now), details:crpcVars(raw.details, now), state:crpcVars(raw.state, now)});
+        const appId = p.appId || null, a = {name:p.name || "Custom RPC", type:p.type, flags:1, created_at:p.started || now, application_id:appId || crpcFakeApp(p.id)};
+        if (p.details) a.details = p.details;
+        if (p.state) a.state = p.state;
+        if (crpcWebUrl(p.detailsUrl)) a.details_url = p.detailsUrl;
+        if (crpcWebUrl(p.stateUrl)) a.state_url = p.stateUrl;
+        if (p.ts === "since") a.timestamps = {start:p.started || now};
+        else if (p.ts === "midnight") { const day = new Date(now); day.setHours(0, 0, 0, 0); a.timestamps = {start:day.getTime()}; }
+        else if (p.ts === "elapsed" && p.anchor > 0) a.timestamps = {start:p.anchor};
+        else if (p.ts === "remaining" && p.anchor > now) a.timestamps = {end:p.anchor};
+        const large = crpcResolveAsset(appId, p.large);
+        if (large) {
+            a.assets = {large_image:large};
+            if (crpcWebUrl(p.largeUrl)) a.assets.large_url = p.largeUrl;
+            const small = crpcResolveAsset(appId, p.small);
+            if (small) { a.assets.small_image = small; if (crpcWebUrl(p.smallUrl)) a.assets.small_url = p.smallUrl; }
         }
-        customRPCState.timer = later(() => {
-            customRPCState.timer = null;
-            customRPCApply();
-        }, delay || 0);
+        const buttons = [[p.b1l, p.b1u], [p.b2l, p.b2u]].filter(pair => pair[0] && crpcWebUrl(pair[1]));
+        if (appId && buttons.length) { a.buttons = buttons.map(pair => pair[0]); a.metadata = {button_urls:buttons.map(pair => pair[1])}; }
+        const size = Number(p.partySize), max = Number(p.partyMax);
+        if (p.partySize !== "" && p.partyMax !== "" && max > 0 && size >= 0 && size <= max) a.party = {id:"bettercord-rpc-" + p.id, size:[size, max]};
+        if (p.type === 1 && /^https?:\/\/([a-z0-9-]+\.)*(twitch\.tv|youtube\.com)\/|^https?:\/\/youtu\.be\//i.test(p.stream)) a.url = p.stream;
+        return a;
     }
-    function customRPCExpandVars(str) {
-        if (!str || str.indexOf("{") < 0) return str;
-        const now = new Date();
-        const pad = n => (n < 10 ? "0" : "") + n;
-        const tStr = pad(now.getHours()) + ":" + pad(now.getMinutes());
-        const dStr = now.toLocaleDateString();
-        let out = str.replace(/\{time\}/gi, tStr).replace(/\{date\}/gi, dStr);
-        if (/\{guilds\}/i.test(out)) {
-            try { const gs = inspectedExport(5177, "default"); const n = gs && typeof gs.getGuildCount === "function" ? gs.getGuildCount() : 0; out = out.replace(/\{guilds\}/gi, String(n)); }
-            catch (_) { out = out.replace(/\{guilds\}/gi, "0"); }
-        }
-        if (/\{friends\}/i.test(out)) {
-            try { const rs = inspectedExport(5248, "default"); const n = rs && typeof rs.getFriendCount === "function" ? rs.getFriendCount() : 0; out = out.replace(/\{friends\}/gi, String(n)); }
-            catch (_) { out = out.replace(/\{friends\}/gi, "0"); }
-        }
-        return out;
+    let crpcSent = new Set(), crpcTimer = null, crpcRun = 0;
+    function crpcSend(id, activity) {
+        const flux = inspectedExport(572, "default");
+        if (!flux || typeof flux.dispatch !== "function") return false;
+        try { flux.dispatch({type:"LOCAL_ACTIVITY_UPDATE", activity, socketId:"bettercord-rpc-" + id}); patchHit("customRpc"); return true; } catch (_) { return false; }
     }
-    function customRPCHasRealActivity() {
-        if (!settings.customRPCYieldReal) return false;
-        try {
-            const ps = presenceStore || inspectedExport(6058, "default");
-            const me = userStore && typeof userStore.getCurrentUser === "function" ? userStore.getCurrentUser() : null;
-            const acts = me && ps && typeof ps.getActivities === "function" ? ps.getActivities(me.id) : null;
-            return Array.isArray(acts) && acts.some(a => a && a.application_id !== customRPCAppIdValue() && a.type !== 4);
-        } catch (_) { return false; }
+    const crpcLast = new Map();
+    function crpcApply() {
+        const flux = inspectedExport(572, "default");
+        if (!flux || typeof flux.dispatch !== "function") return false;
+        const now = Date.now(), live = new Set(), jobs = [], on = enabled("customRpc");
+        if (on) crpcList().forEach(p => {
+            if (!p.on) return;
+            live.add(p.id);
+            const activity = crpcActivity(p, now), json = JSON.stringify(activity);
+            if (crpcLast.get(p.id) !== json) jobs.push([p.id, activity, json]);
+        });
+        crpcSent.forEach(id => { if (!live.has(id)) jobs.push([id, null, null]); });
+        crpcSent = live;
+        crpcRun += 1;
+        const run = crpcRun;
+        jobs.forEach((job, index) => later(() => {
+            if (run !== crpcRun) return;
+            if (crpcSend(job[0], job[1])) { if (job[2] === null) crpcLast.delete(job[0]); else crpcLast.set(job[0], job[2]); }
+        }, index * 500));
+        return true;
     }
-    function customRPCApply() {
-        const d = customRPCState.disp || inspectedExport(572, "default");
-        if (!d || typeof d.dispatch !== "function") return;
-        try {
-            if (!enabled("customRPC") || customRPCHasRealActivity()) {
-                if (customRPCState.active) {
-                    customRPCState.active = false;
-                    d.dispatch({type:"LOCAL_ACTIVITY_UPDATE", socketId:"bettercord-rpc", pid:99123, activity:null});
-                }
-                return;
-            }
-            const appId = customRPCAppIdValue();
-            const name = (settings.customRPCName || "").trim() || "Bettercord";
-            const type = [0, 1, 2, 3, 5].includes(Number(settings.customRPCType)) ? Number(settings.customRPCType) : 0;
-            const activity = {application_id:appId, name, type, flags:0};
-            const details = customRPCExpandVars((settings.customRPCDetails || "").trim());
-            const state = customRPCExpandVars((settings.customRPCState || "").trim());
-            if (details) activity.details = details;
-            if (state) activity.state = state;
-            const tMode = settings.customRPCTimerMode || (settings.customRPCTimer ? "elapsed" : "off");
-            if (tMode === "elapsed") {
-                activity.timestamps = {start:customRPCState.startedAt || (customRPCState.startedAt = Date.now())};
-            } else if (tMode === "countdown") {
-                const mins = Math.max(1, Math.min(1440, Number(settings.customRPCCountdownMins) || 30));
-                activity.timestamps = {end:(customRPCState.startedAt || (customRPCState.startedAt = Date.now())) + mins * 60000};
-            }
-            if (type === 1) {
-                const streamUrl = (settings.customRPCStreamUrl || "").trim();
-                activity.url = /^https?:\/\/(?:www\.)?(?:twitch\.tv|youtube\.com)\//i.test(streamUrl) ? streamUrl : "https://twitch.tv/discord";
-            }
-            const largeImg = customRPCResolveAsset(appId, settings.customRPCLargeImg);
-            const smallImg = customRPCResolveAsset(appId, settings.customRPCSmallImg);
-            const largeText = (settings.customRPCLargeText || "").trim();
-            const smallText = (settings.customRPCSmallText || "").trim();
-            if (largeImg || smallImg || largeText || smallText) {
-                const assets = {};
-                if (largeImg) assets.large_image = largeImg;
-                if (largeText) assets.large_text = largeText;
-                if (smallImg) assets.small_image = smallImg;
-                if (smallText) assets.small_text = smallText;
-                activity.assets = assets;
-            }
-            const buttons = [], buttonUrls = [];
-            const b1L = (settings.customRPCBtn1Label || "").trim(), b1U = (settings.customRPCBtn1Url || "").trim();
-            const b2L = (settings.customRPCBtn2Label || "").trim(), b2U = (settings.customRPCBtn2Url || "").trim();
-            if (b1L && /^https?:\/\//i.test(b1U)) { buttons.push(b1L.slice(0, 32)); buttonUrls.push(b1U); }
-            if (b2L && /^https?:\/\//i.test(b2U)) { buttons.push(b2L.slice(0, 32)); buttonUrls.push(b2U); }
-            if (buttons.length) {
-                activity.buttons = buttons;
-                activity.metadata = {button_urls:buttonUrls};
-            }
-            const pCur = Math.floor(Number(settings.customRPCPartyCur) || 0);
-            const pMax = Math.floor(Number(settings.customRPCPartyMax) || 0);
-            if (pCur > 0 && pMax >= pCur) activity.party = {id:"bettercord-party", size:[pCur, pMax]};
-            customRPCState.active = true;
-            d.dispatch({type:"LOCAL_ACTIVITY_UPDATE", socketId:"bettercord-rpc", pid:99123, activity});
-            patchHit("customRPC");
-        } catch (e) { dlog("W", "customRPC", e); }
+    function crpcSoon() { if (crpcTimer) clearTimeout(crpcTimer); crpcTimer = setTimeout(() => { crpcTimer = null; crpcApply(); }, 300); }
+    function crpcBoot(tries) { later(() => { if (!crpcApply()) { if (tries < 6) crpcBoot(tries + 1); } else crpcTick(); }, 3000); }
+    let crpcTicking = false;
+    function crpcTick() {
+        if (crpcTicking) return;
+        crpcTicking = true;
+        const loop = () => later(() => { if (enabled("customRpc") && crpcList().some(p => p.on && crpcHasVars(p))) crpcApply(); loop(); }, 61000 - Date.now() % 60000);
+        loop();
     }
-    function customRPCInit(d) {
-        if (!d || typeof d.subscribe !== "function") return;
-        customRPCState.disp = d;
-        if (customRPCState.subscribed) return;
-        customRPCState.subscribed = true;
-        const reapply = () => { if (enabled("customRPC")) customRPCQueue(1500); };
-        try {
-            d.subscribe("CONNECTION_OPEN", reapply);
-            d.subscribe("CONNECTION_RESUMED", reapply);
-            d.subscribe("PRESENCE_UPDATES", () => { if (enabled("customRPC") && settings.customRPCYieldReal) customRPCQueue(250); });
-            if (enabled("customRPC")) customRPCQueue(1500);
-        } catch (e) { dlog("W", "customRPC", e); }
+    function crpcCheck() {
+        const names = list => Array.isArray(list) ? list.map(item => item && (item.name || "?") + (item.application_id ? "" : " (no app)")).join(", ") || "-" : "?";
+        let local, own, hidden;
+        try { const store = inspectedExport(7317, "default"); local = store && typeof store.getActivities === "function" ? store.getActivities() : null; } catch (_) { void _; }
+        try { const store = inspectedExport(7316, "default"); own = store && typeof store.getActivities === "function" ? store.getActivities() : null; hidden = store && typeof store.getHiddenActivities === "function" ? store.getHiddenActivities() : null; } catch (_) { void _; }
+        const sentNow = enabled("customRpc") ? crpcList().filter(p => p.on).length : 0;
+        showProblem("Custom RPC check", tr("RPCs turned on") + ": " + sentNow + "\n" + tr("Sent to Discord") + ": " + crpcLast.size + "\n" +
+            tr("Held by Discord") + ": " + (Array.isArray(local) ? local.length : "?") + " (" + names(local) + ")\n" +
+            tr("In your presence") + ": " + (Array.isArray(own) ? own.length : "?") + " (" + names(own) + ")\n" +
+            tr("Hidden by Discord") + ": " + (Array.isArray(hidden) ? hidden.length : "?") + " (" + names(hidden) + ")");
     }
-    function CustomRPCSettings() {
-        useSettings("customRPC");
-        useLanguage();
-        const [nameDraft, setNameDraft] = React.useState(settings.customRPCName || "Bettercord");
-        const [detailsDraft, setDetailsDraft] = React.useState(settings.customRPCDetails || "");
-        const [stateDraft, setStateDraft] = React.useState(settings.customRPCState || "");
-        const [largeImgDraft, setLargeImgDraft] = React.useState(settings.customRPCLargeImg || "");
-        const [largeTxtDraft, setLargeTxtDraft] = React.useState(settings.customRPCLargeText || "");
-        const [smallImgDraft, setSmallImgDraft] = React.useState(settings.customRPCSmallImg || "");
-        const [smallTxtDraft, setSmallTxtDraft] = React.useState(settings.customRPCSmallText || "");
-        const [b1LabelDraft, setB1LabelDraft] = React.useState(settings.customRPCBtn1Label || "");
-        const [b1UrlDraft, setB1UrlDraft] = React.useState(settings.customRPCBtn1Url || "");
-        const [b2LabelDraft, setB2LabelDraft] = React.useState(settings.customRPCBtn2Label || "");
-        const [b2UrlDraft, setB2UrlDraft] = React.useState(settings.customRPCBtn2Url || "");
-        const [partyCurDraft, setPartyCurDraft] = React.useState(String(settings.customRPCPartyCur || ""));
-        const [partyMaxDraft, setPartyMaxDraft] = React.useState(String(settings.customRPCPartyMax || ""));
-        const [streamUrlDraft, setStreamUrlDraft] = React.useState(settings.customRPCStreamUrl || "");
-        const [appIdDraft, setAppIdDraft] = React.useState(settings.customRPCAppId || "");
-        const [countdownDraft, setCountdownDraft] = React.useState(String(settings.customRPCCountdownMins || 30));
-        const [, bump] = React.useState(0);
+    const CRPC_SHEET = "BettercordCustomRpc";
+    function crpcOpen(id) {
         const ui = reviewUI();
+        if (!enabled("customRpc") || !React || !RN || typeof ui.showSheet !== "function") return;
+        try { ui.showSheet({key:CRPC_SHEET, content:el(CustomRpcSheet, {id}), stackingBehavior:"stack"}); } catch (_) { void _; }
+    }
+    const CRPC_TEMPLATES = [
+        {label:"Playing a game", type:0, name:"My game", details:"Level 1", state:"In a match", ts:"since"},
+        {label:"Listening to music", type:2, name:"Music", details:"Song title", state:"by Artist", ts:"since"},
+        {label:"Watching a show", type:3, name:"My show", details:"Show name", state:"Episode 1", ts:"since"},
+        {label:"Clock", type:0, name:"My clock", details:"{time}", state:"{day}, {date}", ts:"off"},
+        {label:"Competing", type:5, name:"Tournament", details:"Round 1", state:"Good luck!", ts:"since"}];
+    function crpcFromTemplate(t) {
+        const item = Object.assign(crpcNew(), {type:t.type, name:t.name, details:t.details, state:t.state, ts:t.ts, on:false});
+        const list = crpcList().slice();
+        if (list.length >= CRPC_MAX) { reviewToast(reviewUI(), "You can have up to 5 RPCs.", bcIcon(7629, "CircleXIcon")); return; }
+        list.push(item);
+        if (crpcSave(list)) crpcOpen(item.id);
+    }
+    function crpcImport() {
+        const ui = reviewUI(), clip = ui.clipboard || RN && RN.Clipboard;
+        if (!clip || typeof clip.getString !== "function") return;
+        Promise.resolve().then(() => clip.getString()).then(text => {
+            const parsed = typeof text === "string" ? crpcText(text.trim()) : undefined, add = parsed ? JSON.parse(parsed) : [];
+            if (!add.length) { showProblem("Couldn't import", tr("Your clipboard has no RPCs. Copy some first.")); return; }
+            const list = crpcList().slice(), ids = new Set(list.map(item => item.id));
+            add.forEach(item => { if (list.length >= CRPC_MAX) return; while (ids.has(item.id)) item.id = Math.random().toString(36).slice(2, 8); ids.add(item.id); item.on = false; list.push(item); });
+            crpcSave(list);
+            reviewToast(ui, "RPCs imported", bcIcon(7930, "CircleCheckIcon"));
+        }).catch(() => showProblem("Couldn't import", tr("Your clipboard has no RPCs. Copy some first.")));
+    }
+    function crpcExport() {
+        const ui = reviewUI(), clip = ui.clipboard || RN && RN.Clipboard;
+        try { clip.setString(JSON.stringify(crpcList())); } catch (_) { return; }
+        reviewToast(ui, "RPCs copied", bcIcon(7930, "CircleCheckIcon"));
+    }
+    function crpcLabel(p) { return p.name || tr("Untitled RPC"); }
+    function crpcField(ui, key, val, onVal, placeholder, maxLen) {
+        return ui.TextInput ? el(ui.TextInput, {key, value:val, onChange:t => onVal(String(t || "")), placeholder, maxLength:maxLen || CRPC_TEXT}) :
+            RN.TextInput ? el(RN.TextInput, {key, value:val, onChangeText:onVal, placeholder, maxLength:maxLen || CRPC_TEXT, style:{fontSize:14, padding:10}}) : null;
+    }
+    function CustomRpcSheet(props) {
+        useSettings("customRpc");
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow;
+        const old = props && props.id ? crpcList().find(item => item.id === props.id) || null : null;
+        const [rpc, setRpc] = React.useState(() => old ? Object.assign({}, old) : crpcNew());
         if (!React || !RN) return null;
-        const on = enabled("customRPC"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
-        const vis = customRPCVisibility();
-        const profiles = customRPCParseProfiles();
-        const previewTitle = customRPCTypeTitle(Number(settings.customRPCType)) + " " + ((settings.customRPCName || "").trim() || "Bettercord");
-        const partyText = settings.customRPCPartyCur > 0 && settings.customRPCPartyMax >= settings.customRPCPartyCur ?
-            " (" + settings.customRPCPartyCur + " of " + settings.customRPCPartyMax + ")" : "";
-        const btnCount = (settings.customRPCBtn1Label && settings.customRPCBtn1Url ? 1 : 0) + (settings.customRPCBtn2Label && settings.customRPCBtn2Url ? 1 : 0);
-        const previewLines = [settings.customRPCDetails, (settings.customRPCState || "") + partyText, btnCount ? pl(btnCount, "{n} button", "{n} buttons") : ""]
-            .filter(x => x && x.trim()).join(" \u00b7 ") || tr("Rich Presence Studio ready");
-        const saveFields = () => {
-            const cleanName = nameDraft.trim() || "Bettercord";
-            setNameDraft(cleanName);
-            setSetting("customRPCName", cleanName);
-            setSetting("customRPCDetails", detailsDraft.trim());
-            setSetting("customRPCState", stateDraft.trim());
-            setSetting("customRPCLargeImg", largeImgDraft.trim());
-            setSetting("customRPCLargeText", largeTxtDraft.trim());
-            setSetting("customRPCSmallImg", smallImgDraft.trim());
-            setSetting("customRPCSmallText", smallTxtDraft.trim());
-            setSetting("customRPCBtn1Label", b1LabelDraft.trim());
-            setSetting("customRPCBtn1Url", b1UrlDraft.trim());
-            setSetting("customRPCBtn2Label", b2LabelDraft.trim());
-            setSetting("customRPCBtn2Url", b2UrlDraft.trim());
-            setSetting("customRPCPartyCur", Math.max(0, parseInt(partyCurDraft, 10) || 0));
-            setSetting("customRPCPartyMax", Math.max(0, parseInt(partyMaxDraft, 10) || 0));
-            setSetting("customRPCStreamUrl", streamUrlDraft.trim());
-            setSetting("customRPCAppId", appIdDraft.trim());
-            setSetting("customRPCCountdownMins", Math.max(1, parseInt(countdownDraft, 10) || 30));
-            haptic("IMPACT_LIGHT");
-            reviewToast(reviewUI(), "Rich Presence updated", bcIcon(7930, "CircleCheckIcon"));
+        const close = () => hideReviewSheet(ui, CRPC_SHEET), set = patch => setRpc(Object.assign({}, rpc, patch));
+        const badImage = v => /https?:\/\/(cdn|media)\.discordapp\.(com|net)\//i.test(v || "") || /https?:\/\/(www\.)?imgur\.com\//i.test(v || "");
+        const wrongTime = (rpc.ts === "elapsed" || rpc.ts === "remaining") && !!rpc.tsText && !crpcDuration(rpc.tsText);
+        const save = () => {
+            if (wrongTime) return;
+            haptic("SELECTION");
+            const next = JSON.parse(crpcText(JSON.stringify([rpc])) || "[]")[0];
+            if (!next) return;
+            const dur = crpcDuration(rpc.tsText);
+            if ((rpc.ts === "elapsed" || rpc.ts === "remaining") && dur && (!old || old.tsText !== rpc.tsText || old.ts !== rpc.ts)) next.anchor = rpc.ts === "elapsed" ? Date.now() - dur : Date.now() + dur;
+            if (old && !old.on && next.on) next.started = Date.now();
+            const list = crpcList().slice(), at = list.findIndex(item => item.id === next.id);
+            if (at >= 0) list[at] = next; else if (list.length >= CRPC_MAX) { reviewToast(ui, "You can have up to 5 RPCs.", bcIcon(7629, "CircleXIcon")); return; } else list.push(next);
+            reviewToast(ui, crpcSave(list) ? "RPC saved" : "Couldn't save the RPC", bcIcon(7930, "CircleCheckIcon"));
+            close();
         };
-        const saveProfile = () => {
-            const cleanName = nameDraft.trim() || "Bettercord";
-            const next = profiles.filter(p => p.label !== cleanName).slice(0, 11);
-            next.unshift({
-                label:cleanName, type:Number(settings.customRPCType) || 0, name:cleanName,
-                details:detailsDraft.trim(), state:stateDraft.trim(),
-                largeImg:largeImgDraft.trim(), largeText:largeTxtDraft.trim(),
-                smallImg:smallImgDraft.trim(), smallText:smallTxtDraft.trim(),
-                btn1Label:b1LabelDraft.trim(), btn1Url:b1UrlDraft.trim(),
-                btn2Label:b2LabelDraft.trim(), btn2Url:b2UrlDraft.trim(),
-                partyCur:Math.max(0, parseInt(partyCurDraft, 10) || 0),
-                partyMax:Math.max(0, parseInt(partyMaxDraft, 10) || 0),
-                streamUrl:streamUrlDraft.trim(), appId:appIdDraft.trim(),
-                timerMode:settings.customRPCTimerMode || "elapsed",
-                countdownMins:Math.max(1, parseInt(countdownDraft, 10) || 30)
-            });
-            setSetting("customRPCProfiles", JSON.stringify(next));
-            haptic("IMPACT_LIGHT");
-            reviewToast(reviewUI(), "Profile saved", bcIcon(7930, "CircleCheckIcon"));
+        const remove = () => { haptic("IMPACT_LIGHT"); crpcSave(crpcList().filter(item => item.id !== rpc.id)); close(); };
+        const duplicate = () => {
+            const list = crpcList().slice();
+            if (!old || list.length >= CRPC_MAX) { reviewToast(ui, "You can have up to 5 RPCs.", bcIcon(7629, "CircleXIcon")); return; }
+            haptic("SELECTION"); list.push(Object.assign({}, old, {id:Math.random().toString(36).slice(2, 8), on:false}));
+            crpcSave(list); reviewToast(ui, "RPC duplicated", bcIcon(7930, "CircleCheckIcon")); close();
         };
-        const loadProfile = p => () => {
-            setNameDraft(p.name || p.label); setDetailsDraft(p.details || ""); setStateDraft(p.state || "");
-            setLargeImgDraft(p.largeImg || ""); setLargeTxtDraft(p.largeText || "");
-            setSmallImgDraft(p.smallImg || ""); setSmallTxtDraft(p.smallText || "");
-            setB1LabelDraft(p.btn1Label || ""); setB1UrlDraft(p.btn1Url || "");
-            setB2LabelDraft(p.btn2Label || ""); setB2UrlDraft(p.btn2Url || "");
-            setPartyCurDraft(p.partyCur ? String(p.partyCur) : ""); setPartyMaxDraft(p.partyMax ? String(p.partyMax) : "");
-            setStreamUrlDraft(p.streamUrl || ""); setAppIdDraft(p.appId || "");
-            setCountdownDraft(String(p.countdownMins || 30));
-            setSetting("customRPCType", p.type || 0);
-            setSetting("customRPCName", p.name || p.label);
-            setSetting("customRPCDetails", p.details || "");
-            setSetting("customRPCState", p.state || "");
-            setSetting("customRPCLargeImg", p.largeImg || "");
-            setSetting("customRPCLargeText", p.largeText || "");
-            setSetting("customRPCSmallImg", p.smallImg || "");
-            setSetting("customRPCSmallText", p.smallText || "");
-            setSetting("customRPCBtn1Label", p.btn1Label || "");
-            setSetting("customRPCBtn1Url", p.btn1Url || "");
-            setSetting("customRPCBtn2Label", p.btn2Label || "");
-            setSetting("customRPCBtn2Url", p.btn2Url || "");
-            setSetting("customRPCPartyCur", p.partyCur || 0);
-            setSetting("customRPCPartyMax", p.partyMax || 0);
-            setSetting("customRPCStreamUrl", p.streamUrl || "");
-            setSetting("customRPCAppId", p.appId || "");
-            setSetting("customRPCTimerMode", p.timerMode || "elapsed");
-            setSetting("customRPCCountdownMins", p.countdownMins || 30);
-            customRPCState.startedAt = Date.now();
-            if (!settings.customRPC) setSetting("customRPC", true);
-            else customRPCQueue(0);
-            haptic("IMPACT_LIGHT");
-            reviewToast(reviewUI(), "Profile loaded", bcIcon(7930, "CircleCheckIcon"));
+        const pasteImg = slot => {
+            const clip = ui.clipboard || RN && RN.Clipboard;
+            if (!clip || typeof clip.getString !== "function") return;
+            Promise.resolve(clip.getString()).then(txt => {
+                const url = String(txt || "").trim();
+                if (!url) { reviewToast(ui, "Clipboard is empty", bcIcon(8160, "WarningIcon")); return; }
+                set({[slot]:url});
+                reviewToast(ui, "Image URL pasted", bcIcon(7930, "CircleCheckIcon"));
+            }).catch(() => {});
         };
-        const deleteProfile = label => () => {
-            const next = profiles.filter(p => p.label !== label);
-            setSetting("customRPCProfiles", JSON.stringify(next));
-            haptic("IMPACT_LIGHT");
-            reviewToast(reviewUI(), "Profile removed", bcIcon(6030, "TrashIcon"));
+        const header = ui.Header ? el(ui.Header, {title:tr(old ? "Edit RPC" : "New RPC"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        const field = (key, placeholder, max) => crpcField(ui, key, String(rpc[key] == null ? "" : rpc[key]), value => set({[key]:value}), tr(placeholder), max || CRPC_TEXT);
+        const rpcBlock = (key, title, ...fields) => el(RN.View, {key, style:{gap:8}}, groupTitle(key + "T", title), el(RN.View, {style:{paddingHorizontal:4, gap:8}}, ...fields));
+        const move = step => {
+            const list = crpcList().slice(), at = list.findIndex(item => item.id === rpc.id), to = at + step;
+            if (at < 0 || to < 0 || to >= list.length) return;
+            list.splice(to, 0, list.splice(at, 1)[0]); haptic("SELECTION");
+            reviewToast(ui, crpcSave(list) ? "RPC moved" : "Couldn't save the RPC", bcIcon(7930, "CircleCheckIcon"));
         };
-        const applyPreset = p => () => {
-            setNameDraft(p[3]); setDetailsDraft(p[4]); setStateDraft(p[5]);
-            setSetting("customRPCType", p[2]);
-            setSetting("customRPCName", p[3]);
-            setSetting("customRPCDetails", p[4]);
-            setSetting("customRPCState", p[5]);
-            customRPCState.startedAt = Date.now();
-            if (!settings.customRPC) setSetting("customRPC", true);
-            else customRPCQueue(0);
-            haptic("IMPACT_LIGHT");
-            reviewToast(reviewUI(), "Preset applied", bcIcon(7930, "CircleCheckIcon"));
-        };
-        const fixVisibility = (kind) => () => {
-            try {
-                if (kind === "game" && vis.us && vis.us.ShowCurrentGame && typeof vis.us.ShowCurrentGame.updateSetting === "function") {
-                    vis.us.ShowCurrentGame.updateSetting(true);
-                } else if (kind === "status" && vis.us && vis.us.StatusSetting && typeof vis.us.StatusSetting.updateSetting === "function") {
-                    vis.us.StatusSetting.updateSetting("online");
-                }
-                later(() => { customRPCApply(); bump(n => n + 1); }, 150);
-                haptic("IMPACT_LIGHT");
-                reviewToast(reviewUI(), "Discord visibility updated", bcIcon(7930, "CircleCheckIcon"));
-            } catch (e) { dlog("W", "customRPC", e); }
-        };
-        const renderInput = (key, val, onVal, placeholder, maxLen) => ui.TextInput ?
-            el(ui.TextInput, {key, value:val, onChange:t => onVal(String(t || "")), placeholder, maxLength:maxLen || 128}) :
-            RN.TextInput ? el(RN.TextInput, {key, value:val, onChangeText:onVal, placeholder, maxLength:maxLen || 128, style:{fontSize:14, padding:10}}) : null;
-        return settingsBody(ui, [
-            on ? null : offCard("status", bcIcon(7438, "GameControllerIcon"), "customRPC"),
-            !vis.showGame ? el(Group, {key:"vis-game", title:tr("Visibility warning")},
-                statusCard("vis-warn-g", "Discord's \"Share your detected activities\" setting is OFF. Others won't see Rich Presence until it's enabled.", {title:tr("Activity sharing is disabled"), IconComponent:bcIcon(8160, "WarningIcon")}),
-                actionRow(ui, "fix-vis-g", "Enable Discord Activity Sharing", "Turns on ShowCurrentGame in Discord settings right now.", fixVisibility("game"), false)) : null,
-            vis.invisible ? el(Group, {key:"vis-inv", title:tr("Visibility warning")},
-                statusCard("vis-warn-s", "Your Discord status is Invisible. Discord hides all Rich Presence while Invisible.", {title:tr("Status is set to Invisible"), IconComponent:bcIcon(8160, "WarningIcon")}),
-                actionRow(ui, "fix-vis-s", "Switch status to Online", "Sets your presence to Online so Rich Presence is visible.", fixVisibility("status"), false)) : null,
-            statusCard("preview", previewLines, {title:previewTitle, IconComponent:bcIcon(7438, "GameControllerIcon"), accent:on}),
-            profiles.length ? el(Group, {key:"saved", title:tr("Saved profiles ({n})", {n:profiles.length})},
-                Row ? profiles.map(p => el(Row, {key:"sp:" + p.label, label:p.label, subLabel:customRPCTypeTitle(p.type) + " \u00b7 " + (p.details || p.state || tr("Tap to apply")),
-                    icon:rowIcon(7438, "GameControllerIcon"), onPress:loadProfile(p),
-                    trailing:el(RN.Pressable || RN.TouchableOpacity || RN.View, {onPress:deleteProfile(p.label), style:{padding:6}}, el(bcIcon(6030, "TrashIcon"), {size:"sm"}))})) : null) : null,
-            el(Group, {key:"presets", title:tr("Quick presets")},
-                Row ? CUSTOM_RPC_PRESETS.map(p => el(Row, {key:"p:" + p[0], label:customRPCPresetTitle(p[0]), subLabel:p[3] + " \u2014 " + p[4], onPress:applyPreset(p)})) : null),
-            radioGroup(ui, "type", "Activity type", "customRPCType", on, [
-                [0, "Playing", "Shows \"Playing <App name>\" on your profile."],
-                [1, "Streaming", "Shows a purple \"Streaming <App name>\" status."],
-                [2, "Listening", "Shows \"Listening to <App name>\" on your profile."],
-                [3, "Watching", "Shows \"Watching <App name>\" on your profile."],
-                [5, "Competing", "Shows \"Competing in <App name>\" on your profile."]
-            ]),
-            el(Group, {key:"fields", title:tr("Core details")},
-                (ui.TextInput || RN.TextInput) ? el(RN.View, {key:"inputs", style:{paddingHorizontal:14, paddingVertical:10, gap:8}},
-                    renderInput("rpc-name", nameDraft, setNameDraft, tr("App name (e.g. Bettercord)")),
-                    renderInput("rpc-details", detailsDraft, setDetailsDraft, tr("Details line (optional)")),
-                    renderInput("rpc-state", stateDraft, setStateDraft, tr("State line (optional)")),
-                    Number(settings.customRPCType) === 1 ? renderInput("rpc-stream", streamUrlDraft, setStreamUrlDraft, tr("Twitch or YouTube URL (optional)"), 512) : null) : null),
+        const now = Date.now(), line = crpcVars([rpc.details, rpc.state].filter(Boolean).join(" · "), now);
+        const timerText = rpc.ts === "off" ? "" : tr(CRPC_TS_LABEL[rpc.ts] || "Since turned on");
+        const badApp = !!rpc.appId && !/^\d{17,20}$/.test(rpc.appId);
+        const badButton = (!!rpc.b1l !== !!rpc.b1u) || (!!rpc.b2l !== !!rpc.b2u) || (!!rpc.b1u && !crpcWebUrl(rpc.b1u)) || (!!rpc.b2u && !crpcWebUrl(rpc.b2u));
+        const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:14}},
+            Row ? el(Group, {key:"preview", title:tr("Preview")}, el(Row, {key:"previewRow", label:tr(CRPC_TYPE_LABEL[rpc.type] || "Playing") + " " + (crpcVars(rpc.name, now) || "Custom RPC"), subLabel:[line, timerText].filter(Boolean).join("\n") || undefined, icon:rowIcon(7438, "GameControllerIcon")})) : null,
+            Switch ? el(Group, {key:"on"}, el(Switch, {key:"onRow", label:tr("RPC is on"), value:!!rpc.on, onValueChange:value => set({on:!!value})})) : null,
+            Row ? el(Group, {key:"type"}, el(Row, {key:"typeRow", label:tr("Type"), subLabel:tr(CRPC_TYPE_LABEL[rpc.type] || "Playing"), onPress:() => { haptic("SELECTION"); set({type:CRPC_TYPES[(CRPC_TYPES.indexOf(rpc.type) + 1) % CRPC_TYPES.length]}); }})) : null,
+            rpcBlock("main", "Text", field("name", "Name (what you are playing)"), field("details", "Details"), field("detailsUrl", "Details link (optional)", CRPC_URL), field("state", "State"), field("stateUrl", "State link (optional)", CRPC_URL),
+                footnote("varNote", "Use {time}, {time12}, {date} or {day} to show a live clock. It refreshes every minute."),
+                footnote("uniNote", "Fancy letters (𝖑𝖎𝖐𝖊 𝖙𝖍𝖎𝖘) can stop the activity from showing. Use normal letters.")),
+            rpc.type === 1 ? rpcBlock("stream", "Stream link", field("stream", "Twitch or YouTube link", CRPC_URL), footnote("streamNote", "Discord shows Streaming only for Twitch and YouTube links.")) : null,
+            rpcBlock("app", "Application ID", field("appId", "Application ID (17 to 20 digits)", 20), badApp ? footnote("appBad", "The application ID must be 17 to 20 digits. It is ignored until it is.") : null,
+                footnote("appNote", "Needed for images from links and for buttons. Create an application at discord.com/developers and copy its ID.")),
             el(Group, {key:"images", title:tr("Images (Gallery picker, https:// URL, or mp: key)")},
                 Row ? el(Row, {key:"rpc-pick-l", label:tr("Pick Large image from device"),
                     subLabel:tr("Choose any PNG, JPG, WebP, or GIF from your gallery."), icon:rowIcon(8085, "ImageIcon"),
-                    onPress:() => customRPCPickImage("large", url => {
-                        setLargeImgDraft(url);
-                        setSetting("customRPCLargeImg", url);
-                        if (!enabled("customRPC")) setSetting("customRPC", true);
-                        else customRPCQueue(50);
-                    })}) : null,
+                    onPress:() => crpcPickImage("large", url => set({large:url}))}) : null,
                 Row ? el(Row, {key:"rpc-pick-s", label:tr("Pick Small image from device"),
                     subLabel:tr("Optional corner badge image from your gallery."), icon:rowIcon(8085, "ImageIcon"),
-                    onPress:() => customRPCPickImage("small", url => {
-                        setSmallImgDraft(url);
-                        setSetting("customRPCSmallImg", url);
-                        if (!enabled("customRPC")) setSetting("customRPC", true);
-                        else customRPCQueue(50);
-                    })}) : null,
+                    onPress:() => crpcPickImage("small", url => set({small:url}))}) : null,
                 Row ? el(Row, {key:"rpc-paste-l", label:tr("Paste Large image URL from clipboard"),
                     subLabel:tr("Fills the Large image field from your clipboard."), icon:rowIcon(6023, "CopyIcon"),
-                    onPress:() => {
-                        const clip = ui.clipboard || RN && RN.Clipboard;
-                        if (!clip || typeof clip.getString !== "function") return;
-                        Promise.resolve(clip.getString()).then(txt => {
-                            const url = String(txt || "").trim();
-                            if (!url) { reviewToast(ui, "Clipboard is empty", bcIcon(8160, "WarningIcon")); return; }
-                            setLargeImgDraft(url);
-                            setSetting("customRPCLargeImg", url);
-                            if (!enabled("customRPC")) setSetting("customRPC", true);
-                            else customRPCQueue(50);
-                            reviewToast(ui, "Image URL pasted", bcIcon(7930, "CircleCheckIcon"));
-                        }).catch(() => {});
-                    }}) : null,
+                    onPress:() => pasteImg("large")}) : null,
+                Row ? el(Row, {key:"rpc-paste-s", label:tr("Paste Small image URL from clipboard"),
+                    subLabel:tr("Fills the Small image field from your clipboard."), icon:rowIcon(6023, "CopyIcon"),
+                    onPress:() => pasteImg("small")}) : null,
                 (ui.TextInput || RN.TextInput) ? el(RN.View, {key:"img-in", style:{paddingHorizontal:14, paddingVertical:10, gap:8}},
-                    renderInput("rpc-limg", largeImgDraft, setLargeImgDraft, tr("Large image URL (PNG/JPG/GIF)"), 512),
-                    renderInput("rpc-ltxt", largeTxtDraft, setLargeTxtDraft, tr("Large image hover text (optional)")),
-                    renderInput("rpc-simg", smallImgDraft, setSmallImgDraft, tr("Small badge image URL (optional)"), 512),
-                    renderInput("rpc-stxt", smallTxtDraft, setSmallTxtDraft, tr("Small badge hover text (optional)")),
-                    (() => {
-                        const appId = customRPCAppIdValue(), lVal = (settings.customRPCLargeImg || "").trim();
-                        if (!lVal) return null;
-                        if (/^(?:file|content):\/\//i.test(lVal)) return el(RN.Text, {style:{fontSize:12, color:"#f23f43"}},
-                            tr("Local file paths can't be sent to Discord. Use Pick image from device or a public https:// URL."));
-                        if (!/^https?:\/\//i.test(lVal)) return null;
-                        const k = appId + "|" + lVal;
-                        const st = customRPCResolveAsset(appId, lVal) ? tr("Large image: Resolved") :
-                            customRPCState.inflight.has(k) ? tr("Large image: Resolving via Discord proxy\u2026") :
-                            customRPCState.errors.get(k) || tr("Large image: Tap Save & apply to resolve");
-                        return el(RN.Text, {style:{fontSize:12, color:"#949ba4"}}, st);
-                    })()) : null),
-            el(Group, {key:"buttons", title:tr("Clickable profile buttons (up to 2)")},
-                (ui.TextInput || RN.TextInput) ? el(RN.View, {key:"btn-in", style:{paddingHorizontal:14, paddingVertical:10, gap:8}},
-                    renderInput("rpc-b1l", b1LabelDraft, setB1LabelDraft, tr("Button 1 label (max 32 chars)"), 32),
-                    renderInput("rpc-b1u", b1UrlDraft, setB1UrlDraft, tr("Button 1 https:// link"), 512),
-                    renderInput("rpc-b2l", b2LabelDraft, setB2LabelDraft, tr("Button 2 label (optional)"), 32),
-                    renderInput("rpc-b2u", b2UrlDraft, setB2UrlDraft, tr("Button 2 https:// link (optional)"), 512)) : null),
-            el(Group, {key:"party", title:tr("Party size & custom Application ID")},
-                (ui.TextInput || RN.TextInput) ? el(RN.View, {key:"pty-in", style:{paddingHorizontal:14, paddingVertical:10, gap:8}},
-                    renderInput("rpc-pcur", partyCurDraft, setPartyCurDraft, tr("Party current size (e.g. 1, leave blank for none)"), 4),
-                    renderInput("rpc-pmax", partyMaxDraft, setPartyMaxDraft, tr("Party max size (e.g. 4)"), 4),
-                    renderInput("rpc-appid", appIdDraft, setAppIdDraft, tr("Custom Application ID Snowflake (optional)"), 24)) : null),
-            radioGroup(ui, "tmode", "Activity timer", "customRPCTimerMode", on, [
-                ["elapsed", "Elapsed time", "Counts up from 00:00 while active."],
-                ["countdown", "Countdown timer", "Counts down the minutes set below (shows time left)."],
-                ["off", "No timer", "Hides the timestamp line completely."]
-            ]),
-            settings.customRPCTimerMode === "countdown" && (ui.TextInput || RN.TextInput) ? el(Group, {key:"cd", title:tr("Countdown minutes")},
-                el(RN.View, {key:"cd-in", style:{paddingHorizontal:14, paddingVertical:10}},
-                    renderInput("rpc-cd", countdownDraft, setCountdownDraft, tr("Minutes (1-1440, e.g. 30)"), 4))) : null,
-            el(Group, {key:"opts", title:tr("Behavior")},
-                switchRow(ui.TableSwitchRow, "customRPCYieldReal", "Pause while playing or listening", "Automatically hides Custom RPC when Spotify or a real game activity is active.", rowIcon(10729, "HeadphonesIcon"))),
-            el(Group, {key:"act", title:tr("Apply & save")},
-                actionRow(ui, "save-rpc", "Save & apply presence", "Updates your live Discord profile activity immediately.", saveFields, false),
-                actionRow(ui, "save-prof", "Save current setup as profile", "Stores these fields under Saved profiles for 1-tap switching.", saveProfile, false),
-                actionRow(ui, "reset-timer", "Restart timer", "Resets elapsed/countdown timer from now and re-sends presence.", () => {
-                    customRPCState.startedAt = Date.now();
-                    customRPCApply();
-                    haptic("IMPACT_LIGHT");
-                    reviewToast(reviewUI(), "Rich Presence timer reset", bcIcon(7930, "CircleCheckIcon"));
-                }, !on)),
-            footnote("note", "Supports {time}, {date}, {guilds}, and {friends} placeholders in Details/State. External image URLs resolve via Discord's external-assets proxy.")
-        ].filter(Boolean));
+                    field("large", "Large image (link or asset name)", CRPC_URL),
+                    field("largeUrl", "Large image click link (optional)", CRPC_URL),
+                    field("small", "Small image (link or asset name)", CRPC_URL),
+                    field("smallUrl", "Small image click link (optional)", CRPC_URL)) : null),
+            footnote("imgNote", "The small image shows only on top of a large one."),
+            badImage(rpc.large) || badImage(rpc.small) ? footnote("imgBad", "Discord links and Imgur pages don't work. Upload the image to a host like Imgur and use the direct image link (i.imgur.com/...).") : null,
+            rpcBlock("buttons", "Buttons", field("b1l", "Button 1 label", 32), field("b1u", "Button 1 link", CRPC_URL), field("b2l", "Button 2 label", 32), field("b2u", "Button 2 link", CRPC_URL),
+                badButton ? footnote("btnBad", "Each button needs a label and a link that starts with https://. Buttons that don't are left out.") : null,
+                footnote("btnNote", "Buttons need an application ID. Other people can see them; you can't see yours.")),
+            Row ? el(Group, {key:"time", title:tr("Time")}, el(Row, {key:"tsRow", label:tr("Timer"), subLabel:tr(CRPC_TS_LABEL[rpc.ts] || "Since turned on"), onPress:() => { haptic("SELECTION"); set({ts:CRPC_TS[(CRPC_TS.indexOf(rpc.ts) + 1) % CRPC_TS.length]}); }})) : null,
+            rpc.ts === "elapsed" || rpc.ts === "remaining" ? el(RN.View, {key:"dur", style:{paddingHorizontal:4, gap:8}}, field("tsText", "Duration, like 1h 30m or 1:30", 20), wrongTime ? footnote("durBad", "That isn't a duration. Try 1h 30m, 90 or 1:30.") : null) : null,
+            rpcBlock("party", "Party", field("partySize", "Current size", 6), field("partyMax", "Maximum size", 6), footnote("partyNote", "Both numbers show \"(2 of 4)\" after the state.")),
+            Row ? el(Group, {key:"actions"}, el(Row, {key:"save", label:tr("Save"), icon:rowIcon(7930, "CircleCheckIcon"), disabled:wrongTime, onPress:save}),
+                old ? el(Row, {key:"up", label:tr("Move up"), icon:rowIcon(12356, "ArrowLargeUpIcon"), onPress:() => move(-1)}) : null,
+                old ? el(Row, {key:"down", label:tr("Move down"), onPress:() => move(1)}) : null,
+                old ? el(Row, {key:"duplicate", label:tr("Duplicate RPC"), icon:rowIcon(6023, "CopyIcon"), onPress:duplicate}) : null,
+                old ? el(Row, {key:"remove", label:tr("Delete RPC"), icon:rowIcon(6030, "TrashIcon"), variant:"danger", onPress:remove}) : null) : null);
+        return serverEditScroll(ui, header, content);
     }
-
+    function CustomRpcSettings() {
+        useSettings("customRpc");
+        useSettings("customRpcList");
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("customRpc"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow, list = crpcList();
+        const flip = (p, value) => { haptic("SELECTION"); crpcSave(crpcList().map(item => item.id === p.id ? Object.assign({}, item, {on:!!value, started:value && !item.on ? Date.now() : item.started}) : item)); };
+        const rows = list.map(p => el(Group, {key:p.id, title:crpcLabel(p)},
+            Switch ? el(Switch, {key:"on", label:tr(CRPC_TYPE_LABEL[p.type] || "Playing") + (p.details || p.state ? " · " + (p.details || p.state) : ""), icon:rowIcon(7438, "GameControllerIcon"), value:!!p.on, disabled:!on, onValueChange:value => flip(p, value)}) : null,
+            Row ? el(Row, {key:"edit", label:tr("Edit"), onPress:() => { haptic("SELECTION"); crpcOpen(p.id); }}) : null));
+        const shown = list.filter(p => p.on).length;
+        const onList = list.filter(p => p.on), clash = onList.some((p, i) => onList.some((q, j) => j > i && (p.appId && p.appId === q.appId || (p.name || "").toLowerCase() === (q.name || "").toLowerCase())));
+        return settingsBody(ui, [
+            !on ? offCard("status", bcIcon(7438, "GameControllerIcon"), "customRpc") : null,
+            rows.length ? el(RN.View, {key:"list", style:{gap:12}}, rows) : footnote("none", "No RPCs yet. Add one to start."),
+            Row ? el(Group, {key:"actions"}, el(Row, {key:"add", label:tr("Add RPC"), icon:rowIcon(10941, "PlusLargeIcon"), disabled:list.length >= CRPC_MAX, onPress:() => { haptic("SELECTION"); crpcOpen(null); }}),
+                el(Row, {key:"import", label:tr("Import from clipboard"), subLabel:tr("RPCs copied from here. They come in turned off."), icon:rowIcon(6023, "CopyIcon"), onPress:crpcImport}),
+                list.length ? el(Row, {key:"export", label:tr("Copy RPCs"), icon:rowIcon(6023, "CopyIcon"), onPress:crpcExport}) : null,
+                shown < list.length ? el(Row, {key:"allOn", label:tr("Turn all on"), icon:rowIcon(7930, "CircleCheckIcon"), disabled:!on, onPress:() => { haptic("SELECTION"); crpcSave(crpcList().map(item => Object.assign({}, item, {on:true, started:item.on ? item.started : Date.now()}))); }}) : null,
+                shown ? el(Row, {key:"check", label:tr("Check my RPCs"), subLabel:tr("Shows where they get lost, if some don't show."), icon:rowIcon(7930, "CircleCheckIcon"), onPress:() => { haptic("SELECTION"); crpcCheck(); }}) : null,
+                shown ? el(Row, {key:"off", label:tr("Turn all off"), icon:rowIcon(7629, "CircleXIcon"), onPress:() => { haptic("SELECTION"); crpcSave(crpcList().map(item => Object.assign({}, item, {on:false}))); }}) : null) : null,
+            Row && list.length < CRPC_MAX ? el(Group, {key:"templates", title:tr("Start from a template")}, CRPC_TEMPLATES.map(t => el(Row, {key:t.label, label:tr(t.label), icon:rowIcon(10941, "PlusLargeIcon"), disabled:!on, onPress:() => { haptic("SELECTION"); crpcFromTemplate(t); }}))) : null,
+            clash ? footnote("clash", "Two RPCs that are on share an application ID or a name. Discord may show them as one. Give each its own.") : null,
+            footnote("many", "Every RPC that is on shows at the same time, up to 5. Discord shows the first few on your profile."),
+            footnote("privacy", "Your activity is only shared if \"Display current activity\" is on in Discord's Activity Privacy settings.")]);
+    }
 
     // 47. Auto-Mute / Auto-Deafen on Voice Join (autoVoiceMute): #584 + #5883 + #2014 + #4855 + #4906.
     const autoVoiceMuteState = {subscribed:false, prevChannelId:null};
@@ -33222,7 +33092,7 @@
                 features.customWallpaper && Row ? el(Row, {key:"wp", label:tr("Custom Wallpapers"), subLabel:settings.customWallpaperUri ? tr("Active wallpaper") : tr("Upload device photo or URL with blur & tint"), icon:rowIcon(8085, "ImageIcon"), arrow:true, onPress:go("BETTERCORD_CUSTOMWALLPAPER")}) : null,
                 features.customAddons && Row ? el(Row, {key:"addons", label:tr("Custom & Local Add-ons"), subLabel:tr("Experimental (untested)") + " \u00b7 " + pl(customAddonsState.list.length, "{n} add-on", "{n} add-ons"), icon:rowIcon(19684, "PuzzlePieceIcon"), arrow:true, onPress:go("BETTERCORD_CUSTOMADDONS")}) : null,
                 features.quests && Row ? el(Row, {key:"qst", label:tr("Quest Studio"), subLabel:quest.running ? tr("Running: {name}", {name:quest.running.name}) : tr("Live Quest queue, priority & 1-tap reward claim"), icon:rowIcon(10562, "QuestsIcon"), arrow:true, onPress:go("BETTERCORD_QUESTS")}) : null,
-                features.customRPC && Row ? el(Row, {key:"rpc", label:tr("Rich Presence Studio"), subLabel:enabled("customRPC") ? customRPCTypeTitle(Number(settings.customRPCType)) + " " + ((settings.customRPCName || "").trim() || "Bettercord") : tr("Configure images, buttons, timers & saved profiles"), icon:rowIcon(7438, "GameControllerIcon"), arrow:true, onPress:go("BETTERCORD_CUSTOMRPC")}) : null),
+                features.customRpc && Row ? el(Row, {key:"rpc", label:tr("Custom RPC"), subLabel:enabled("customRpc") ? pl(crpcList().filter(p => p.on).length, "{n} active", "{n} active") : tr("Show your own activity on your profile, and run several at the same time."), icon:rowIcon(7438, "GameControllerIcon"), arrow:true, onPress:go("BETTERCORD_CUSTOMRPC")}) : null),
             el(Group, {key:"data", title:tr("Shortcuts & Logs")},
                 features.privacyQuickPanel && Row ? el(Row, {key:"priv", label:tr("Quick Privacy Controls"), subLabel:tr("Online/Invisible, Activity Sharing, Hide Typing & Stealth"), icon:rowIcon(11224, "ShieldIcon"), arrow:true, onPress:go("BETTERCORD_PRIVACYPANEL")}) : null,
                 features.messageReminders && Row ? el(Row, {key:"rem", label:tr("Message Reminders"), subLabel:pl(messageRemindersParse().length, "{n} reminder", "{n} reminders"), icon:rowIcon(10996, "BellIcon"), arrow:true, onPress:go("BETTERCORD_MESSAGEREMINDERS")}) : null,
@@ -33406,7 +33276,7 @@
         performanceBoost:[[1257, "setCurrentImpression"], [6328, "trackImpression"], [6880, "default"], [6881, "surveyFetch"], [6782, "shouldAnimateSticker"]],
         callTimer:[[16106, "default"], [6061, "default"], [572, "default"]],
         startupTimings:[[10, "default"]],
-        customRPC:[[572, "default"], [5131, "ShowCurrentGame"], [7313, "getAssetIds"]],
+        customRpc:[[572, "default"], [7313, "getAssetIds"], [7316, "default"], [7317, "default"]],
         autoVoiceMute:[[572, "default"], [6215, "default"], [2133, "default"], [5155, "default"], [5209, "default"]],
         voiceLogger:[[572, "default"], [5971, "default"], [5209, "default"], [1388, "default"]],
         forceKrisp:[[16569, "default"]],
@@ -35744,6 +35614,7 @@
                 return (features.quests || features.badges || features.userNotif || features.removedAlerts) ? hookGatewaySocket(exports) : exports;
             case 16154: return (features.quests || features.badges || features.userNotif || features.removedAlerts) ? hookPauseGateway(exports) : exports;
             case 7316: if (features.dndBanners && exports && exports.default) dndBanners.presence = exports.default; return features.badges ? hookSelfPresenceStore(exports) : exports;
+            case 7317: if (features.customRpc) crpcBoot(0); return exports;
             case 11299: return features.cloneExpressions ? hookComponent(exports, cloneEmojiSheet) : exports;
             case 11375: return features.cloneExpressions ? hookComponent(exports, cloneStickerSheet) : exports;
             case 11018: return (features.dndBanners || features.quietHours) ? hookExport(exports, "shouldNotify", dndShouldNotify) : exports;
@@ -36253,7 +36124,6 @@
                     initFlux(features.voiceOptions, voiceOptionsInit);
                     initFlux(features.keywordAlerts, keywordAlertsInit);
                     initFlux(features.callTimer, callTimerInit);
-                    initFlux(features.customRPC, customRPCInit);
                     initFlux(features.autoVoiceMute, autoVoiceMuteInit);
                     initFlux(features.voiceLogger, voiceLoggerInit);
                     initFlux(features.keepScreenAwake, keepScreenAwakeInit);
