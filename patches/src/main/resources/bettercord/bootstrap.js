@@ -25383,7 +25383,7 @@
     function crpcActivity(p, now) {
         const raw = p;
         p = Object.assign({}, raw, {name:crpcVars(raw.name, now), details:crpcVars(raw.details, now), state:crpcVars(raw.state, now)});
-        const appId = p.appId || null, a = {name:p.name || "Custom RPC", type:p.type, flags:1, created_at:p.started || now, application_id:appId || crpcFakeApp(p.id)};
+        const appId = p.appId || null, a = {id:"bettercord-rpc-" + p.id, name:p.name || "Custom RPC", type:p.type, flags:1, created_at:p.started || now, application_id:appId || crpcFakeApp(p.id)};
         if (p.details) a.details = p.details;
         if (p.state) a.state = p.state;
         if (crpcWebUrl(p.detailsUrl)) a.details_url = p.detailsUrl;
