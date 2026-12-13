@@ -25251,7 +25251,7 @@
                         const path = Array.isArray(arr) && arr[0] && arr[0].external_asset_path;
                         if (typeof path === "string" && path) finish(path);
                         else { crpcInflight.delete(key); crpcErrors.set(key, "No asset path returned"); notify("customRpc"); }
-                    }, () => { crpcInflight.delete(key); crpcErrors.set(key, "External asset proxy failed"); notify("customRpc"); });
+                    }, err => { crpcInflight.delete(key); crpcErrors.set(key, "External asset proxy failed"); dlog("W", "customRpc.asset", err); notify("customRpc"); });
                 } catch (_) { crpcInflight.delete(key); }
             };
             try {
@@ -25515,6 +25515,12 @@
         }, []);
         if (!React || !RN) return null;
         const close = () => hideReviewSheet(ui, CRPC_SHEET), set = patch => setRpc(prev => Object.assign({}, prev, patch));
+        const imgProblem = v => {
+            const url = String(v || "").trim();
+            if (!/^https?:\/\//i.test(url)) return "";
+            const err = crpcErrors.get((rpc.appId || CRPC_ASSET_APP) + "|" + url);
+            return err === "No asset path returned" ? "nopath" : err ? "refused" : "";
+        };
         const badImage = v => /https?:\/\/(cdn|media)\.discordapp\.(com|net)\//i.test(v || "") || /https?:\/\/(www\.)?imgur\.com\//i.test(v || "");
         const wrongTime = (rpc.ts === "elapsed" || rpc.ts === "remaining") && !!rpc.tsText && !crpcDuration(rpc.tsText);
         const save = () => {
@@ -25603,6 +25609,9 @@
                     field("small", "Small image (link or asset name)", CRPC_URL),
                     field("smallUrl", "Small image click link (optional)", CRPC_URL)) : null),
             footnote("imgNote", "The small image shows only on top of a large one."),
+            imgProblem(rpc.large) || imgProblem(rpc.small) ? footnote("imgFail", (imgProblem(rpc.large) || imgProblem(rpc.small)) === "nopath" ?
+                "Discord didn't turn this link into a picture. The site may block Discord, or the file isn't a normal image. Try another image." :
+                "Discord couldn't load this image link. Try another image or paste a link from a different site.") : null,
             badImage(rpc.large) || badImage(rpc.small) ? footnote("imgBad", "Discord links and Imgur pages don't work. Upload the image to a host like Imgur and use the direct image link (i.imgur.com/...).") : null,
             rpcBlock("buttons", "Buttons", field("b1l", "Button 1 label", 32), field("b1u", "Button 1 link", CRPC_URL), field("b2l", "Button 2 label", 32), field("b2u", "Button 2 link", CRPC_URL),
                 badButton ? footnote("btnBad", "Each button needs a label and a link that starts with https://. Buttons that don't are left out.") : null,
