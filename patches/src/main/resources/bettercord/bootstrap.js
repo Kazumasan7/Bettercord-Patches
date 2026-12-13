@@ -25311,7 +25311,7 @@
             throw new Error(dlogText(nativeErr) + " | " + dlogText(fetchErr));
         }));
     }
-    function crpcPickImage(slot, onPicked) {
+    function crpcPickImage(slot, onPicked, onReturn) {
         const ui = reviewUI();
         const pick = inspectedExport(11113, "pick"), keep = inspectedExport(11113, "keepLocalCopy"), types = inspectedExport(11113, "types");
         if (typeof pick !== "function" || typeof keep !== "function") {
@@ -25319,6 +25319,7 @@
             return;
         }
         Promise.resolve().then(() => pick({type:[types && types.images || "image/*"], allowMultiSelection:false, mode:"import"})).then(picked => {
+            if (typeof onReturn === "function") onReturn();
             const file = Array.isArray(picked) ? picked[0] : picked;
             if (!file || typeof file.uri !== "string") return;
             if (typeof file.size === "number" && file.size > 15 * 1024 * 1024) {
@@ -25358,6 +25359,7 @@
                     });
             });
         }).catch(err => {
+            if (typeof onReturn === "function") onReturn();
             if (!pickerCancelled(err)) reviewToast(ui, "Could not pick image", bcIcon(8160, "WarningIcon"));
         });
     }
@@ -25444,6 +25446,8 @@
             tr("Hidden by Discord") + ": " + (Array.isArray(hidden) ? hidden.length : "?") + " (" + names(hidden) + ")");
     }
     const CRPC_SHEET = "BettercordCustomRpc";
+    // Discord's gallery picker closes the Edit RPC sheet, so the unsaved draft is parked here and the sheet comes back when the picker returns.
+    const crpcLive = {set:null}; let crpcDraftKeep = null;
     function crpcOpen(id) {
         const ui = reviewUI();
         if (!enabled("customRpc") || !React || !RN || typeof ui.showSheet !== "function") return;
@@ -25488,9 +25492,17 @@
         useSettings("customRpc");
         const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow;
         const old = props && props.id ? crpcList().find(item => item.id === props.id) || null : null;
-        const [rpc, setRpc] = React.useState(() => old ? Object.assign({}, old) : crpcNew());
+        const [rpc, setRpc] = React.useState(() => {
+            const kept = crpcDraftKeep && crpcDraftKeep.key === ((props && props.id) || "") ? crpcDraftKeep.rpc : null;
+            if (kept) crpcDraftKeep = null;
+            return kept ? Object.assign({}, kept) : old ? Object.assign({}, old) : crpcNew();
+        });
+        React.useEffect(() => {
+            crpcLive.set = patch => setRpc(prev => Object.assign({}, prev, patch));
+            return () => { crpcLive.set = null; };
+        }, []);
         if (!React || !RN) return null;
-        const close = () => hideReviewSheet(ui, CRPC_SHEET), set = patch => setRpc(Object.assign({}, rpc, patch));
+        const close = () => hideReviewSheet(ui, CRPC_SHEET), set = patch => setRpc(prev => Object.assign({}, prev, patch));
         const badImage = v => /https?:\/\/(cdn|media)\.discordapp\.(com|net)\//i.test(v || "") || /https?:\/\/(www\.)?imgur\.com\//i.test(v || "");
         const wrongTime = (rpc.ts === "elapsed" || rpc.ts === "remaining") && !!rpc.tsText && !crpcDuration(rpc.tsText);
         const save = () => {
@@ -25512,6 +25524,16 @@
             if (!old || list.length >= CRPC_MAX) { reviewToast(ui, "You can have up to 5 RPCs.", bcIcon(7629, "CircleXIcon")); return; }
             haptic("SELECTION"); list.push(Object.assign({}, old, {id:Math.random().toString(36).slice(2, 8), on:false}));
             crpcSave(list); reviewToast(ui, "RPC duplicated", bcIcon(7930, "CircleCheckIcon")); close();
+        };
+        const pickFor = slot => {
+            crpcDraftKeep = {key:(props && props.id) || "", rpc:Object.assign({}, rpc)};
+            const apply = patch => {
+                let tries = 0;
+                const go = () => { if (crpcLive.set) crpcLive.set(patch); else if (++tries < 40) setTimeout(go, 150); };
+                go();
+            };
+            crpcPickImage(slot, url => apply(slot === "large" ? {large:url} : {small:url}),
+                () => setTimeout(() => { if (!crpcLive.set) crpcOpen(props && props.id); }, 250));
         };
         const pasteImg = slot => {
             const clip = ui.clipboard || RN && RN.Clipboard;
@@ -25549,10 +25571,10 @@
             el(Group, {key:"images", title:tr("Images (Gallery picker, https:// URL, or mp: key)")},
                 Row ? el(Row, {key:"rpc-pick-l", label:tr("Pick Large image from device"),
                     subLabel:tr("Choose any PNG, JPG, WebP, or GIF from your gallery."), icon:rowIcon(8085, "ImageIcon"),
-                    onPress:() => crpcPickImage("large", url => set({large:url}))}) : null,
+                    onPress:() => pickFor("large")}) : null,
                 Row ? el(Row, {key:"rpc-pick-s", label:tr("Pick Small image from device"),
                     subLabel:tr("Optional corner badge image from your gallery."), icon:rowIcon(8085, "ImageIcon"),
-                    onPress:() => crpcPickImage("small", url => set({small:url}))}) : null,
+                    onPress:() => pickFor("small")}) : null,
                 Row ? el(Row, {key:"rpc-paste-l", label:tr("Paste Large image URL from clipboard"),
                     subLabel:tr("Fills the Large image field from your clipboard."), icon:rowIcon(6023, "CopyIcon"),
                     onPress:() => pasteImg("large")}) : null,
