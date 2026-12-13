@@ -25400,7 +25400,8 @@
             if (small) { a.assets.small_image = small; if (crpcWebUrl(p.smallUrl)) a.assets.small_url = p.smallUrl; }
         }
         const buttons = [[p.b1l, p.b1u], [p.b2l, p.b2u]].filter(pair => pair[0] && crpcWebUrl(pair[1]));
-        if (appId && buttons.length) { a.buttons = buttons.map(pair => pair[0]); a.metadata = {button_urls:buttons.map(pair => pair[1])}; }
+        // Buttons need a real application. Without your own Application ID, a shared one is used so they still show.
+        if (buttons.length) { if (!appId) a.application_id = CRPC_ASSET_APP; a.buttons = buttons.map(pair => pair[0]); a.metadata = {button_urls:buttons.map(pair => pair[1])}; }
         const size = Number(p.partySize), max = Number(p.partyMax);
         if (p.partySize !== "" && p.partyMax !== "" && max > 0 && size >= 0 && size <= max) a.party = {id:"bettercord-rpc-" + p.id, size:[size, max]};
         if (p.type === 1 && /^https?:\/\/([a-z0-9-]+\.)*(twitch\.tv|youtube\.com)\/|^https?:\/\/youtu\.be\//i.test(p.stream)) a.url = p.stream;
@@ -25611,7 +25612,7 @@
                 footnote("uniNote", "Fancy letters (𝖑𝖎𝖐𝖊 𝖙𝖍𝖎𝖘) can stop the activity from showing. Use normal letters.")),
             rpc.type === 1 ? rpcBlock("stream", "Stream link", field("stream", "Twitch or YouTube link", CRPC_URL), footnote("streamNote", "Discord shows Streaming only for Twitch and YouTube links.")) : null,
             rpcBlock("app", "Application ID", field("appId", "Application ID (17 to 20 digits)", 20), badApp ? footnote("appBad", "The application ID must be 17 to 20 digits. It is ignored until it is.") : null,
-                footnote("appNote", "Needed for images from links and for buttons. Create an application at discord.com/developers and copy its ID.")),
+                footnote("appNote", "Optional. Images and buttons work without it. Add your own only if you want your own application name.")),
             el(Group, {key:"images", title:tr("Images (Gallery picker, https:// URL, or mp: key)")},
                 Row ? el(Row, {key:"rpc-pick-l", label:tr("Pick Large image from device"),
                     subLabel:tr("Choose any PNG, JPG, WebP, or GIF from your gallery."), icon:rowIcon(8085, "ImageIcon"),
