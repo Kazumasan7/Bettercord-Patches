@@ -96,7 +96,7 @@ private val pluginCategories = mapOf(
     "userNotif" to SERVERS_PROFILES, "autoMuteNewGuilds" to SERVERS_PROFILES, "pauseInvites" to SERVERS_PROFILES,
     "achievements" to SERVERS_PROFILES, "unreadJump" to SERVERS_PROFILES, "invitePreview" to SERVERS_PROFILES,
     "skipOnboarding" to SERVERS_PROFILES, "quickBlockIgnore" to SERVERS_PROFILES, "silentLeave" to SERVERS_PROFILES,
-    "customIdle" to SERVERS_PROFILES, "localNicknames" to SERVERS_PROFILES,
+    "customIdle" to SERVERS_PROFILES, "customNickname" to SERVERS_PROFILES,
     "userTimezones" to SERVERS_PROFILES, "guardLeaveGroup" to SERVERS_PROFILES,
     "platformSpoof" to ACCOUNT_RISK, "silentEdit" to ACCOUNT_RISK, "silentDelete" to ACCOUNT_RISK,
     "fastDeleteChannels" to ACCOUNT_RISK
@@ -105,7 +105,7 @@ private val knownRuntimeFeatures = linkedSetOf(
     "noTyping", "quickDelete", "noDelete", "jumpToTop", "hiddenChannels", "pastelize", "platformIndicators", "reviewDB", "readAll", "quests", "badges", "systemFont",
     "systemEmoji", "gestures", "validUser", "youBarSettings", "splitMessages", "translate", "userNotif", "accountSwitcher", "appIcons", "nitroThemes", "customThemes", "materialYou", "iconPacks", "messageHighlight", "serverInfo", "serverEdit", "fixEmbeds", "tenorGifs", "hideBlocked", "bulkDelete", "experiments", "cleanChannels", "noHandsfree", "voiceOptions", "anonFiles", "staffTag", "removedAlerts", "fullImages", "hideAnything", "alwaysTrust", "noConfirmPin", "clickableMentions", "expandBar", "quietReplies", "silentLeave", "guildLurk", "compressUploads", "timeoutDuration", "dndBanners", "landscapeFull", "voiceDownload", "cloneExpressions", "listenAlong", "silentEdit", "silentDelete", "localEdit", "hypeSquad", "customIdle", "mutualGroupDMs", "fastDeleteChannels", "pauseInvites", "platformSpoof", "backgroundMedia", "viewRaw", "fakeDeafen", "cleanLinks", "hideUpsells", "localBookmarks", "callConfirm", "silentMessages", "messageTimestamps", "bypassGates", "textTransforms", "hideCosmetics", "saveMediaAssets", "roleMembers", "reduceAnimations", "externalBrowser", "unlockStreamQuality", "unlockSpotifyFree", "noVoiceCancel", "unlockSoundboard", "whoReacted", "bypassSlowmode", "typingNames", "hideSystemMessages", "quickBlockIgnore", "skipOnboarding", "alwaysDeveloperMode",
     "performanceBoost", "pinDMs", "creationDate", "copyEmbeds", "revealMaskedLinks", "confirmReactions", "keywordAlerts", "friendInvites", "quoteForward", "copyProfileDetails", "friendConfirm",
-    "showMeYourName", "reverseImageSearch", "callTimer", "memberCount", "voiceChannelStatus", "startupTimings",
+    "customNickname", "reverseImageSearch", "callTimer", "memberCount", "voiceChannelStatus", "startupTimings",
     "customRpc", "autoVoiceMute", "voiceLogger", "forceKrisp",
     "inAppBranding", "keepScreenAwake", "autoMuteNewGuilds", "expandBios", "autoSpoilerUploads", "noteIndicators",
     "recentChannels", "callVibration",
@@ -113,7 +113,7 @@ private val knownRuntimeFeatures = linkedSetOf(
     "shareAsQuote", "voiceVolumeBoost",
     "voiceSleepTimer", "copyCodeBlocks", "messageLinkPreview", "favoriteChannels", "serverEmojiBrowser", "achievements",
     "wordFilter", "unreadJump", "quickReplies", "invitePreview", "smoothAnimations",
-    "localNicknames", "userTimezones",
+    "userTimezones",
     "guardLeaveGroup", "noBandwidthKick", "messageReminders", "timestampBuilder", "customWallpaper", "customAddons"
 )
 /** Turns on a runtime feature from a patch kept in another file. */
@@ -682,8 +682,8 @@ val friendConfirm = bundledPlugin("friendConfirm", "Unfriend & request guard",
     "Configure extra confirmation before removing friends or enable one-tap friend request cleanup.")
 
 @Suppress("unused")
-val showMeYourName = bundledPlugin("showMeYourName", "Show me your name",
-    "Displays @username next to display names and server nicknames in chat messages.")
+val customNickname = bundledPlugin("customNickname", "Custom nickname",
+    "Choose which name you see for everyone (custom name, server nickname, friend nickname, display name or username), in the order you want and in the places you want.")
 
 @Suppress("unused")
 val reverseImageSearch = bundledPlugin("reverseImageSearch", "Reverse image search",
@@ -2019,10 +2019,6 @@ val smoothAnimations = bytecodePatch(
         if (replacedOverlay == 0) throw PatchException("No AnimatorInflater.loadAnimator calls replaced in overlay modals")
     }
 }
-
-@Suppress("unused")
-val localNicknames = bundledPlugin("localNicknames", "Local friend nicknames",
-    "Set private local nicknames for anyone on your device—visible in chat messages and profile menus without changing server nicknames.")
 
 @Suppress("unused")
 val userTimezones = bundledPlugin("userTimezones", "User local timezones",
