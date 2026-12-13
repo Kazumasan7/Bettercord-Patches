@@ -2076,7 +2076,7 @@
     "Opt-in, Safe-Mode-guarded loader to import and run local .js add-ons in an isolated sandbox.": "محمّل اختياري محمي بالوضع الآمن لاستيراد وتشغيل إضافات .js المحلية داخل بيئة معزولة.",
     "Optimizations": "التحسينات",
     "Optional corner badge image from your gallery.": "صورة شارة اختيارية للزاوية من معرض الصور.",
-    "Optional. Images and buttons work without it. Add your own only if you want your own application name.": "اختياري. الصور والأزرار تشتغل بدونه. أضف مالتك بس إذا تريد اسم تطبيقك أنت.",
+    "Optional. Images and buttons are tried without it. If your buttons don't show to others, add your own Application ID.": "اختياري. الصور والأزرار تنجرّب بدونه. إذا الأزرار ما تظهر للناس، أضف Application ID مالتك.",
     "Options": "الخيارات",
     "Options reset": "تمت إعادة ضبط الخيارات",
     "Or paste image URL": "أو الصق رابط الصورة",
