@@ -2930,40 +2930,6 @@
       "options": []
     },
     {
-      "name": "Local friend nicknames",
-      "description": "Set private local nicknames for anyone on your device—visible in chat messages and profile menus without changing server nicknames.",
-      "default": false,
-      "category": "Servers & Profiles",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "355.10 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 355010,
-                "ARMEABI_V7A": 355010,
-                "X86_64": 355010,
-                "X86": 355010
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Local keyword highlights",
       "description": "Highlights messages matching custom keywords or phrases locally in chat and notifies you without needing an @mention.",
       "default": false,
@@ -4428,10 +4394,10 @@
       "options": []
     },
     {
-      "name": "Show me your name",
-      "description": "Displays @username next to display names and server nicknames in chat messages.",
+      "name": "Custom nickname",
+      "description": "Choose which name you see for everyone (custom name, server nickname, friend nickname, display name or username), in the order you want and in the places you want.",
       "default": false,
-      "category": "Chat & Messages",
+      "category": "Servers & Profiles",
       "dependencies": [
         "BytecodePatch"
       ],

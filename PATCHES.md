@@ -1,6 +1,6 @@
 # Bettercord Patches (`v0.0.11`)
 
-Total patches: **171** — target app: `com.discord` (Discord Android `355.10`).
+Total patches: **170** — target app: `com.discord` (Discord Android `355.10`).
 
 > Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; off by default with in-app confirmation).
 
@@ -89,7 +89,6 @@ Total patches: **171** — target app: `com.discord` (Discord Android `355.10`).
 | `Live character counter` | Safe | On | Shows a live character count and limit badge (2000/4000) in the chat composer while typing. |
 | `Live voice call timer` | Safe | On | Shows an always-visible live elapsed call duration timer in voice channels and call headers. |
 | `Load full-quality images` | Safe | On | Pictures in chat and full screen load as uploaded, not as Discord's smaller, compressed copy, and profile pictures stay sharp. Based on Uncompressed Discord Images by Knewest and HighResProfileImages by Kawtious. |
-| `Local friend nicknames` | Safe | On | Set private local nicknames for anyone on your device—visible in chat messages and profile menus without changing server nicknames. |
 | `Local keyword highlights` | Safe | On | Highlights messages matching custom keywords or phrases locally in chat and notifies you without needing an @mention. |
 | `Local message bookmarks` | Safe | On | Save unlimited messages on this phone from any message menu, search them and jump back later with no Nitro required. |
 | `Material You colors` | Safe | On | Colors Discord to match your wallpaper, in light and dark. Wallpaper colors need Android 12 or newer. |
@@ -133,7 +132,7 @@ Total patches: **171** — target app: `com.discord` (Discord Android `355.10`).
 | `Show device indicators` | Safe | On | Desktop, mobile, web, console or VR icons next to names, colored by status. |
 | `Show file sizes when attaching` | Safe | On | Photos and videos in the picker show their size. |
 | `Show hidden channels` | Safe | On | Channels you can't open appear with a lock. Only their name and dates show, not messages. |
-| `Show me your name` | Safe | On | Displays @username next to display names and server nicknames in chat messages. |
+| `Custom nickname` | Safe | On | Choose which name you see for everyone (custom name, server nickname, friend nickname, display name or username), in the order you want and in the places you want. |
 | `Show owner and mod tags` | Safe | On | Shows an Owner, Admin, Manager or Mod tag next to people's names in chat. Based on StaffTag by mwittrien. |
 | `Show timeout duration` | Safe | On | A tag next to timed-out people says how long until they can talk again. Based on ShowTimeoutDuration by Ven. |
 | `Skip block/ignore confirmation` | Safe | On | Skips Discord's multi-step confirmation sheets for instant one-tap blocking and ignoring. |
