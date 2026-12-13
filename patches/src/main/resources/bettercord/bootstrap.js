@@ -25448,6 +25448,18 @@
     const CRPC_SHEET = "BettercordCustomRpc";
     // Discord's gallery picker closes the Edit RPC sheet, so the unsaved draft is parked here and the sheet comes back when the picker returns.
     const crpcLive = {set:null}; let crpcDraftKeep = null;
+    // Writes one RPC into the saved list. Returns "ok", "full" or "bad".
+    function crpcCommit(rpc, old) {
+        if ((rpc.ts === "elapsed" || rpc.ts === "remaining") && rpc.tsText && !crpcDuration(rpc.tsText)) return "bad";
+        const next = JSON.parse(crpcText(JSON.stringify([rpc])) || "[]")[0];
+        if (!next) return "bad";
+        const dur = crpcDuration(rpc.tsText);
+        if ((rpc.ts === "elapsed" || rpc.ts === "remaining") && dur && (!old || old.tsText !== rpc.tsText || old.ts !== rpc.ts)) next.anchor = rpc.ts === "elapsed" ? Date.now() - dur : Date.now() + dur;
+        if (old && !old.on && next.on) next.started = Date.now();
+        const list = crpcList().slice(), at = list.findIndex(item => item.id === next.id);
+        if (at >= 0) list[at] = next; else if (list.length >= CRPC_MAX) return "full"; else list.push(next);
+        return crpcSave(list) ? "ok" : "bad";
+    }
     function crpcOpen(id) {
         const ui = reviewUI();
         if (!enabled("customRpc") || !React || !RN || typeof ui.showSheet !== "function") return;
@@ -25508,14 +25520,9 @@
         const save = () => {
             if (wrongTime) return;
             haptic("SELECTION");
-            const next = JSON.parse(crpcText(JSON.stringify([rpc])) || "[]")[0];
-            if (!next) return;
-            const dur = crpcDuration(rpc.tsText);
-            if ((rpc.ts === "elapsed" || rpc.ts === "remaining") && dur && (!old || old.tsText !== rpc.tsText || old.ts !== rpc.ts)) next.anchor = rpc.ts === "elapsed" ? Date.now() - dur : Date.now() + dur;
-            if (old && !old.on && next.on) next.started = Date.now();
-            const list = crpcList().slice(), at = list.findIndex(item => item.id === next.id);
-            if (at >= 0) list[at] = next; else if (list.length >= CRPC_MAX) { reviewToast(ui, "You can have up to 5 RPCs.", bcIcon(7629, "CircleXIcon")); return; } else list.push(next);
-            reviewToast(ui, crpcSave(list) ? "RPC saved" : "Couldn't save the RPC", bcIcon(7930, "CircleCheckIcon"));
+            const res = crpcCommit(rpc, old);
+            if (res === "full") { reviewToast(ui, "You can have up to 5 RPCs.", bcIcon(7629, "CircleXIcon")); return; }
+            reviewToast(ui, res === "ok" ? "RPC saved" : "Couldn't save the RPC", bcIcon(7930, "CircleCheckIcon"));
             close();
         };
         const remove = () => { haptic("IMPACT_LIGHT"); crpcSave(crpcList().filter(item => item.id !== rpc.id)); close(); };
@@ -25526,14 +25533,23 @@
             crpcSave(list); reviewToast(ui, "RPC duplicated", bcIcon(7930, "CircleCheckIcon")); close();
         };
         const pickFor = slot => {
-            crpcDraftKeep = {key:(props && props.id) || "", rpc:Object.assign({}, rpc)};
-            const apply = patch => {
+            const snap = Object.assign({}, rpc);
+            crpcDraftKeep = {key:(props && props.id) || "", rpc:snap};
+            const done = url => {
+                const patch = slot === "large" ? {large:url} : {small:url};
+                // Saved right away: the gallery closed the sheet, so waiting for a Save tap is easy to miss.
+                const res = crpcCommit(Object.assign({}, snap, patch), old);
+                if (res === "ok") { crpcDraftKeep = null; reviewToast(ui, "RPC saved", bcIcon(7930, "CircleCheckIcon")); }
+                else crpcDraftKeep = {key:snap.id === (props && props.id) ? snap.id : ((props && props.id) || ""), rpc:Object.assign({}, snap, patch)};
                 let tries = 0;
-                const go = () => { if (crpcLive.set) crpcLive.set(patch); else if (++tries < 40) setTimeout(go, 150); };
+                const go = () => {
+                    if (crpcLive.set) crpcLive.set(patch);
+                    else if (++tries < 3) setTimeout(go, 200);
+                    else crpcOpen(snap.id);
+                };
                 go();
             };
-            crpcPickImage(slot, url => apply(slot === "large" ? {large:url} : {small:url}),
-                () => setTimeout(() => { if (!crpcLive.set) crpcOpen(props && props.id); }, 250));
+            crpcPickImage(slot, done, () => setTimeout(() => { if (!crpcLive.set) crpcOpen(props && props.id); }, 250));
         };
         const pasteImg = slot => {
             const clip = ui.clipboard || RN && RN.Clipboard;
